@@ -88,6 +88,7 @@ export default {
         const top = hits.top.map((h, n) => ({ n: n + 1, id: kb.docs[h.i].id, title: kb.docs[h.i].title, url: kb.docs[h.i].url,
           rrf: +h.rrf.toFixed(4), bm25: h.bm25, vec: h.vec, cos: h.cos == null ? null : +h.cos.toFixed(3), via: h.via }));
         await send("stage", { stage: "retrieve", ms: rms, corpus: kb.docs.length, bm25Hits: hits.kwHits, vecHits: hits.vecHits, stale: hits.stale, fused: "RRF k=60", top });
+        if (body.retrieveOnly) { await send("done", { totalMs: Date.now() - T0, retrieveOnly: true }); return; }   // evaluation runs: no generation
         if (!top.length) { await send("stage", { stage: "generate", ms: 0, skipped: true, why: "nothing relevant found" }); await send("done", { totalMs: Date.now() - T0, empty: true }); return; }
         // 5 generate (streamed)
         const sources = top.map((h) => `[${h.n}] ${h.title} (${h.url})\n${kb.docs.find((d) => d.id === h.id).text}`).join("\n\n");
