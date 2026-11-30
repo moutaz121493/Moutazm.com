@@ -125,7 +125,7 @@ const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
       {hobbies[lang].map((h, i) => (
         <article class="hobby card reveal">
           <div class="hobby-screen">
-            <span class="hobby-tag mono">0{i + 1} · {["CADENCE", "STRATEGY", "HOMELAB", "SYSTEMS"][i % 4]}</span>
+            <span class="hobby-tag mono">0{i + 1} · {({ sport: "CADENCE", code: "HOMELAB", travel: "SYSTEMS" })[h.icon] ?? "NOTES"}</span>
             <div class="hobby-art"><Illo name={h.icon} /></div>
           </div>
           <div class="hobby-copy">
@@ -229,7 +229,7 @@ const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
   @media (max-width: 960px) { .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } .skills .card, .skills .card:nth-child(1), .skills .card:nth-child(2) { grid-column: auto; } }
   @media (max-width: 600px) { .skills { grid-template-columns: 1fr; } }
 
-  .beyond { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .beyond { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .hobby { padding: 16px; display: grid; gap: 16px; align-content: start; }
   .hobby-screen {
     position: relative; border-radius: 12px; overflow: hidden;
@@ -248,8 +248,7 @@ const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
   .hobby-copy { display: grid; gap: 8px; padding: 2px 4px 4px; }
   .hobby-copy h3 { font-size: 18px; color: var(--fg); }
   .hobby-copy p { color: var(--muted); font-size: 14.5px; line-height: 1.6; }
-  @media (max-width: 980px) { .beyond { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .beyond { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .beyond { grid-template-columns: 1fr; } }
 
   .facts { margin: 6px 0 0; display: grid; gap: 0; border-top: 1px dashed var(--line); }
   .facts div { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); }

@@ -466,19 +466,6 @@ export default {
       }
     },
     {
-      "icon": "game",
-      "h": {
-        "en": "Dota 2",
-        "de": "Dota 2",
-        "ar": "Dota 2"
-      },
-      "v": {
-        "en": "Support player around 6k MMR. I read the game as a system: vision, timings, and who is missing from the map.",
-        "de": "Support-Spieler mit rund 6k MMR. Ich lese das Spiel als System: Sicht, Timings und wer gerade auf der Karte fehlt.",
-        "ar": "ألعب دور الـ support بتصنيف حوالي 6k MMR. أقرأ اللعبة كنظام: الرؤية، التوقيت، ومن غائب عن الخريطة."
-      }
-    },
-    {
       "icon": "code",
       "h": {
         "en": "Programming & tech",
