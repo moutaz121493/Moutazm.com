@@ -110,7 +110,7 @@ export default {
             const line = buf.slice(0, k).replace(/^data: ?/, ""); buf = buf.slice(k + 2);
             if (!line || line === "[DONE]") continue;
             try { const d = JSON.parse(line); if (d.usage) usage = d.usage;
-              if (d.response) { if (first == null) first = performance.now() - t; chars += d.response.length; await send("token", d.response); } } catch {}
+              if (d.response != null && d.response !== "") { const tok = String(d.response); if (first == null) first = performance.now() - t; chars += tok.length; await send("token", tok); } } catch {}
           }
         }
         await send("stage", { stage: "generate", ms: +(performance.now() - t).toFixed(0), firstTokenMs: first == null ? null : +first.toFixed(0),

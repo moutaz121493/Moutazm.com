@@ -124,7 +124,7 @@ const E = { en: { h: "Measured on 18 test questions (6 per language)", kw: "keyw
       if (detail != null) r.querySelector(".c-d").innerHTML = detail;
       if (ms != null) r.querySelector(".c-ms").textContent = ms;
     };
-    const fmtMs = (ms) => (ms == null ? "" : ms < 1 ? `${ms.toFixed(1)} ms` : `${Math.round(ms)} ms`);
+    const fmtMs = (ms) => (ms == null ? "" : ms < 1 ? "<1 ms" : `${Math.round(ms)} ms`);   // Workers freeze the clock during pure CPU work
     const render = (raw) => esc(raw)
       .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
       .replace(/\[(\d)\]/g, (m, n) => { const s = sources[+n - 1]; return s ? `<a class="cite mono" href="${esc(s.url)}" title="${esc(s.title)}">[${n}]</a>` : ""; });
