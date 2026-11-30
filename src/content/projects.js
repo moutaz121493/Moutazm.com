@@ -18,6 +18,7 @@ export const projects = [
         "Network-wide ad and tracker blocking with a recursive DNS resolver, pushed to every device through the VPN.",
         "Monitoring with push alerts split into two channels: things that are broken, and everything else.",
       ],
+      evidence: {"asof": "Measured on 30 Nov 2026", "stats": [["99.95%", "uptime across 14 web, DNS and port checks in the last 30 days (12,567 checks)"], ["3 / 3", "backup copies passed the last monthly restore test (1 Nov 2026)"], ["23", "health checks in Uptime Kuma"], ["2.2 GB", "of 4 GB RAM free with 15 containers running"]], "limits": ["The restore test restores 20 random files from each copy, compares their hashes and checks the password-vault database. It samples; it does not restore everything.", "Lowest service in the last 30 days: Paperless at 99.6%.", "On 30 Nov 2026 a swap storm froze the Pi. Every service with a RAM cap now also has a swap cap.", "One Raspberry Pi, no hardware redundancy: the tested backups are the safety net."]},
       learned: [
         "Reliability is mostly boring details: power supplies, USB disks that disconnect, and timers that must not overlap.",
         "Write down every decision. The documentation is part of the system.",
@@ -33,6 +34,7 @@ export const projects = [
         "Netzwerkweites Blockieren von Werbung und Trackern mit rekursivem DNS-Resolver, per VPN an jedes Gerät verteilt.",
         "Monitoring mit Push-Benachrichtigungen in zwei Kanälen: Dinge, die kaputt sind – und alles andere.",
       ],
+      evidence: {"asof": "Gemessen am 30.11.2026", "stats": [["99,95 %", "Verfügbarkeit über 14 Web-, DNS- und Port-Checks in den letzten 30 Tagen (12.567 Checks)"], ["3 / 3", "Backup-Kopien bestanden den letzten monatlichen Restore-Test (1.11.2026)"], ["23", "Health-Checks in Uptime Kuma"], ["2,2 GB", "von 4 GB RAM frei bei 15 laufenden Containern"]], "limits": ["Der Restore-Test stellt 20 zufällige Dateien pro Kopie wieder her, vergleicht ihre Hashes und prüft die Datenbank des Passwort-Tresors. Er prüft Stichproben, nicht alles.", "Schwächster Dienst der letzten 30 Tage: Paperless mit 99,6 %.", "Am 30.11.2026 hat ein Swap-Sturm den Pi eingefroren. Jeder Dienst mit RAM-Limit hat jetzt auch ein Swap-Limit.", "Ein Raspberry Pi, keine Hardware-Redundanz: Die getesteten Backups sind das Sicherheitsnetz."]},
       learned: [
         "Zuverlässigkeit besteht vor allem aus langweiligen Details: Netzteile, USB-Platten, die sich trennen, und Timer, die sich nicht überschneiden dürfen.",
         "Jede Entscheidung aufschreiben. Die Dokumentation ist Teil des Systems.",
@@ -48,6 +50,7 @@ export const projects = [
         "حجب الإعلانات والمتتبّعات على مستوى الشبكة مع خادم DNS تكراري، يصل لكل جهاز عبر الـ VPN.",
         "مراقبة مع إشعارات على قناتين: ما هو معطّل، وكل ما عداه.",
       ],
+      evidence: {"asof": "قيست في 30 تشرين الثاني 2026", "stats": [["99.95%", "نسبة التشغيل عبر 14 فحصاً للويب وDNS والمنافذ خلال آخر 30 يوماً (12,567 فحصاً)"], ["3 / 3", "نسخ احتياطية نجحت في آخر اختبار استرجاع شهري (1 تشرين الثاني 2026)"], ["23", "فحصاً للصحة في Uptime Kuma"], ["2.2 GB", "متاحة من 4 GB ذاكرة مع 15 حاوية تعمل"]], "limits": ["اختبار الاسترجاع يستعيد 20 ملفاً عشوائياً من كل نسخة، يقارن بصماتها، ويفحص قاعدة بيانات خزنة كلمات السر. إنه عيّنة، لا استرجاع كامل.", "أضعف خدمة خلال آخر 30 يوماً: Paperless بنسبة 99.6%.", "في 30 تشرين الثاني 2026 جمّدت عاصفة swap الجهاز. كل خدمة لها حد للذاكرة صار لها حد للـ swap أيضاً.", "جهاز Raspberry Pi واحد بلا عتاد احتياطي: النسخ الاحتياطية المختبَرة هي شبكة الأمان."]},
       learned: [
         "الاعتمادية في الغالب تفاصيل مملّة: مزوّدات الطاقة، أقراص USB تنفصل، ومؤقّتات يجب ألا تتداخل.",
         "اكتب كل قرار. التوثيق جزء من النظام.",
@@ -122,6 +125,7 @@ export const projects = [
         "The model runs as an unprivileged user with no tools. It diagnoses only; it never executes a fix.",
         "Flap protection, rate limits and its own monthly cost cap inside the shared AI budget.",
       ],
+      evidence: {"asof": "Measured on 30 Nov 2026", "stats": [["54", "diagnosis reports in 40 days (21 Oct – 30 Nov 2026)"], ["~14", "distinct problems behind them"], ["31 / 54", "reports with a high-confidence root cause"], ["0", "commands run by the AI: it only diagnoses"]], "incident": {"h": "A real incident · 20 Nov 2026", "steps": [["Alert", "Uptime Kuma: Paperless DOWN, HTTP 400."], ["Evidence", "The container was healthy, but Django logged DisallowedHost: the server's private address was missing from ALLOWED_HOSTS. The container had been recreated 8 minutes earlier."], ["Diagnosis", "High confidence: add the address to PAPERLESS_ALLOWED_HOSTS and recreate the container, without a wildcard so host-header checks stay on. It also linked a failing search-index job to the same cause."], ["Fix", "I applied exactly that by hand. The agent itself changed nothing."]]}, "limits": ["While a problem lasts, it diagnoses again every 30 minutes: one exhausted API quota produced 21 near-identical reports. Next step: one report per incident.", "15 of 54 reports end in \"cause unclear\" with low confidence. That is on purpose: it says so instead of guessing.", "Two early diagnoses called a healthy disk read-only, because the sandboxed agent saw its own read-only view. It now reads the host's mount table."]},
       learned: [
         "Letting an LLM help with operations is safe when the system around it is designed so that it cannot do anything.",
         "Good evidence matters more than a bigger model: filtering logs to warnings and errors halved the input and improved the answers.",
@@ -137,6 +141,7 @@ export const projects = [
         "Das Modell läuft als unprivilegierter Nutzer ohne Tools. Es diagnostiziert nur und führt nie eine Lösung aus.",
         "Flapping-Schutz, Ratenlimits und ein eigenes Monatslimit innerhalb des gemeinsamen KI-Budgets.",
       ],
+      evidence: {"asof": "Gemessen am 30.11.2026", "stats": [["54", "Diagnoseberichte in 40 Tagen (21.10. – 30.11.2026)"], ["~14", "unterschiedliche Probleme dahinter"], ["31 / 54", "Berichte mit Ursache in hoher Sicherheit"], ["0", "Befehle durch die KI ausgeführt: sie diagnostiziert nur"]], "incident": {"h": "Ein echter Vorfall · 20.11.2026", "steps": [["Alarm", "Uptime Kuma: Paperless DOWN, HTTP 400."], ["Belege", "Der Container war gesund, aber Django meldete DisallowedHost: Die private Adresse des Servers fehlte in ALLOWED_HOSTS. Der Container war 8 Minuten vorher neu erstellt worden."], ["Diagnose", "Hohe Sicherheit: Adresse in PAPERLESS_ALLOWED_HOSTS eintragen und den Container neu erstellen, ohne Wildcard, damit die Host-Header-Prüfung aktiv bleibt. Sie verknüpfte auch einen fehlschlagenden Suchindex-Job mit derselben Ursache."], ["Lösung", "Genau so habe ich es von Hand umgesetzt. Der Agent selbst hat nichts verändert."]]}, "limits": ["Solange ein Problem andauert, diagnostiziert er alle 30 Minuten neu: Ein erschöpftes API-Kontingent erzeugte 21 fast gleiche Berichte. Nächster Schritt: ein Bericht pro Vorfall.", "15 von 54 Berichten enden mit „Ursache unklar“ und niedriger Sicherheit. Das ist gewollt: Er sagt es, statt zu raten.", "Zwei frühe Diagnosen hielten eine gesunde Platte für schreibgeschützt, weil der abgeschottete Agent seine eigene schreibgeschützte Sicht sah. Jetzt liest er die Mount-Tabelle des Hosts."]},
       learned: [
         "Ein LLM im Betrieb einzusetzen ist sicher, wenn das System drumherum so gebaut ist, dass es nichts tun kann.",
         "Gute Belege sind wichtiger als ein größeres Modell: Logs auf Warnungen und Fehler zu filtern halbierte den Input und verbesserte die Antworten.",
@@ -152,6 +157,7 @@ export const projects = [
         "النموذج يعمل كمستخدم بلا صلاحيات وبلا أدوات. يشخّص فقط ولا ينفّذ أي إصلاح.",
         "حماية من الانقطاعات العابرة، وحدود للتكرار، وسقف تكلفة شهري خاص ضمن ميزانية الذكاء الاصطناعي المشتركة.",
       ],
+      evidence: {"asof": "قيست في 30 تشرين الثاني 2026", "stats": [["54", "تقرير تشخيص خلال 40 يوماً (21 تشرين الأول – 30 تشرين الثاني 2026)"], ["~14", "مشكلة مختلفة وراءها"], ["31 / 54", "تقريراً بسبب جذري بثقة عالية"], ["0", "أوامر نفّذها الذكاء الاصطناعي: هو يشخّص فقط"]], "incident": {"h": "حادثة حقيقية · 20 تشرين الثاني 2026", "steps": [["التنبيه", "Uptime Kuma: خدمة Paperless متوقفة، HTTP 400."], ["الأدلة", "الحاوية سليمة، لكن Django سجّل DisallowedHost: عنوان الخادم الخاص غير موجود في ALLOWED_HOSTS. وكانت الحاوية قد أعيد إنشاؤها قبل 8 دقائق."], ["التشخيص", "بثقة عالية: أضف العنوان إلى PAPERLESS_ALLOWED_HOSTS وأعد إنشاء الحاوية، بدون wildcard كي يبقى فحص الـ Host مفعّلاً. وربط أيضاً فشل مهمة فهرسة البحث بالسبب نفسه."], ["الإصلاح", "طبّقت ذلك بيدي حرفياً. الوكيل نفسه لم يغيّر شيئاً."]]}, "limits": ["ما دامت المشكلة قائمة يعيد التشخيص كل 30 دقيقة: حصة API منتهية أنتجت 21 تقريراً شبه متطابق. الخطوة التالية: تقرير واحد لكل حادثة.", "15 من 54 تقريراً تنتهي بـ \"السبب غير واضح\" وبثقة منخفضة. هذا مقصود: يقول ذلك بدل التخمين.", "تشخيصان مبكران اعتبرا قرصاً سليماً للقراءة فقط، لأن الوكيل المعزول رأى نسخته المقيّدة. صار الآن يقرأ جدول الأقراص من النظام المضيف."]},
       learned: [
         "استخدام نموذج لغوي في التشغيل آمن حين يكون النظام حوله مصمماً بحيث لا يستطيع فعل شيء.",
         "الأدلة الجيدة أهم من نموذج أكبر: تصفية السجلات إلى التحذيرات والأخطاء خفّضت المدخلات للنصف وحسّنت الأجوبة.",

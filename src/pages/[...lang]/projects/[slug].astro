@@ -61,6 +61,25 @@ const num = (n) => String(n + 1).padStart(2, "0");
       </section>
     )}
 
+    {c.evidence && (
+      <section class="part ev">
+        <div class="ev-head"><h2 class="label">{t.evidence}</h2><span class="ev-asof mono">{c.evidence.asof}</span></div>
+        <dl class="ev-stats">
+          {c.evidence.stats.map(([n, l]) => <div class="ev-stat"><dt class="mono">{n}</dt><dd>{l}</dd></div>)}
+        </dl>
+        {c.evidence.incident && (
+          <div class="ev-inc">
+            <h3>{c.evidence.incident.h}</h3>
+            <ol class="ev-steps">
+              {c.evidence.incident.steps.map(([k, v], i) => <li><span class="mono ev-k">0{i + 1} · {k}</span><p>{v}</p></li>)}
+            </ol>
+          </div>
+        )}
+        <h3 class="ev-lh">{t.limits}</h3>
+        <ul class="list learned">{c.evidence.limits.map((d) => <li>{d}</li>)}</ul>
+      </section>
+    )}
+
     <div class="two">
       <section class="part">
         <h2 class="label">{t.decisions}</h2>
@@ -92,7 +111,8 @@ const num = (n) => String(n + 1).padStart(2, "0");
   .back svg { width: 18px; height: 18px; }
   :root[dir="rtl"] .back svg { transform: scaleX(-1); }
   .head { display: grid; gap: 16px; max-width: 860px; }
-  h1 { font-size: clamp(36px, 6vw, 64px); font-weight: 700; }
+  h1 { font-size: clamp(36px, 6vw, 64px); font-weight: 700; hyphens: auto; overflow-wrap: break-word; }
+  .head { min-width: 0; }
   .tagline { font-size: clamp(18px, 2vw, 22px); color: var(--muted); }
   .part { display: grid; gap: 16px; }
   .part > .label { margin: 0; }
@@ -103,6 +123,26 @@ const num = (n) => String(n + 1).padStart(2, "0");
   .list li::marker { color: var(--accent); font-family: var(--f-mono); }
   .learned { color: var(--muted); }
   .repo-h { margin-top: 18px !important; }
+  .ev-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .ev-head .label { margin: 0; }
+  .ev-asof { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+  .ev-stats { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 860px) { .ev-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ev-stat { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 16px 16px 14px; display: grid; gap: 6px; align-content: start; }
+  .ev-stat dt { font-size: clamp(24px, 2.6vw, 32px); font-weight: 500; color: var(--fg); line-height: 1.05; unicode-bidi: isolate; }
+  :root[dir="rtl"] .ev-stat dt { direction: ltr; text-align: right; }
+  .ev-stat dd { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .ev-inc { border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); border-radius: 14px; background: var(--card); padding: 20px 22px; display: grid; gap: 14px; max-width: 980px; }
+  .ev-inc h3, .ev-lh { margin: 0; font-size: 17px; font-weight: 600; }
+  .ev-lh { margin-top: 6px; }
+  .ev-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .ev-steps li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: baseline; }
+  @media (max-width: 620px) { .ev-steps li { grid-template-columns: 1fr; gap: 4px; } }
+  .ev-k { font-size: 12px; color: var(--accent); letter-spacing: .05em; text-transform: uppercase; }
+  :root[lang="ar"] .ev-k { text-transform: none; font-family: var(--f-body); font-size: 13px; }
+  .ev-steps p { margin: 0; }
+  .ev, .ev-inc, .ev-steps li > * { min-width: 0; }
+  .ev p, .ev li, .ev dd { overflow-wrap: anywhere; }
   .soon { color: var(--muted); font-size: 14px; }
   .meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .count { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
