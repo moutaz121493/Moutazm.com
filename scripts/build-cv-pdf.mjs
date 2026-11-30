@@ -343,7 +343,7 @@ function renderHtml(lang) {
             <div class="pcard">
               <div class="ptop">
                 <a class="ptitle" href="${esc(p.repo || `https://moutazm.com/projects/${p.slug}/`)}">${esc(p[lang].title)}</a>
-                <span class="pbadge">${esc(p.repo ? "GitHub" : "Live")}</span>
+                <span class="pbadge">${esc(p.repo ? "GitHub" : p.status === "progress" ? t.projects.status.progress : "Live")}</span>
               </div>
               <p class="ptag">${esc(p[lang].tagline)}</p>
             </div>`
