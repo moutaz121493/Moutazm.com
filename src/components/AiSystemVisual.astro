@@ -8,7 +8,7 @@ const { slug, lang = "en" } = Astro.props;
 const UI = {
   en: {
     eyebrow: "3D SYSTEM ARCHITECTURE · EXAMPLE RUNS",
-    subtitle: "Orbit the bespoke 3D hardware-to-AI modules on the left or click any stage on the right to see how requests, guardrails and budgets behave in three example runs.",
+    subtitle: "Pick a run, then step through it: what each stage does, and why it is built that way.",
     camIso: "Isometric",
     camTop: "Top Plan",
     camFront: "Low Angle",
@@ -26,7 +26,7 @@ const UI = {
   },
   de: {
     eyebrow: "3D-SYSTEMARCHITEKTUR · BEISPIELLÄUFE",
-    subtitle: "Drehe links die 3D-Systemmodule oder wähle rechts eine Stufe, um Datenfluss, Sicherheits-Gates und Kostenkontrolle in drei Beispielläufen zu sehen.",
+    subtitle: "Wähle einen Lauf und geh ihn Stufe für Stufe durch: was jede Stufe tut und warum sie so gebaut ist.",
     camIso: "Isometrisch",
     camTop: "Grundriss",
     camFront: "Perspektive",
@@ -44,7 +44,7 @@ const UI = {
   },
   ar: {
     eyebrow: "البنية ثلاثية الأبعاد · أمثلة تشغيل",
-    subtitle: "قم بتدوير الوحدات الهندسية ثلاثية الأبعاد أو اختر أي مرحلة من القائمة لمعاينة تدفق البيانات وبوابات الأمان والميزانية في ثلاثة أمثلة تشغيل.",
+    subtitle: "اختر تشغيلاً ثم تتبّعه مرحلة بمرحلة: ماذا تفعل كل مرحلة ولماذا بُنيت هكذا.",
     camIso: "منظور ثلاثي",
     camTop: "مسقط علوي",
     camFront: "زاوية منخفضة",
@@ -742,20 +742,15 @@ const uid = `aiv3d-${slug}`;
 
     <div class="aiv3d-studio">
       <div class="aiv3d-left">
-        <div class="aiv3d-viewport">
-          <canvas class="aiv3d-canvas" data-canvas></canvas>
-          <div class="aiv3d-hud-top mono">
-            <span class="aiv3d-hint">{u.dragHint}</span>
-            <span class="aiv3d-badge" data-badge>{spec.scenarios[0].badge}</span>
-          </div>
-          <div class="aiv3d-hud-bot mono">
-            <div class="aiv3d-cam-bar">
-              <button type="button" class="cam-btn active" data-cam="iso">{u.camIso}</button>
-              <button type="button" class="cam-btn" data-cam="top">{u.camTop}</button>
-              <button type="button" class="cam-btn" data-cam="front">{u.camFront}</button>
-            </div>
-            <button type="button" class="ctrl-btn" data-toggle>{u.pause}</button>
-          </div>
+        <div class="aiv3d-path" aria-hidden="true">
+          <span class="aiv3d-badge mono" data-badge data-tone={spec.scenarios[0].tone}>{spec.scenarios[0].badge}</span>
+          <ol class="aiv3d-nodes">
+            {spec.nodes.map((n, i) => (
+              <li class:list={["aiv3d-node", { active: i === 0 }]} data-node={i}>
+                <span class="mono nc">{n.code}</span><b>{n.title}</b><span class="mono ns">{n.sub}</span>
+              </li>
+            ))}
+          </ol>
         </div>
 
         <div class="aiv3d-telemetry mono">
@@ -821,18 +816,50 @@ const uid = `aiv3d-${slug}`;
 )}
 
 <script>
-  // three.js loads only when a 3D system view comes near the screen
-  const roots = document.querySelectorAll(".aiv3d");
-  if (roots.length) {
-    const go = () => import("../scripts/aiv3d.ts");
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: "600px 0px" });
-      roots.forEach((r) => io.observe(r));
-    } else go();
-  }
+  // Scenario stepper (no 3D): tabs pick a run, cards / auto-play walk its 5 stages; pauses off-screen.
+  document.querySelectorAll<HTMLElement>(".aiv3d").forEach((root) => {
+    const spec = JSON.parse(root.dataset.spec || "null"); if (!spec) return;
+    const q = (s: string) => root.querySelector<HTMLElement>(s);
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-sc]"));
+    const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-step-card]"));
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>("[data-node]"));
+    let sc = 0, st = 0, timer = 0, visible = false;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function render(a: number, b: number) {
+      sc = a; st = b; const S = spec.scenarios[a], nd = spec.nodes[S.steps[b].idx];
+      tabs.forEach((t, i) => { t.classList.toggle("active", i === a); t.setAttribute("aria-selected", String(i === a)); });
+      S.steps.forEach((o: any, i: number) => { const h = q(`[data-st-head="${i}"]`), m = q(`[data-st-msg="${i}"]`), w = q(`[data-st-why="${i}"]`);
+        if (h) h.textContent = o.headline; if (m) m.textContent = o.msg; if (w) w.textContent = o.why; });
+      cards.forEach((c, i) => { c.classList.toggle("active", i === b); c.classList.toggle("done", i < b); });
+      nodes.forEach((n, i) => { n.classList.toggle("active", i === b); n.classList.toggle("done", i < b); });
+      const num = q("[data-step-num]"); if (num) num.textContent = `${String(b + 1).padStart(2, "0")} / ${String(S.steps.length).padStart(2, "0")}`;
+      const nn = q("[data-node-name]"); if (nn && nd) nn.textContent = `${nd.code} · ${nd.title}`;
+      const bd = q("[data-badge]"); if (bd) { bd.textContent = S.badge; bd.dataset.tone = S.tone; }
+      for (const [k, v] of [["[data-lat]", S.latency], ["[data-cost]", S.cost], ["[data-guard]", S.guard]]) { const e = q(k); if (e) e.textContent = v; }
+    }
+    const tick = () => { if (visible && !reduce) render(sc, (st + 1) % spec.scenarios[sc].steps.length); };
+    const start = () => { clearInterval(timer); timer = window.setInterval(tick, 3200); };
+    tabs.forEach((t, i) => t.addEventListener("click", () => { render(i, 0); start(); }));
+    cards.forEach((c, i) => c.addEventListener("click", () => { clearInterval(timer); render(sc, i); }));
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.2 }).observe(root);
+    render(0, 0); if (!reduce) start();
+  });
 </script>
 
 <style>
+  .aiv3d-path { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); padding: 18px; display: grid; gap: 14px; }
+  .aiv3d-path .aiv3d-badge { justify-self: start; font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--live); }
+  .aiv3d-path .aiv3d-badge[data-tone="accent"] { color: var(--accent); }
+  .aiv3d-path .aiv3d-badge[data-tone="ai"] { color: var(--ai); }
+  .aiv3d-nodes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .aiv3d-node { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: baseline; padding: 10px 12px; border-inline-start: 2px solid var(--line); position: relative; transition: border-color .25s, background .25s; }
+  .aiv3d-node b { font-weight: 600; }
+  .aiv3d-node .nc { color: var(--muted); font-size: 11px; }
+  .aiv3d-node .ns { color: var(--muted); font-size: 11px; }
+  .aiv3d-node.done { border-inline-start-color: color-mix(in srgb, var(--live) 60%, var(--line)); }
+  .aiv3d-node.active { border-inline-start-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .aiv3d-node.active .nc { color: var(--accent); }
+
   .aiv3d {
     display: grid;
     gap: 32px;

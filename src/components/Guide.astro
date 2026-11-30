@@ -148,18 +148,25 @@ const data = JSON.stringify({ lang, s: S, topics: TOPICS.map(({ k, label, kw, a,
       setTimeout(() => (matchMedia("(pointer: fine)").matches ? q : chips.querySelector("button") || q).focus(), 40);
     } else { document.documentElement.style.overflow = ""; btn.focus(); }
   }
-  btn.addEventListener("click", () => open(true));
+  // on the home page the live pipeline console IS the assistant: the button jumps there instead of opening a second chat
+  const goConsole = () => { const c = document.getElementById("ask-console"); if (!c) return false;
+    c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    setTimeout(() => c.querySelector(".c-q")?.focus({ preventScroll: true }), 350); return true; };
+  btn.addEventListener("click", () => { if (!goConsole()) open(true); });
   // any element with data-ask opens the chat; a non-empty value is asked right away ("Ask about this project")
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-ask]"); if (!a) return;
-    e.preventDefault(); open(true);
-    const ask = a.dataset.ask?.trim(); if (ask) { q.value = ask; $("gd-f").requestSubmit(); }
+    e.preventDefault();
+    const ask = a.dataset.ask?.trim();
+    if (goConsole()) { const c = document.getElementById("ask-console"); if (ask) { c.querySelector(".c-q").value = ask; c.querySelector(".c-form").requestSubmit(); } return; }
+    open(true);
+    if (ask) { q.value = ask; $("gd-f").requestSubmit(); }
   });
   // "/" opens the chat from anywhere (unless the visitor is typing somewhere)
   document.addEventListener("keydown", (e) => {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || !box.hidden) return;
     if (e.target.closest("input, textarea, select, [contenteditable]")) return;
-    e.preventDefault(); open(true);
+    e.preventDefault(); if (!goConsole()) open(true);
   });
   // phones: the round button waits until the visitor scrolls past the first screen (it covered the hero cards)
   const phone = matchMedia("(max-width: 620px)");
