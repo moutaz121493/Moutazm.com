@@ -6,6 +6,8 @@ Current facts only (no diary). Agents update this at the end of every task.
 - CV: planned GCP cert removed (stays only in Now & Next); B.Sc. note says ZAB recognition in progress.
 - "Ask about me" AI is OFF by choice: the Worker's Gemini key was deleted, the widget falls back to the built-in keyword answers. Owner chose not to add a new key or route it through agy.
 - CV PDFs: `npm run build` inside node:22-alpine can NOT render them (no Playwright there) and silently reuses the committed PDFs. Rebuild them by running scripts/build-cv-pdf.mjs with the Pi's /home/pi/tools/shotenv Python, then commit public/cv/*.pdf.
+- Hero: View CV is the primary button; an "At a glance" tile (counts computed from projects.js) replaced the clock.
+- Project pages can carry `evidence` (stats, optional real incident, limitations) per language; used by moutaz-home and diag-agent, numbers dated "Measured on 30 Nov 2026" (Kuma DB, restore-test pushes, ~/reports/site/incidents). Refresh them by re-running the same queries. Paperless AI evidence waits for a hand-checked sample from the owner.
 - Open items are in `TODO.md`.
 
 ## In progress
