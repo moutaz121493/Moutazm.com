@@ -20,7 +20,7 @@
   --grad: linear-gradient(100deg, var(--accent) 0%, var(--accent-2) 45%, var(--ai) 100%);
   --glow: color-mix(in srgb, var(--accent) 22%, transparent);
   --ink: var(--line-2);
-  --card: color-mix(in srgb, var(--panel) 82%, transparent);
+  --card: color-mix(in srgb, var(--panel) 92%, transparent);
   --edge: color-mix(in srgb, var(--line-2) 82%, transparent);
   --shadow: 0 1px 0 rgba(255, 255, 255, .07) inset, 0 24px 54px -28px rgba(0, 0, 0, .92);
   --shadow-hi: 0 1px 0 rgba(255, 255, 255, .11) inset, 0 34px 68px -26px rgba(0, 0, 0, .96), 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent), 0 0 36px -14px color-mix(in srgb, var(--ai) 22%, transparent);
@@ -159,7 +159,7 @@ section.block { padding-block: clamp(64px, 10vw, 120px); border-top: 1px solid v
     linear-gradient(var(--card), var(--card)) padding-box,
     radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), var(--hot), var(--edge) 72%) border-box;
   border: 1px solid transparent; border-radius: var(--r); padding: 26px; min-width: 0;
-  backdrop-filter: blur(12px);
+  /* no backdrop-filter: 30 blurred cards over the animated background were re-rendered every frame (jank) */
   box-shadow: var(--shadow);
   transition: --hot .3s ease-out, box-shadow .3s ease-out, transform .25s ease-out;
 }

@@ -164,10 +164,13 @@ const data = JSON.stringify({ lang, s: S, topics: TOPICS.map(({ k, label, kw, a,
   // phones: the round button waits until the visitor scrolls past the first screen (it covered the hero cards)
   const phone = matchMedia("(max-width: 620px)");
   // and on every screen it steps aside at the very bottom, so it never covers the footer (Imprint / Privacy links)
+  // (IntersectionObserver, not getBoundingClientRect per scroll event: that forced a layout on every scroll frame)
   const foot = document.querySelector("footer.site");
+  let footIn = false;
+  if (foot) new IntersectionObserver(([e]) => { footIn = e.isIntersecting; away(); }).observe(foot);
   const away = () => btn.classList.toggle("gd-away",
     (phone.matches && scrollY < innerHeight * 0.6 && !!document.querySelector(".hero")) ||
-    (!!foot && btn.getAttribute("aria-expanded") !== "true" && foot.getBoundingClientRect().top < innerHeight - 8));
+    (footIn && btn.getAttribute("aria-expanded") !== "true"));
   addEventListener("scroll", away, { passive: true }); phone.addEventListener("change", away); away();
   $("gd-x").addEventListener("click", () => open(false));
   $("gd-new").addEventListener("click", () => { hist.length = 0; hello(); save(); });
