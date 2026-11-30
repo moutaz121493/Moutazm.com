@@ -1,0 +1,299 @@
+{
+ "measured": "2026-11-30",
+ "endpoint": "https://moutazm.com/api/ask",
+ "vectors": true,
+ "all": {
+  "n": 18,
+  "recall5": 1,
+  "mrr": 0.935
+ },
+ "en": {
+  "n": 6,
+  "recall5": 1,
+  "mrr": 0.917
+ },
+ "de": {
+  "n": 6,
+  "recall5": 1,
+  "mrr": 0.889
+ },
+ "ar": {
+  "n": 6,
+  "recall5": 1,
+  "mrr": 1
+ },
+ "embedMsMedian": 92,
+ "retrieveMsMedian": 0,
+ "rows": [
+  {
+   "lang": "en",
+   "q": "What do you test at C&S?",
+   "rank": 1,
+   "top": [
+    "job0",
+    "diag-agent:summary",
+    "about",
+    "skills1",
+    "moutaz-home:evidence"
+   ],
+   "embedMs": 154,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "en",
+   "q": "Which degree are you studying for?",
+   "rank": 2,
+   "top": [
+    "now",
+    "edu0",
+    "edu1",
+    "about",
+    "home-rag:learned"
+   ],
+   "embedMs": 165,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "en",
+   "q": "How do you know your backups actually work?",
+   "rank": 1,
+   "top": [
+    "moutaz-home:evidence",
+    "moutaz-home:decisions",
+    "skills2",
+    "about",
+    "moutaz-home:learned"
+   ],
+   "embedMs": 92,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "en",
+   "q": "How does Paperless AI handle deadlines in letters?",
+   "rank": 1,
+   "top": [
+    "paperless-ai:summary",
+    "paperless-ai:decisions",
+    "paperless-ai:learned",
+    "diag-agent:evidence",
+    "skills3"
+   ],
+   "embedMs": 99,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "en",
+   "q": "What happens when one of your services goes down at night?",
+   "rank": 1,
+   "top": [
+    "diag-agent:summary",
+    "moutaz-home:decisions",
+    "moutaz-home:evidence",
+    "moutaz-home:learned",
+    "can-tools:learned"
+   ],
+   "embedMs": 75,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "en",
+   "q": "Is there a tool for CAN FD bit timing?",
+   "rank": 1,
+   "top": [
+    "can-tools:summary",
+    "job0",
+    "skills0",
+    "can-tools:learned",
+    "can-tools:decisions"
+   ],
+   "embedMs": 88,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "de",
+   "q": "Welche Sprachen sprichst du?",
+   "rank": 1,
+   "top": [
+    "languages",
+    "now",
+    "home-rag:summary",
+    "about",
+    "home-rag:decisions"
+   ],
+   "embedMs": 103,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "de",
+   "q": "Worum geht es in deiner Masterarbeit?",
+   "rank": 1,
+   "top": [
+    "home-rag:learned",
+    "home-rag:summary",
+    "edu0",
+    "now",
+    "home-rag:decisions"
+   ],
+   "embedMs": 95,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "de",
+   "q": "Wie verhindert dein Agent zu hohe KI-Kosten?",
+   "rank": 1,
+   "top": [
+    "guarded-agent-template:learned",
+    "guarded-agent-template:decisions",
+    "guarded-agent-template:summary",
+    "whatsapp-agent-kit:summary",
+    "paperless-ai:decisions"
+   ],
+   "embedMs": 92,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "de",
+   "q": "Wo wohnst du und wie erreiche ich dich?",
+   "rank": 1,
+   "top": [
+    "contact",
+    "about",
+    "moutaz-home:summary",
+    "now",
+    "home-rag:summary"
+   ],
+   "embedMs": 91,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "de",
+   "q": "Wie sicher ist der WhatsApp-Agent?",
+   "rank": 1,
+   "top": [
+    "whatsapp-agent-kit:summary",
+    "whatsapp-agent-kit:learned",
+    "whatsapp-agent-kit:decisions",
+    "guarded-agent-template:summary",
+    "guarded-agent-template:decisions"
+   ],
+   "embedMs": 71,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "de",
+   "q": "Welche Zertifikate hast du?",
+   "rank": 3,
+   "top": [
+    "edu1",
+    "about",
+    "certs",
+    "languages",
+    "whatsapp-agent-kit:decisions"
+   ],
+   "embedMs": 70,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "ar",
+   "q": "ما هي خبرتك في شبكات السيارات؟",
+   "rank": 1,
+   "top": [
+    "about",
+    "skills0",
+    "job0",
+    "now",
+    "contact"
+   ],
+   "embedMs": 380,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "ar",
+   "q": "كيف يعمل الخادم الذي يشخّص نفسه؟",
+   "rank": 1,
+   "top": [
+    "diag-agent:summary",
+    "diag-agent:decisions",
+    "diag-agent:learned",
+    "diag-agent:evidence",
+    "moutaz-home:summary"
+   ],
+   "embedMs": 96,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "ar",
+   "q": "ما هي مهاراتك في بايثون؟",
+   "rank": 1,
+   "top": [
+    "skills1",
+    "job0",
+    "can-tools:summary",
+    "can-tools:learned",
+    "about"
+   ],
+   "embedMs": 79,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "ar",
+   "q": "ما هو مشروع n8n؟",
+   "rank": 1,
+   "top": [
+    "pi-n8n-ai-stack:summary",
+    "pi-n8n-ai-stack:learned",
+    "pi-n8n-ai-stack:decisions",
+    "skills3",
+    "now"
+   ],
+   "embedMs": 89,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "ar",
+   "q": "كيف أتواصل معك؟",
+   "rank": 1,
+   "top": [
+    "contact",
+    "whatsapp-agent-kit:summary",
+    "diag-agent:summary",
+    "home-rag:decisions",
+    "home-rag:summary"
+   ],
+   "embedMs": 103,
+   "retrieveMs": 0,
+   "vectors": true
+  },
+  {
+   "lang": "ar",
+   "q": "ما موضوع رسالة الماجستير؟",
+   "rank": 1,
+   "top": [
+    "home-rag:learned",
+    "home-rag:summary",
+    "edu0",
+    "home-rag:decisions",
+    "now"
+   ],
+   "embedMs": 83,
+   "retrieveMs": 0,
+   "vectors": true
+  }
+ ]
+}
