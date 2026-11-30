@@ -15,17 +15,17 @@ const li = (xs) => "<ul>" + xs.filter(ok).map((x) => `<li>${x}</li>`).join("") +
 const link = (url, label, ext = true) => `<a href="${esc(url)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a>`;
 
 const S = {
-  en: { title: "Ask about me", sub: "AI answers from my public CV", hi: "Hi, I'm Moutaz 👋", intro: "Ask me anything about my work, skills and projects, or pick a topic.",
+  en: { title: "Ask about me", sub: "Answers from my public CV", hi: "Hi, I'm Moutaz 👋", intro: "Pick a topic, or type a question about my work, skills and projects.",
         ph: "Ask about my work, skills, projects…", send: "Send", close: "Close", open: "Ask about me", clear: "Start over",
-        miss: "I don't have an answer for that here. Try one of these:", note: "AI (Google Gemini) · answers only from my public CV · don't type personal data",
+        miss: "I don't have an answer for that here. Try one of these:", note: "Answers come only from my public CV · nothing you type leaves this page",
         more: "More on the CV page", cvl: "Full CV", mail: "Email me" },
-  de: { title: "Frag mich", sub: "KI-Antworten aus meinem öffentlichen Lebenslauf", hi: "Hallo, ich bin Moutaz 👋", intro: "Frag mich alles über meine Arbeit, Skills und Projekte, oder wähle ein Thema.",
+  de: { title: "Frag mich", sub: "Antworten aus meinem öffentlichen Lebenslauf", hi: "Hallo, ich bin Moutaz 👋", intro: "Wähle ein Thema oder stell eine Frage zu meiner Arbeit, meinen Skills und Projekten.",
         ph: "Frag nach Arbeit, Skills, Projekten…", send: "Senden", close: "Schließen", open: "Frag mich", clear: "Neu starten",
-        miss: "Darauf habe ich hier keine Antwort. Versuch eins davon:", note: "KI (Google Gemini) · antwortet nur aus meinem öffentlichen Lebenslauf · bitte keine persönlichen Daten eingeben",
+        miss: "Darauf habe ich hier keine Antwort. Versuch eins davon:", note: "Antworten nur aus meinem öffentlichen Lebenslauf · deine Eingabe verlässt diese Seite nicht",
         more: "Mehr im Lebenslauf", cvl: "Ganzer Lebenslauf", mail: "E-Mail schreiben" },
-  ar: { title: "اسألني", sub: "إجابات بالذكاء الاصطناعي من سيرتي الذاتية العامة", hi: "أهلاً، أنا معتز 👋", intro: "اسألني أي شيء عن عملي ومهاراتي ومشاريعي، أو اختر موضوعاً.",
+  ar: { title: "اسألني", sub: "إجابات من سيرتي الذاتية العامة", hi: "أهلاً، أنا معتز 👋", intro: "اختر موضوعاً، أو اكتب سؤالاً عن عملي ومهاراتي ومشاريعي.",
         ph: "اسأل عن عملي، مهاراتي، مشاريعي…", send: "إرسال", close: "إغلاق", open: "اسألني", clear: "من جديد",
-        miss: "ما عندي إجابة على هذا هنا. جرّب واحداً من هذه:", note: "ذكاء اصطناعي (Google Gemini) · يجيب فقط من سيرتي العامة · لا تكتب بيانات شخصية",
+        miss: "ما عندي إجابة على هذا هنا. جرّب واحداً من هذه:", note: "الإجابات من سيرتي العامة فقط · ما تكتبه لا يغادر هذه الصفحة",
         more: "المزيد في السيرة الذاتية", cvl: "السيرة الكاملة", mail: "راسلني" },
 }[lang];
 
@@ -93,6 +93,7 @@ const data = JSON.stringify({ lang, s: S, topics: TOPICS.map(({ k, label, kw, a,
 
 <script>
   const D = JSON.parse(document.getElementById("gd-data").textContent);
+  const AI = false;   // owner choice 2026-11-30: no AI behind the site; flip to true only with a working Worker key
   const $ = (id) => document.getElementById(id);
   const btn = $("gd-btn"), box = $("gd"), log = $("gd-log"), chips = $("gd-chips"), q = $("gd-q");
   const escT = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -162,7 +163,11 @@ const data = JSON.stringify({ lang, s: S, topics: TOPICS.map(({ k, label, kw, a,
   });
   // phones: the round button waits until the visitor scrolls past the first screen (it covered the hero cards)
   const phone = matchMedia("(max-width: 620px)");
-  const away = () => btn.classList.toggle("gd-away", phone.matches && scrollY < innerHeight * 0.6 && !!document.querySelector(".hero"));
+  // and on every screen it steps aside at the very bottom, so it never covers the footer (Imprint / Privacy links)
+  const foot = document.querySelector("footer.site");
+  const away = () => btn.classList.toggle("gd-away",
+    (phone.matches && scrollY < innerHeight * 0.6 && !!document.querySelector(".hero")) ||
+    (!!foot && btn.getAttribute("aria-expanded") !== "true" && foot.getBoundingClientRect().top < innerHeight - 8));
   addEventListener("scroll", away, { passive: true }); phone.addEventListener("change", away); away();
   $("gd-x").addEventListener("click", () => open(false));
   $("gd-new").addEventListener("click", () => { hist.length = 0; hello(); save(); });
@@ -181,6 +186,7 @@ const data = JSON.stringify({ lang, s: S, topics: TOPICS.map(({ k, label, kw, a,
     add("a", '<span class="gd-typing"><i></i><i></i><i></i></span>');
     const wait = log.lastElementChild.querySelector(".m");
     try {
+      if (!AI) throw new Error("off");   // AI answers are switched off: typed questions are matched locally, nothing is sent
       const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: text, lang: D.lang, history: hist.slice(-3) }) });
       const r = await res.json().catch(() => ({}));
