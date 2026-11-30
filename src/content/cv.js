@@ -143,9 +143,9 @@ export default {
         "ar": "2014 – 2019"
       },
       "note": {
-        "en": "",
-        "de": "",
-        "ar": ""
+        "en": "German recognition (ZAB Statement of Comparability) in progress.",
+        "de": "ZAB-Zeugnisbewertung beantragt.",
+        "ar": "معادلة الشهادة في ألمانيا (ZAB) قيد الإجراء."
       }
     }
   ],
@@ -192,11 +192,6 @@ export default {
       "name": "IBM AI Engineering Professional Certificate (Coursera)",
       "done": false,
       "target": false
-    },
-    {
-      "name": "Google Cloud Professional Machine Learning Engineer",
-      "done": false,
-      "target": true
     }
   ],
   "skills": [
