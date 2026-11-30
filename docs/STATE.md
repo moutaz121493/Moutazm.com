@@ -8,6 +8,8 @@ Current facts only (no diary). Agents update this at the end of every task.
 - CV PDFs: `npm run build` inside node:22-alpine can NOT render them (no Playwright there) and silently reuses the committed PDFs. Rebuild them by running scripts/build-cv-pdf.mjs with the Pi's /home/pi/tools/shotenv Python, then commit public/cv/*.pdf.
 - Hero: View CV is the primary button; an "At a glance" tile (counts computed from projects.js) replaced the clock.
 - Project pages can carry `evidence` (stats, optional real incident, limitations) per language; used by moutaz-home and diag-agent, numbers dated "Measured on 30 Nov 2026" (Kuma DB, restore-test pushes, ~/reports/site/incidents). Refresh them by re-running the same queries. Paperless AI evidence waits for a hand-checked sample from the owner.
+- 3D (hero3d.ts, d3hero.js) redesigned by agy 2026-11-30 under a perf budget: no postprocessing/bloom, named three imports, render only when visible, adaptive DPR. Hero stills public/hero/core-*.webp are rendered from that scene (phones only see the still): re-render them when the scene changes. aiv3d.ts (project-page visuals) still uses bloom.
+- Cards have NO backdrop-filter (it re-rendered 30 blurs per frame over the animated background); keep it that way.
 - Open items are in `TODO.md`.
 
 ## In progress
