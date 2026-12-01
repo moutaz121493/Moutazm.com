@@ -1,5 +1,5 @@
 # 0001 — v3 "engineering dossier" redesign (replaces Instrument Grade)
-Date: 2026-12-01 · Status: accepted (built locally, awaiting the owner's push)
+Date: 2026-12-01 · Status: accepted, live since 2026-12-01 (commit 3681262)
 
 ## Context
 The owner gave a full redesign brief (premium dark technical editorial, blue accent, 8-section IA, 3 flagship case

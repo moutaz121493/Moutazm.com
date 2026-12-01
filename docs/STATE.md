@@ -11,7 +11,7 @@ Current facts only (no diary). Agents update this at the end of every task.
 - Build here: docker node:22-alpine as root, then chown dist to pi (dist was root-owned).
 
 ## In progress
-- v3 redesign built and checked locally, NOT pushed (owner must say "push").
+- Nothing.
 
 ## Next
 - Nothing planned.
