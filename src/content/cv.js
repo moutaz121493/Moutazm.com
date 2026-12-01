@@ -13,30 +13,30 @@ export default {
       "ar": "فولفنبوتل، ألمانيا"
     },
     "title": {
-      "en": "Embedded engineer building intelligent systems",
-      "de": "Embedded-Ingenieur, der intelligente Systeme baut",
-      "ar": "مهندس أنظمة مدمجة يبني أنظمة ذكية"
+      "en": "Applied AI & Embedded Systems Engineer",
+      "de": "Ingenieur für Angewandte KI & Embedded-Systeme",
+      "ar": "مهندس ذكاء اصطناعي تطبيقي وأنظمة مدمجة"
     },
     "line": {
-      "en": "from CAN bits to RAG pipelines.",
-      "de": "von CAN-Bits bis zu RAG-Pipelines.",
-      "ar": "من بِتّات CAN إلى أنظمة RAG."
+      "en": "measured RAG pipelines, guarded AI agents, and ISO-tested networks.",
+      "de": "gemessene RAG-Pipelines, abgesicherte KI-Agenten und ISO-geprüfte Netzwerke.",
+      "ar": "أنظمة RAG مقيسة، ووكلاء ذكاء اصطناعي محميون، وشبكات معتمدة وفق ISO."
     },
     "keys": [
       {
-        "en": "Automotive networks",
-        "de": "Automotive-Netzwerke",
-        "ar": "شبكات السيارات"
+        "en": "Applied AI & RAG",
+        "de": "Angewandte KI & RAG",
+        "ar": "الذكاء الاصطناعي التطبيقي و RAG"
       },
       {
-        "en": "Linux & infrastructure",
-        "de": "Linux & Infrastruktur",
-        "ar": "لينكس والبنية التحتية"
+        "en": "Embedded & CAN FD",
+        "de": "Embedded & CAN FD",
+        "ar": "الأنظمة المدمجة و CAN FD"
       },
       {
-        "en": "Applied AI",
-        "de": "Angewandte KI",
-        "ar": "الذكاء الاصطناعي التطبيقي"
+        "en": "Linux & zero-trust infra",
+        "de": "Linux & Zero-Trust-Infrastruktur",
+        "ar": "لينكس وبنية Zero Trust"
       }
     ]
   },
@@ -48,27 +48,27 @@ export default {
     },
     "body": [
       {
-        "en": "I studied communications and electronics engineering and moved into the world of in-vehicle networks: CAN, CAN FD and the controllers and drivers underneath them. Since 2022 I have been testing, debugging and bringing up these networks at a specialised test house in Germany.",
-        "de": "Ich habe Nachrichtentechnik und Elektronik studiert und bin in die Welt der Fahrzeugnetzwerke gewechselt: CAN, CAN FD und die Controller und Treiber darunter. Seit 2022 teste, debugge und bringe ich diese Netzwerke bei einem spezialisierten Prüfhaus in Deutschland in Betrieb.",
-        "ar": "درست هندسة الاتصالات والإلكترونيات، ثم انتقلت إلى عالم شبكات السيارات: CAN و CAN FD والمتحكمات والتعريفات التي تعمل تحتها. منذ 2022 أختبر هذه الشبكات وأصلح أعطالها وأشغّلها في مختبر اختبار متخصص في ألمانيا."
+        "en": "I build production-minded AI systems with the test discipline of automotive engineering: cross-lingual hybrid RAG pipelines (BM25 + dense multilingual embeddings + reciprocal rank fusion, 0.95 Recall@5), zero-tool diagnostic agents with secret redaction, strict JSON-schema extraction, Human-in-the-Loop approval gates, atomic SQLite cost caps, and automated CI evaluations.",
+        "de": "Ich entwickle produktionsreife KI-Systeme mit der Prüfdisziplin aus dem Automotive-Engineering: sprachübergreifende hybride RAG-Pipelines (BM25 + mehrsprachige Embeddings + Reciprocal Rank Fusion, 0,95 Recall@5), isolierte Diagnose-Agenten ohne Tools mit Secret-Schwärzung, strikte JSON-Schema-Extraktion, Human-in-the-Loop-Freigaben, atomare SQLite-Kostenlimits und automatisierte CI-Evals.",
+        "ar": "أبني أنظمة ذكاء اصطناعي جاهزة للإنتاج بانضباط اختبارات الأنظمة المدمجة: مسارات RAG هجينة عابرة للغات (BM25 + متجهات متعددة اللغات + دمج RRF بدقة 0.95 Recall@5)، ووكلاء تشخيص بلا أدوات مع إخفاء الأسرار، ومخرجات JSON صارمة، وبوابات موافقة بشرية (HITL)، وسقوف تكلفة ذرية بـ SQLite، وتقييمات آلية في CI."
       },
       {
-        "en": "In my own time I built a self-hosted AI & infrastructure lab on a Raspberry Pi 5: zero-trust access, encrypted 3-2-1 backups with restore verification, hardened n8n workflow automation, bounded Agentic AI microservices with automated CI evaluations, WhatsApp Cloud API voice/text agents with Human-in-the-Loop gates, and LLM document filing.",
-        "de": "In meiner Freizeit habe ich ein selbst gehostetes KI- und Infrastruktur-Lab auf einem Raspberry Pi 5 aufgebaut: Zero-Trust-Zugriff, verschlüsselte 3-2-1-Backups mit Restore-Tests, gehärtete n8n-Workflow-Automatisierung, begrenzte Agentic-AI-Microservices mit automatisierten CI-Evals, WhatsApp-Cloud-API-Agenten mit Human-in-the-Loop-Freigaben sowie automatische Dokumentenablage.",
-        "ar": "في وقتي الخاص بنيت مختبر بنية تحتية وذكاء اصطناعي على Raspberry Pi 5: وصول Zero Trust، نسخ احتياطي مشفّر 3-2-1 مع اختبارات استرجاع، أتمتة محصّنة بـ n8n، خدمات Agentic AI محدودة التكلفة مع تقييم تلقائي في CI، وكلاء WhatsApp Cloud API ببوابات موافقة بشرية، وأرشفة ذكية للمستندات."
+        "en": "In my day job since 2022 at an ISO/IEC 17025 accredited lab in Germany, I test CAN / CAN FD controllers against ISO 16845-1, debug microcontroller drivers on the wire, and write Python test-analysis tooling.",
+        "de": "Hauptberuflich teste ich seit 2022 in einem nach ISO/IEC 17025 akkreditierten Prüflabor in Deutschland CAN-/CAN-FD-Controller nach ISO 16845-1, debugge Mikrocontroller-Treiber bis auf Bit-Ebene und entwickle Python-Analysewerkzeuge.",
+        "ar": "في عملي الأساسي منذ 2022 في مختبر معتمد وفق ISO/IEC 17025 في ألمانيا، أختبر متحكمات CAN / CAN FD وفق ISO 16845-1، وأصلح أعطال تعريفات المتحكمات، وأطوّر أدوات تحليل بـ Python."
       },
       {
-        "en": "That is where I am heading: AI engineering, with the discipline of embedded work behind it. Measured, secure, and built to keep running.",
-        "de": "Dahin geht mein Weg: AI Engineering – mit der Disziplin aus der Embedded-Welt. Messbar, sicher und gebaut, um dauerhaft zu laufen.",
-        "ar": "وهذا هو طريقي: هندسة الذكاء الاصطناعي، مع انضباط عالم الأنظمة المدمجة. قابل للقياس، آمن، ومبني ليستمر."
+        "en": "Across both worlds my rule is the same: measure retrieval and failure modes against a benchmark, enforce hard safety and cost boundaries in code, and ship systems that keep running unattended.",
+        "de": "In beiden Welten gilt für mich dieselbe Regel: Qualität und Fehlergrenzen systematisch messen, Sicherheits- und Kostengrenzen hart im Code verankern und Systeme bauen, die zuverlässig durchlaufen.",
+        "ar": "وفي العالمين أتّبع القاعدة نفسها: قياس الأداء وحدود الفشل بأرقام قابلة للتكرار، وفرض حواجز الأمان والتكلفة برمجياً، وبناء أنظمة تعمل وحدها بثبات."
       }
     ]
   },
   "contact": {
     "body": {
-      "en": "Open to conversations about embedded, networking and applied AI roles in Germany.",
-      "de": "Offen für Gespräche über Rollen in Embedded, Networking und angewandter KI in Deutschland.",
-      "ar": "منفتح على أحاديث حول وظائف الأنظمة المدمجة والشبكات والذكاء الاصطناعي التطبيقي في ألمانيا."
+      "en": "Open to Applied AI, AI Infrastructure, and Intelligent Embedded roles in Germany.",
+      "de": "Offen für Positionen in Angewandter KI, KI-Infrastruktur und Intelligent Embedded Systems in Deutschland.",
+      "ar": "متاح لأدوار الذكاء الاصطناعي التطبيقي وبنية الذكاء الاصطناعي والأنظمة المدمجة الذكية في ألمانيا."
     }
   },
   "experience": [
@@ -197,40 +197,55 @@ export default {
   "skills": [
     {
       "h": {
-        "en": "Embedded & automotive networks",
-        "de": "Embedded & Fahrzeugnetzwerke",
-        "ar": "الأنظمة المدمجة وشبكات السيارات"
+        "en": "Applied AI, RAG & Agentic Systems",
+        "de": "Angewandte KI, RAG & Agenten-Systeme",
+        "ar": "الذكاء الاصطناعي التطبيقي و RAG والوكلاء"
       },
       "items": [
         {
-          "en": "CAN / CAN FD",
-          "de": "CAN / CAN FD",
-          "ar": "CAN / CAN FD"
+          "en": "Hybrid & cross-lingual RAG (BM25 + vectors + RRF)",
+          "de": "Hybrides & sprachübergreifendes RAG (BM25 + Vektoren + RRF)",
+          "ar": "RAG هجين وعابر للغات (BM25 + متجهات + RRF)"
         },
         {
-          "en": "LIN, Automotive Ethernet (basics)",
-          "de": "LIN, Automotive Ethernet (Grundlagen)",
-          "ar": "LIN و Automotive Ethernet (أساسيات)"
+          "en": "Multilingual embeddings (bge-m3, local int8 CPU)",
+          "de": "Mehrsprachige Embeddings (bge-m3, lokal int8 CPU)",
+          "ar": "متجهات متعددة اللغات (bge-m3، وتشغيل محلي int8)"
         },
         {
-          "en": "ISO 16845-1 conformance",
-          "de": "ISO-16845-1-Konformität",
-          "ar": "مطابقة ISO 16845-1"
+          "en": "Automated LLM & RAG evals (Recall@k, MRR, faithfulness)",
+          "de": "Automatisierte LLM- & RAG-Evals (Recall@k, MRR, Faithfulness)",
+          "ar": "تقييم آلي لـ LLM و RAG (Recall@k و MRR والأمانة للمصادر)"
         },
         {
-          "en": "Controller drivers on MCUs",
-          "de": "Controllertreiber auf MCUs",
-          "ar": "تعريفات المتحكمات على MCUs"
+          "en": "Prompt-injection guardrails & PII/secret redaction",
+          "de": "Prompt-Injection-Guardrails & Secret-Schwärzung",
+          "ar": "حواجز حقن الأوامر وإخفاء الأسرار والبيانات الحساسة"
         },
         {
-          "en": "Bit timing & TDC",
-          "de": "Bit-Timing & TDC",
-          "ar": "توقيت البِتّات و TDC"
+          "en": "Agentic AI & Human-in-the-Loop (HITL) gates",
+          "de": "Agentic AI & Human-in-the-Loop-Freigaben (HITL)",
+          "ar": "وكلاء الذكاء الاصطناعي وبوابات الموافقة البشرية (HITL)"
         },
         {
-          "en": "Oscilloscope / bus analysis",
-          "de": "Oszilloskop / Busanalyse",
-          "ar": "راسم الإشارة / تحليل الناقل"
+          "en": "LLM APIs with strict JSON-schema output",
+          "de": "LLM-APIs mit strikter JSON-Schema-Ausgabe",
+          "ar": "واجهات LLM بمخرجات JSON schema صارمة"
+        },
+        {
+          "en": "Atomic SQLite cost locks & budget caps",
+          "de": "Atomare SQLite-Kostenkontrolle & Budgetlimits",
+          "ar": "ضبط ذري للتكلفة وسقوف ميزانية عبر SQLite"
+        },
+        {
+          "en": "Cloudflare Workers AI & FastAPI SSE streaming",
+          "de": "Cloudflare Workers AI & FastAPI-SSE-Streaming",
+          "ar": "بث مباشر عبر Cloudflare Workers AI و FastAPI"
+        },
+        {
+          "en": "n8n & WhatsApp Cloud API automation",
+          "de": "n8n- & WhatsApp-Cloud-API-Automatisierung",
+          "ar": "أتمتة n8n ووكلاء WhatsApp Cloud API"
         }
       ]
     },
@@ -280,6 +295,45 @@ export default {
     },
     {
       "h": {
+        "en": "Embedded & automotive networks",
+        "de": "Embedded & Fahrzeugnetzwerke",
+        "ar": "الأنظمة المدمجة وشبكات السيارات"
+      },
+      "items": [
+        {
+          "en": "CAN / CAN FD",
+          "de": "CAN / CAN FD",
+          "ar": "CAN / CAN FD"
+        },
+        {
+          "en": "ISO 16845-1 conformance",
+          "de": "ISO-16845-1-Konformität",
+          "ar": "مطابقة ISO 16845-1"
+        },
+        {
+          "en": "Controller drivers on MCUs",
+          "de": "Controllertreiber auf MCUs",
+          "ar": "تعريفات المتحكمات على MCUs"
+        },
+        {
+          "en": "Bit timing & TDC",
+          "de": "Bit-Timing & TDC",
+          "ar": "توقيت البِتّات و TDC"
+        },
+        {
+          "en": "Oscilloscope / bus analysis",
+          "de": "Oszilloskop / Busanalyse",
+          "ar": "راسم الإشارة / تحليل الناقل"
+        },
+        {
+          "en": "LIN, Automotive Ethernet (basics)",
+          "de": "LIN, Automotive Ethernet (Grundlagen)",
+          "ar": "LIN و Automotive Ethernet (أساسيات)"
+        }
+      ]
+    },
+    {
+      "h": {
         "en": "Linux, Docker & security",
         "de": "Linux, Docker & Sicherheit",
         "ar": "لينكس و Docker والأمان"
@@ -314,55 +368,6 @@ export default {
           "en": "Monitoring & alerting",
           "de": "Monitoring & Alerting",
           "ar": "مراقبة وتنبيهات"
-        }
-      ]
-    },
-    {
-      "h": {
-        "en": "AI, Agents & Workflow Automation",
-        "de": "KI, Agenten & Workflow-Automatisierung",
-        "ar": "الذكاء الاصطناعي والوكلاء والأتمتة"
-      },
-      "items": [
-        {
-          "en": "Agentic AI & Human-in-the-Loop (HITL)",
-          "de": "Agentic AI & Human-in-the-Loop (HITL)",
-          "ar": "وكلاء الذكاء الاصطناعي والموافقة البشرية (HITL)"
-        },
-        {
-          "en": "n8n workflow automation (queue mode)",
-          "de": "n8n-Workflow-Automatisierung (Queue-Modus)",
-          "ar": "أتمتة سير العمل بـ n8n"
-        },
-        {
-          "en": "WhatsApp Cloud API agents",
-          "de": "WhatsApp-Cloud-API-Agenten",
-          "ar": "وكلاء WhatsApp Cloud API"
-        },
-        {
-          "en": "LLM APIs with structured output",
-          "de": "LLM-APIs mit strukturierter Ausgabe",
-          "ar": "واجهات LLM بمخرجات منظّمة"
-        },
-        {
-          "en": "RAG (hybrid retrieval)",
-          "de": "RAG (hybride Suche)",
-          "ar": "RAG (بحث هجين)"
-        },
-        {
-          "en": "Automated LLM & RAG evals (Recall@k, faithfulness)",
-          "de": "Automatisierte LLM- & RAG-Evals (Recall@k, Faithfulness)",
-          "ar": "تقييم آلي لنماذج LLM و RAG (Recall@k، الأمانة للمصادر)"
-        },
-        {
-          "en": "Prompt-injection-aware design",
-          "de": "Prompt-Injection-bewusstes Design",
-          "ar": "تصميم واعٍ لـ prompt injection"
-        },
-        {
-          "en": "Atomic cost guards",
-          "de": "Atomare Kostenkontrolle",
-          "ar": "ضبط ذري للتكلفة"
         }
       ]
     },

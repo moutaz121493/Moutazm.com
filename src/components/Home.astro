@@ -4,6 +4,7 @@
 // Every number is read from a measured snapshot (uptime.json, rag-eval*.json, projects.js evidence).
 import HeroFig from "./HeroFig.astro";
 import Cinema from "./Cinema.astro";
+import AiCinema from "./AiCinema.astro";
 import Ask from "./Ask.astro";
 import CanScope from "./CanScope.astro";
 import { ui, path, experience, education, skills, languages, certifications, LINKS } from "../content/site.js";
@@ -36,7 +37,7 @@ const flags = [
   { key: "c", slug: "can-tools", results: [V.work.c.r1, V.work.c.r2, V.work.c.r3] },
 ];
 const archive = ["diag-agent", "paperless-ai", "guarded-agent-template", "whatsapp-agent-kit", "pi-n8n-ai-stack"].map(P);
-const level = (gi) => (gi < 2 ? "pro" : "own");
+const level = (h) => (/Embedded|Fahrzeug|الأنظمة|Python|بايثون/i.test(h) ? "pro" : "own");
 const isBasic = (x) => /basics|Grundlagen|أساسيات/i.test(x);
 const legend = Object.fromEntries(V.cap.legend);
 const msc = education[0], bsc = education[1];
@@ -125,6 +126,7 @@ const spUi = {
           )}
           {f.key === "b" && (
             <figure class="bare f-fig">
+              <AiCinema slug="home-rag" lang={lang} />
               <figcaption class="cap-out mono">{W.fig}</figcaption>
               <Ask lang={lang} replay />
             </figure>
@@ -216,7 +218,7 @@ const spUi = {
     <dl class="caps">
       {skills[lang].map((g, gi) => (
         <div>
-          <dt><span class="mono n">0{gi + 1}</span><b>{g.h}</b><span class={`lv ${level(gi)}`}><i></i>{legend[level(gi)]}</span></dt>
+          <dt><span class="mono n">0{gi + 1}</span><b>{g.h}</b><span class={`lv ${level(g.h)}`}><i></i>{legend[level(g.h)]}</span></dt>
           <dd><ul>{g.items.filter((x) => x && !String(x).includes("TODO(user)")).map((x, ii) => (
             <li class:list={{ base: isBasic(x) }}>
               <a href={`${href("/cv")}?skill=${gi}-${ii}`}>{x}</a>

@@ -8,6 +8,7 @@ import CanTiming from "../../../components/CanTiming.astro";
 import CanFrame from "../../../components/CanFrame.astro";
 import CanScope from "../../../components/CanScope.astro";
 import AiSystemVisual from "../../../components/AiSystemVisual.astro";
+import AiCinema from "../../../components/AiCinema.astro";
 import { LANGS, ui, path } from "../../../content/site.js";
 import { projects } from "../../../content/projects.js";
 import { IG } from "../../../content/ig.js";
@@ -27,6 +28,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const next = projects[(i + 1) % projects.length];
 const prev = projects[(i - 1 + projects.length) % projects.length];
 const tools = [].concat(p.tool || []);
+const AI_SLUGS = new Set(["home-rag", "diag-agent", "paperless-ai", "guarded-agent-template", "whatsapp-agent-kit", "pi-n8n-ai-stack"]);
+const hasAi3d = AI_SLUGS.has(p.slug);
 const ev = c.evidence;
 const Q = { en: (x) => `What problem does "${x}" solve, and how is it built?`, de: (x) => `Welches Problem löst „${x}“, und wie ist es gebaut?`, ar: (x) => `ما المشكلة التي يحلّها «${x}»، وكيف بُني؟` }[lang];
 const askHref = base + path(lang, "/") + "?ask=" + encodeURIComponent(Q(c.title)) + "#ask";
@@ -94,6 +97,7 @@ const pad = (n) => String(n).padStart(2, "0");
         {S.architecture && (
           <section class="sec" id="architecture">
             <h2><span class="mono n">{S.architecture.n}</span>{S.architecture.h}</h2>
+            {hasAi3d && <AiCinema slug={p.slug} lang={lang} />}
             {tools.includes("ai-visual") ? <AiSystemVisual slug={p.slug} lang={lang} /> : <Flow steps={p.flow} slug={p.slug} lang={lang} />}
           </section>
         )}

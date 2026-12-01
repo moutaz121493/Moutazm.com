@@ -1,0 +1,545 @@
+---
+// Cinematic 3D AI Architecture Stage for all 6 AI case studies.
+// Capable desktops dynamically load src/scripts/ai3d.ts when near the viewport; phones / coarse pointers / reduced-motion
+// render a crisp pre-rendered WebP poster of the exact same 3D scene (public/ai-cine/<slug>.webp).
+const { slug = "home-rag", lang = "en" } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const UI = {
+  en: {
+    fig: "3D Architecture Stage — Real-time signal & safety choreography",
+    orbit: "Drag to orbit · Select a stage to fly camera",
+    autoOn: "Auto-cruise",
+    autoOff: "Paused",
+    faultOff: "Normal pipeline",
+    faultOn: "Guardrail / attack test",
+  },
+  de: {
+    fig: "3D-Architekturbühne — Signalfluss & Sicherheitsgrenzen in Echtzeit",
+    orbit: "Ziehen zum Drehen · Stufe wählen für Kamerafahrt",
+    autoOn: "Auto-Fahrt",
+    autoOff: "Pausiert",
+    faultOff: "Normalbetrieb",
+    faultOn: "Guardrail- / Angriffstest",
+  },
+  ar: {
+    fig: "منصة المعمارية ثلاثية الأبعاد — مسار الإشارة وحدود الأمان",
+    orbit: "اسحب للتدوير · اختر مرحلة لتحريك الكاميرا",
+    autoOn: "جولة تلقائية",
+    autoOff: "متوقف",
+    faultOff: "المسار الطبيعي",
+    faultOn: "اختبار الحماية / الهجوم",
+  },
+}[lang] ?? {
+  fig: "3D Architecture Stage",
+  orbit: "Drag to orbit",
+  autoOn: "Auto-cruise",
+  autoOff: "Paused",
+  faultOff: "Normal pipeline",
+  faultOn: "Guardrail test",
+};
+
+type StageCopy = [string, string, string, string]; // [code_label, title, description, metric]
+type ProjCopy = { faultTitle: string; faultDesc: string; faultMetric: string; stages: StageCopy[] };
+
+const DATA: Record<string, Record<string, ProjCopy>> = {
+  "home-rag": {
+    en: {
+      faultTitle: "Prompt-injection blocked at optical guard",
+      faultDesc: "Adversarial instruction intercepted before embedding or LLM generation. Downstream vector & model buses stay dark.",
+      faultMetric: "12 / 12 attacks blocked · 0 tokens",
+      stages: [
+        ["01 · INTAKE & GUARD", "Cross-lingual query enters safety gate", "Arabic, German, or English queries pass deterministic injection & role-hijack rules before any model call.", "12 / 12 blocked"],
+        ["02 · DUAL RETRIEVAL", "BM25 lexical blades + 3D vector lattice", "Exact keyword index (invoice IDs, names) runs in parallel with 1024-d multilingual embeddings (166 ms median).", "BM25 + bge-m3"],
+        ["03 · RRF FUSION CORE", "Reciprocal rank fusion merges top passages", "Combines lexical precision with cross-lingual semantic neighbors (Arabic query → German document).", "0.95 Recall@5"],
+        ["04 · CITED ANSWER", "Grounded tokens assemble with [1][2] links", "Only top-k passages enter generation; every claim links back to its source chunk (0.91 MRR across 60 queries).", "0.91 MRR · 60 q"],
+      ],
+    },
+    de: {
+      faultTitle: "Prompt-Injection am Guardrail gestoppt",
+      faultDesc: "Manipulative Anweisung wird vor Embedding und Modellaufruf abgefangen. Nachgelagerte Busse bleiben inaktiv.",
+      faultMetric: "12 / 12 Angriffe blockiert · 0 Tokens",
+      stages: [
+        ["01 · EINGANG & GUARD", "Mehrsprachige Frage passiert Sicherheitsfilter", "Fragen auf Arabisch, Deutsch oder Englisch werden deterministisch geprüft, bevor ein Modell aufgerufen wird.", "12 / 12 gestoppt"],
+        ["02 · HYBRIDE SUCHE", "BM25-Blades + 3D-Vektorraum", "Exakte Stichwortsuche läuft parallel zu mehrsprachigen Vektoren (166 ms Median für bge-m3).", "BM25 + bge-m3"],
+        ["03 · RRF-FUSION", "Reciprocal Rank Fusion bündelt Treffer", "Verbindet exakte Begriffe mit semantischer Nähe über Sprachgrenzen hinweg (Arabisch → Deutsch).", "0,95 Recall@5"],
+        ["04 · QUELLEN-ANTWORT", "Antwort-Tokens mit [1][2]-Quellenbelegen", "Nur die besten Passagen gehen an das Modell; jede Aussage verweist auf die Originalquelle (0,91 MRR).", "0,91 MRR · 60 Fr."],
+      ],
+    },
+    ar: {
+      faultTitle: "إيقاف حقن الأوامر عند بوابة الحماية",
+      faultDesc: "يُحجب الهجوم حتمياً قبل التضمين أو استدعاء النموذج، وتبقى المسارات اللاحقة معزولة بتكلفة صفر.",
+      faultMetric: "حجب 12 / 12 هجوماً · 0 توكن",
+      stages: [
+        ["01 · الإدخال والحماية", "فحص السؤال العابر للغات قبل أي نموذج", "تمر الأسئلة بالعربية والألمانية والإنجليزية عبر قواعد حماية حتمية قبل استهلاك أي توكن.", "حجب 12 / 12"],
+        ["02 · الاسترجاع المزدوج", "شرائح BM25 + فضاء المتجهات ثلاثي الأبعاد", "يعمل البحث النصي الدقيق بالتوازي مع متجهات متعددة اللغات (وسيط زمن 166 ms).", "BM25 + bge-m3"],
+        ["03 · نواة دمج RRF", "دمج الترتيب المتبادل لأدق المقاطع", "يجمع دقة الكلمات المفتاحية مع التقارب الدلالي بين السؤال العربي والمستند الألماني.", "0.95 Recall@5"],
+        ["04 · إجابة موثّقة", "تجميع الإجابة مع مراجع المصادر [1][2]", "تُرسل المقاطع المختارة فقط للنموذج مع ربط كل معلومة بمصدرها الأصلي.", "0.91 MRR"],
+      ],
+    },
+  },
+  "diag-agent": {
+    en: {
+      faultTitle: "Secrets & tokens scrubbed at redaction sieve",
+      faultDesc: "Raw logs containing API keys, emails, or long blobs are stripped deterministically before crossing into the unprivileged AI core.",
+      faultMetric: "Redaction tested · 0 commands run",
+      stages: [
+        ["01 · INCIDENT TRIGGER", "Monitor detects DOWN + 2-min flap filter", "Uptime Kuma flags HTTP/DNS/port failure and re-verifies after 2 minutes inside a shared monthly budget.", "23 monitors"],
+        ["02 · RO COLLECTOR", "Whitelisted checks + deterministic redaction", "Runs fixed read-only host checks (including mount table) and scrubs secrets before logs leave the collector.", "Read-only"],
+        ["03 · AIR-GAPPED LLM", "Unprivileged diagnosis with zero tools", "Analyzes warning/error-filtered evidence with zero execution privileges; says 'unclear' when confidence is low.", "0 tools · 0 exec"],
+        ["04 · CAUSE + FIX", "Actionable root cause pushed to phone", "31 of 54 real incidents diagnosed with high confidence (e.g. Paperless ALLOWED_HOSTS); human applies fix.", "31 / 54 hi-conf"],
+      ],
+    },
+    de: {
+      faultTitle: "Secrets & Tokens am Schwärzungsfilter entfernt",
+      faultDesc: "API-Keys, E-Mails und lange Blobs werden deterministisch entfernt, bevor Daten das unprivilegierte Modell erreichen.",
+      faultMetric: "Schwärzung getestet · 0 Befehle",
+      stages: [
+        ["01 · ALARM-TRIGGER", "Ausfall erkannt + 2-Minuten-Flapping-Schutz", "Uptime Kuma meldet Fehler und prüft nach 2 Minuten erneut innerhalb des monatlichen KI-Budgets.", "23 Checks"],
+        ["02 · RO-COLLECTOR", "Feste Lesebefehl-Whitelist + Redaction", "Sammelt Systemstatus inkl. Host-Mounts und schwärzt Geheimnisse vor der Übergabe.", "Nur Lesen"],
+        ["03 · ISOLIERTES LLM", "Unprivilegierte Diagnose ohne Tools", "Analysiert auf Fehler gefilterte Logs komplett ohne Ausführungsrechte; meldet ehrlich Unsicherheit.", "0 Tools · 0 Exec"],
+        ["04 · URSACHE + FIX", "Präzise Diagnose aufs Smartphone", "31 von 54 realen Vorfällen mit hoher Sicherheit gelöst; der Mensch setzt den Fix kontrolliert um.", "31 / 54 gelöst"],
+      ],
+    },
+    ar: {
+      faultTitle: "حذف التوكنات والأسرار عند مصفاة التنقية",
+      faultDesc: "تُزال المفاتيح والعناوين والبيانات الحساسة حتمياً قبل عبور السجلات إلى النموذج المعزول.",
+      faultMetric: "تنقية مختبرة · 0 أوامر",
+      stages: [
+        ["01 · رصد العطل", "اكتشاف التوقف + حماية دقيقتين من التذبذب", "يرصد Uptime Kuma العطل ويعيد الفحص بعد دقيقتين ضمن سقف الميزانية الشهرية.", "23 فحصاً"],
+        ["02 · جامع قراءة فقط", "قائمة فحوص ثابتة وإخفاء للأسرار", "ينفذ فحوص قراءة فقط (بما فيها أقراص المضيف) ويحذف أي بيانات سرية قبل المغادرة.", "قراءة فقط"],
+        ["03 · نموذج معزول", "تشخيص بلا صلاحيات وبلا أي أدوات", "يحلل سجلات الأخطاء المصفّاة دون أي قدرة تنفيذية، ويصرح بوضوح عند نقص الأدلة.", "0 أدوات"],
+        ["04 · السبب والحل", "رسالة تشخيص جاهزة للتطبيق اليدوي", "31 من 54 حادثة حقيقية شُخّصت بثقة عالية، ويطبّق الإنسان الإصلاح بأمان.", "31 / 54 بثقة عالية"],
+      ],
+    },
+  },
+  "paperless-ai": {
+    en: {
+      faultTitle: "Embedded prompt in OCR letter quarantined as data",
+      faultDesc: "Instructions hidden inside scanned mail cannot trigger actions: the model has zero tools and emits only a validated JSON schema.",
+      faultMetric: "Data-only boundary · $20/mo cap",
+      stages: [
+        ["01 · OCR INTAKE", "On-demand German mail scan & extraction", "Multi-page German letters enter Paperless-ngx on command with zero idle background daemon overhead.", "On-demand"],
+        ["02 · BUDGET & QUARANTINE", "Untrusted OCR text + atomic spend lock", "Document text is isolated as passive data while the shared SQLite ledger reserves max call cost upfront.", "Atomic lock"],
+        ["03 · JSON SCHEMA DIE", "Single zero-tool structured LLM pass", "One deterministic schema call extracts title, sender, category, EUR amount, tax flag, and deadline.", "1 call / doc"],
+        ["04 · FILED + REMINDER", "Human-safe metadata + Arabic summary", "Writes validated fields without ever overwriting manual edits and schedules deadline push alerts.", "0 overwrites"],
+      ],
+    },
+    de: {
+      faultTitle: "Versteckte Anweisung im Brief als reine Daten isoliert",
+      faultDesc: "Text in gescannten Dokumenten kann keine Aktionen auslösen: 0 Tools und strikte JSON-Schema-Validierung.",
+      faultMetric: "Striktes Schema · Kostenlimit",
+      stages: [
+        ["01 · OCR-AUFNAHME", "Bedarfsgesteuerter Scan deutscher Post", "Mehrseitige Briefe werden gezielt verarbeitet – ohne dauerhafte RAM-Last im Hintergrund.", "Auf Abruf"],
+        ["02 · DATEN & BUDGET", "Daten-Quarantäne + atomare Reservierung", "OCR-Text bleibt reine Datenquelle; das gemeinsame Budgetbuch reserviert vorab die Maximalkosten.", "Atomarer Lock"],
+        ["03 · JSON-SCHEMA-KERN", "Einzelaufruf komplett ohne Tools", "Extrahiert Titel, Absender, Dokumenttyp, Betrag, Steuerrelevanz und Frist in einem Schritt.", "1 Aufruf / Dok."],
+        ["04 · ABLAGE & FRIST", "Korrektursichere Felder + Push-Erinnerung", "Überschreibt niemals manuelle Änderungen und erinnert rechtzeitig vor Ablauf einer Frist.", "0 Überschreibungen"],
+      ],
+    },
+    ar: {
+      faultTitle: "عزل النصوص المدمجة داخل المستند كبيانات بحتة",
+      faultDesc: "لا يمكن لأي نص داخل الرسائل الممسوحة تنفيذ أوامر لأن النموذج بلا أدوات ومقيّد بمخطط JSON صارم.",
+      faultMetric: "عزل كامل · سقف تكلفة ذري",
+      stages: [
+        ["01 · المسح واستخراج النص", "معالجة البريد الألماني عند الطلب", "إدخال الرسائل متعددة الصفحات واستخراج نصها دون استهلاك مستمر للذاكرة.", "عند الطلب"],
+        ["02 · العزل والميزانية", "حجر النص كبيانات + حجز التكلفة مسبقاً", "يُعامل نص OCR كبيانات غير موثوقة مع حجز أقصى تكلفة في سجل الميزانية المشترك.", "قفل ذري"],
+        ["03 · نواة مخطط JSON", "استدعاء واحد منظم بلا أي أدوات", "يستخرج العنوان والمرسِل والنوع والمبلغ والموعد النهائي وملخصاً عربياً في استدعاء واحد.", "استدعاء واحد"],
+        ["04 · الأرشفة والتنبيه", "احترام التعديل اليدوي وتنبيه المواعيد", "لا يكتب أبداً فوق أي حقل صُحّح يدوياً ويرسل تذكيراً قبل الموعد النهائي.", "حفظ آمن"],
+      ],
+    },
+  },
+  "guarded-agent-template": {
+    en: {
+      faultTitle: "Injection stopped in 1.9 ms at $0.0000 token spend",
+      faultDesc: "Pre-LLM screen blocks jailbreaks immediately; mutating tool requests pause at the 202 Human-in-the-Loop gate.",
+      faultMetric: "1.9 ms block · $0.0000",
+      stages: [
+        ["01 · INPUT SCREEN", "Deterministic pre-LLM injection filter", "Screens untrusted payloads in 1.9 ms before reserving budget or invoking any model.", "1.9 ms · $0"],
+        ["02 · SQLITE COST LOCK", "Atomic max-spend reservation & tool split", "Reserves worst-case token cost in SQLite WAL and separates read-only tools from mutating tools.", "68 MB RAM"],
+        ["03 · BOUNDED PLANNER", "3-step max loop + CI mock planner", "Runs strict typed steps; ships a 12-case EN/DE/AR golden evaluation suite verified in GitHub Actions.", "12 / 12 CI evals"],
+        ["04 · 202 HITL GATE", "Ephemeral human approval for mutations", "Read-only calls return 200 OK; state-changing calls pause with 202 until approved via /v1/approve.", "HITL verified"],
+      ],
+    },
+    de: {
+      faultTitle: "Injection in 1,9 ms bei $0,0000 Token-Kosten gestoppt",
+      faultDesc: "Vorfilter blockiert Angriffe sofort; schreibende Tool-Aufrufe pausieren zwingend am 202-HITL-Gate.",
+      faultMetric: "1,9 ms Stopp · $0,0000",
+      stages: [
+        ["01 · VORFILTER", "Deterministischer Injection-Schutz", "Blockiert manipulierte Eingaben in 1,9 ms noch vor Budget-Reservierung oder Modellaufruf.", "1,9 ms · $0"],
+        ["02 · KOSTEN-LOCK", "Atomare SQLite-Reservierung & Tool-Split", "Reserviert Maximalkosten vorab und trennt lesende strikt von schreibenden Tools.", "68 MB RAM"],
+        ["03 · BEGRENZTER KERN", "Maximal 3 Schritte + CI-Eval-Suite", "12 mehrsprachige Testfälle (EN/DE/AR) laufen bei jedem Push reproduzierbar in GitHub Actions.", "12 / 12 CI-Evals"],
+        ["04 · 202-HITL-GATE", "Menschliche Freigabe für Änderungen", "Lesende Aufrufe liefern 200 OK; Änderungen warten per 202 auf einen kurzlebigen Freigabecode.", "HITL aktiv"],
+      ],
+    },
+    ar: {
+      faultTitle: "حجب محاولة الحقن خلال 1.9 ms بتكلفة $0.0000",
+      faultDesc: "توقف البوابة الحتمية الهجمات قبل استدعاء النموذج، وتتوقف الأدوات التغييرية عند بوابة الموافقة البشرية 202.",
+      faultMetric: "1.9 ms · تكلفة $0",
+      stages: [
+        ["01 · الفحص المسبق", "حاجز حماية حتمي قبل النموذج", "يفحص المدخلات غير الموثوقة خلال 1.9 ms قبل حجز الميزانية أو استدعاء أي نموذج.", "1.9 ms · $0"],
+        ["02 · قفل التكلفة الذري", "حجز SQLite وفصل القراءة عن التعديل", "يحجز أقصى تكلفة مسبقاً ويفصل أدوات القراءة عن الأدوات التغييرية.", "68 MB ذاكرة"],
+        ["03 · مخطط محدود", "حد أقصى 3 خطوات + اختبارات CI", "يتضمن 12 حالة تقييم ذهبية بثلاث لغات تعمل تلقائياً في GitHub Actions.", "12 / 12 تقييم"],
+        ["04 · بوابة موافقة 202", "موافقة بشرية إلزامية لأي تغيير", "تُنفذ القراءة فوراً (200) بينما تنتظر التعديلات رمز موافقة مؤقت عبر /v1/approve.", "موافقة HITL"],
+      ],
+    },
+  },
+  "whatsapp-agent-kit": {
+    en: {
+      faultTitle: "Spoofed webhook / unauthorized sender rejected",
+      faultDesc: "Constant-time HMAC-SHA256 check and deny-by-default E.164 allowlist drop spoofed traffic in < 1 ms.",
+      faultMetric: "401 / 403 · 0 model calls",
+      stages: [
+        ["01 · HMAC + ALLOWLIST", "Constant-time signature & E.164 gate", "Verifies Meta X-Hub-Signature-256 and enforces a strict sender allowlist before parsing media.", "< 1 ms check"],
+        ["02 · MEDIA & TTL", "Whisper voice adapter + 5-min SQLite TTL", "Routes text and voice notes cleanly while binding approval codes strictly to the originating phone number.", "38 MB RAM"],
+        ["03 · GUARDED AGENT", "Bounded reasoning + local /demo simulator", "Zero-credential /demo simulator lets engineers test EN/DE/AR flows locally in under a minute.", "p50 1.6 ms"],
+        ["04 · SENDER-BOUND HITL", "Verified YES/NO reply execution", "Prevents cross-sender confirmation bugs and expires unconfirmed actions after 5 minutes.", "5-min TTL"],
+      ],
+    },
+    de: {
+      faultTitle: "Gefälschter Webhook / fremde Nummer abgewiesen",
+      faultDesc: "Zeitkonstante HMAC-SHA256-Prüfung und E.164-Allowlist stoppen unbefugte Anfragen in unter 1 ms.",
+      faultMetric: "401 / 403 · 0 Modellaufrufe",
+      stages: [
+        ["01 · HMAC & ALLOWLIST", "Zeitkonstante Signatur- & Rufnummernprüfung", "Prüft X-Hub-Signature-256 und lehnt unbekannte E.164-Absender standardmäßig ab.", "< 1 ms Check"],
+        ["02 · AUDIO & TTL", "Sprachadapter + 5-Minuten-SQLite-Bindung", "Verarbeitet Text- und Sprachnachrichten und bindet Freigabecodes fest an die Absendernummer.", "38 MB RAM"],
+        ["03 · GUARDED AGENT", "Begrenzte Logik + lokaler /demo-Simulator", "Ohne Meta-Zugangsdaten lokal in unter einer Minute auf EN/DE/AR testbar.", "p50 1,6 ms"],
+        ["04 · SENDER-HITL", "Geprüfte JA/NEIN-Bestätigung", "Verhindert fremde Freigaben und verwirft offene Aktionen automatisch nach 5 Minuten.", "5-Min. TTL"],
+      ],
+    },
+    ar: {
+      faultTitle: "رفض الطلبات المزيفة أو الأرقام غير المصرح لها",
+      faultDesc: "فحص توقيع HMAC بزمن ثابت وقائمة السماح الصارمة يوقفان أي طلب غير موثوق في أقل من 1 ms.",
+      faultMetric: "401 / 403 · 0 استدعاء",
+      stages: [
+        ["01 · التوقيع وقائمة السماح", "تحقق HMAC-SHA256 ورفض افتراضي للأرقام", "يتحقق من توقيع Meta ويقبل فقط الأرقام المصرح لها قبل معالجة الوسائط.", "< 1 ms"],
+        ["02 · الصوت والصلاحية", "معالجة الصوت وربط الرموز بـ 5 دقائق", "يربط رموز الموافقة في SQLite برقم المرسِل نفسه مع انتهاء صلاحية خلال 5 دقائق.", "38 MB ذاكرة"],
+        ["03 · الوكيل والمحاكي", "توجيه محمي ومحاكي /demo محلي", "يتيح اختبار المحادثات والموافقات محلياً بثلاث لغات دون حساب Meta Business.", "p50 1.6 ms"],
+        ["04 · موافقة مرتبطة بالمرسِل", "تنفيذ آمن بعد تأكيد YES/NO", "يمنع أي تداخل بين المستخدمين ويلغي العمليات غير المؤكدة تلقائياً.", "حماية كاملة"],
+      ],
+    },
+  },
+  "pi-n8n-ai-stack": {
+    en: {
+      faultTitle: "Budget cap fallback (429) + blocked env access",
+      faultDesc: "Preflight budget check halts runaway webhook storms in 18 ms at $0 spend; N8N_BLOCK_ENV_ACCESS_IN_NODE isolates secrets.",
+      faultMetric: "384 MB cap · 3/3 CI clean",
+      stages: [
+        ["01 · ZERO-PORT EDGE", "Loopback-only bind + Cloudflare Tunnel", "Exposes zero open router ports; admin UI stays locked behind Zero Trust policies.", "0 open ports"],
+        ["02 · ARM64 QUEUE RACK", "384 MB Pi 5 profile + env isolation", "Ships Postgres + Redis queue mode and a lightweight 4 GB Pi 5 profile with env variables blocked in nodes.", "384 MB cap"],
+        ["03 · GUARDED BRIDGE", "Typed FastAPI microservice under cost cap", "Separates visual workflow wiring from bounded, unit-tested Python LLM reasoning.", "0.6 s e2e"],
+        ["04 · CI-SCANNED JSON", "Automated secret & private-IP CI gate", "All 3 workflow templates are validated in GitHub Actions for schema integrity and zero leaked secrets.", "3 / 3 CI pass"],
+      ],
+    },
+    de: {
+      faultTitle: "Kostenlimit-Fallback (429) + gesperrter Env-Zugriff",
+      faultDesc: "Preflight-Check stoppt Webhook-Wellen in 18 ms bei $0 Kosten; N8N_BLOCK_ENV_ACCESS_IN_NODE schützt Secrets.",
+      faultMetric: "384 MB Limit · 3/3 CI grün",
+      stages: [
+        ["01 · ZERO-PORT-EDGE", "Localhost-Bindung + Cloudflare Tunnel", "Null offene Router-Ports; der Editor bleibt hinter Zero-Trust-Regeln geschützt.", "0 offene Ports"],
+        ["02 · ARM64-QUEUE-RACK", "384-MB-Pi-5-Profil + Env-Isolierung", "Bietet Queue-Modus (Postgres + Redis) sowie ein schlankes 4-GB-Pi-5-Profil ohne Env-Zugriff in Nodes.", "384 MB Limit"],
+        ["03 · GUARDED BRIDGE", "Typisierter KI-Service mit Kostenlimit", "Trennt visuelle Workflows sauber von getesteter Python-KI-Logik.", "0,6 s E2E"],
+        ["04 · CI-GEPRÜFTE JSONS", "Automatischer Secret- & IP-Scan in CI", "Alle 3 Workflow-Templates bestehen Schema- und Secret-Prüfungen in GitHub Actions.", "3 / 3 CI grün"],
+      ],
+    },
+    ar: {
+      faultTitle: "تفعيل سقف التكلفة (429) وعزل متغيرات البيئة",
+      faultDesc: "يوقف الفحص المسبق موجات الطلبات خلال 18 ms بتكلفة صفر، مع منع وصول العقد إلى متغيرات البيئة السرية.",
+      faultMetric: "سقف 384 MB · نجاح 3/3 CI",
+      stages: [
+        ["01 · مدخل بلا منافذ مفتوحة", "ربط محلي + نفق Cloudflare Tunnel", "صفر منافذ مفتوحة في الراوتر مع حماية لوحة التحكم خلف Zero Trust.", "0 منافذ مفتوحة"],
+        ["02 · طوابير ARM64 محصّنة", "ملف 384 MB لـ Pi 5 وعزل المتغيرات", "يدعم وضع الطوابير الكامل ووضعاً خفيفاً لأجهزة 4 GB مع حجب متغيرات البيئة داخل العقد.", "سقف 384 MB"],
+        ["03 · جسر الوكيل المحمي", "خدمة FastAPI مستقلة تحت سقف الميزانية", "فصل تنسيق سير العمل البصري عن منطق الذكاء الاصطناعي المفحوص.", "0.6 s زمن كلي"],
+        ["04 · فحص آلي في CI", "التحقق من خلو القوالب من الأسرار والعناوين", "تُفحص القوالب الثلاثة تلقائياً في GitHub Actions لضمان سلامة البنية.", "3 / 3 نجاح CI"],
+      ],
+    },
+  },
+};
+
+const P = DATA[slug]?.[lang] || DATA[slug]?.en || DATA["home-rag"].en;
+---
+<figure class="fig aic" data-aic data-slug={slug} data-stages={JSON.stringify(P)} data-ui={JSON.stringify(UI)}>
+  <figcaption class="aic-top">
+    <span>{UI.fig}</span>
+    <span class="aic-hint">{UI.orbit}</span>
+  </figcaption>
+
+  <div class="aic-stage">
+    <img
+      class="aic-poster"
+      src={`${base}/ai-cine/${slug}.webp`}
+      alt={P.stages[0][1]}
+      width="1200"
+      height="675"
+      loading="lazy"
+      decoding="async"
+    />
+    <canvas class="aic-gl" aria-hidden="true"></canvas>
+    <div class="aic-scrim" aria-hidden="true"></div>
+
+    <!-- Top HUD: Fault/Guardrail Simulation Switch + Auto-Cruise -->
+    <div class="aic-hud-top">
+      <button type="button" class="aic-sw" role="switch" aria-checked="false" data-aic-fault>
+        <span class="sw-track" aria-hidden="true"><span class="sw-thumb"></span></span>
+        <span class="sw-lbl"><i aria-hidden="true"></i><span data-sw-txt>{UI.faultOff}</span></span>
+      </button>
+      <button type="button" class="aic-auto mono on" data-aic-auto aria-pressed="true">{UI.autoOn}</button>
+    </div>
+
+    <!-- Overlay Stage Readout Card -->
+    <div class="aic-caption" aria-live="polite">
+      <div class="aic-kicker mono">
+        <span data-aic-code>{P.stages[0][0]}</span>
+        <b dir="ltr" data-aic-metric>{P.stages[0][3]}</b>
+      </div>
+      <h3 data-aic-title>{P.stages[0][1]}</h3>
+      <p data-aic-desc>{P.stages[0][2]}</p>
+    </div>
+  </div>
+
+  <!-- 4 Interactive Camera / Architecture Chapters -->
+  <div class="aic-tabs" role="tablist" aria-label={UI.fig}>
+    {P.stages.map((st, idx) => (
+      <button
+        type="button"
+        role="tab"
+        class:list={["aic-tab", { on: idx === 0 }]}
+        data-ch={idx}
+        aria-selected={idx === 0 ? "true" : "false"}
+      >
+        <span class="mono ch-n" dir="ltr">0{idx + 1}</span>
+        <span class="ch-t">{st[1]}</span>
+      </button>
+    ))}
+  </div>
+</figure>
+
+<script>
+  import type { AiSlug } from "../scripts/ai3d.ts";
+
+  document.querySelectorAll<HTMLElement>("[data-aic]").forEach((root) => {
+    const slug = (root.dataset.slug || "home-rag") as AiSlug;
+    const P = JSON.parse(root.dataset.stages || "{}");
+    const UI = JSON.parse(root.dataset.ui || "{}");
+    const stage = root.querySelector<HTMLElement>(".aic-stage")!;
+    const canvas = root.querySelector<HTMLCanvasElement>("canvas.aic-gl")!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>(".aic-tab")];
+    const faultBtn = root.querySelector<HTMLButtonElement>("[data-aic-fault]");
+    const swTxt = root.querySelector<HTMLElement>("[data-sw-txt]");
+    const autoBtn = root.querySelector<HTMLButtonElement>("[data-aic-auto]");
+    const codeEl = root.querySelector<HTMLElement>("[data-aic-code]");
+    const metricEl = root.querySelector<HTMLElement>("[data-aic-metric]");
+    const titleEl = root.querySelector<HTMLElement>("[data-aic-title]");
+    const descEl = root.querySelector<HTMLElement>("[data-aic-desc]");
+
+    let ch = 0;
+    let fault = false;
+    let auto = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let inView = false;
+
+    function syncUi() {
+      tabs.forEach((b, i) => {
+        const on = i === ch && !fault;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      root.classList.toggle("is-fault", fault);
+      if (fault) {
+        if (codeEl) codeEl.textContent = "⚠ GUARDRAIL ACTIVE";
+        if (metricEl) metricEl.textContent = P.faultMetric;
+        if (titleEl) titleEl.textContent = P.faultTitle;
+        if (descEl) descEl.textContent = P.faultDesc;
+      } else {
+        const st = P.stages[ch];
+        if (st) {
+          if (codeEl) codeEl.textContent = st[0];
+          if (titleEl) titleEl.textContent = st[1];
+          if (descEl) descEl.textContent = st[2];
+          if (metricEl) metricEl.textContent = st[3];
+        }
+      }
+      if (swTxt) swTxt.textContent = fault ? UI.faultOn : UI.faultOff;
+      if (autoBtn) {
+        autoBtn.classList.toggle("on", auto);
+        autoBtn.setAttribute("aria-pressed", String(auto));
+        autoBtn.textContent = auto ? UI.autoOn : UI.autoOff;
+      }
+    }
+
+    tabs.forEach((b, i) => {
+      b.addEventListener("click", () => {
+        ch = i;
+        fault = false;
+        auto = false;
+        faultBtn?.setAttribute("aria-checked", "false");
+        syncUi();
+      });
+    });
+
+    faultBtn?.addEventListener("click", () => {
+      fault = !fault;
+      if (fault) auto = false;
+      faultBtn.setAttribute("aria-checked", String(fault));
+      syncUi();
+    });
+
+    autoBtn?.addEventListener("click", () => {
+      auto = !auto;
+      if (auto) { fault = false; faultBtn?.setAttribute("aria-checked", "false"); }
+      syncUi();
+    });
+
+    setInterval(() => {
+      if (auto && inView && !fault) {
+        ch = (ch + 1) % P.stages.length;
+        syncUi();
+      }
+    }, 4200);
+
+    syncUi();
+
+    // Load Three.js scene on capable desktops when near viewport (or immediately in #ai-poster=<slug> export mode)
+    const forcePoster = location.hash.startsWith("#ai-poster=");
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+    const canGl =
+      forcePoster ||
+      (matchMedia("(pointer: fine) and (min-width: 900px)").matches &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        !nav.connection?.saveData &&
+        (nav.deviceMemory ?? 8) >= 4 &&
+        !!document.createElement("canvas").getContext("webgl2"));
+
+    let booted = false;
+    const boot = async () => {
+      if (booted) return;
+      booted = true;
+      await document.fonts.load('500 28px "IBM Plex Mono"').catch(() => {});
+      const { initAi3d } = await import("../scripts/ai3d.ts");
+      initAi3d({
+        canvas,
+        stage,
+        slug,
+        getChapter: () => ch,
+        getFault: () => fault,
+        onReady: () => root.classList.add("gl-on"),
+      });
+    };
+
+    if (forcePoster) {
+      boot();
+    } else {
+      const io = new IntersectionObserver(
+        ([e]) => {
+          inView = e.isIntersecting;
+          if (e.isIntersecting && canGl) boot();
+        },
+        { rootMargin: "280px" },
+      );
+      io.observe(root);
+    }
+  });
+</script>
+
+<style>
+  /* Always dark cinematic laboratory stage, matching Cinema.astro */
+  .aic {
+    --c-bg: #05070b;
+    --c-fg: #f1f4f8;
+    --c-muted: #a3adbb;
+    background: var(--c-bg);
+    color: var(--c-fg);
+    border-color: #1e2736;
+    box-shadow: var(--shadow-instrument);
+    margin-bottom: 24px;
+  }
+  .aic-top {
+    background: #090d14;
+    border-bottom-color: #1b2330;
+    color: #8b98aa;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .aic-hint { font-family: var(--f-body); font-size: 11.5px; color: #7e8b9d; letter-spacing: 0; }
+
+  .aic-stage {
+    position: relative;
+    height: clamp(320px, 44vw, 460px);
+    overflow: hidden;
+    background: radial-gradient(110% 90% at 62% 38%, #0e1726 0%, #070b12 58%, #05070b 100%);
+  }
+  .aic-poster, .aic-gl, .aic-scrim { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .aic-poster { object-fit: cover; transition: opacity .6s var(--ease); }
+  .aic.gl-on .aic-poster { opacity: 0; pointer-events: none; }
+  .aic-gl { opacity: 0; transition: opacity .7s var(--ease); cursor: grab; }
+  .aic-gl:active { cursor: grabbing; }
+  .aic.gl-on .aic-gl { opacity: 1; }
+  .aic-scrim {
+    pointer-events: none;
+    background:
+      linear-gradient(0deg, rgba(5, 7, 11, .94) 0%, rgba(5, 7, 11, .58) 38%, rgba(5, 7, 11, 0) 68%),
+      linear-gradient(180deg, rgba(5, 7, 11, .55) 0%, rgba(5, 7, 11, 0) 24%);
+  }
+
+  .aic-hud-top {
+    position: absolute; top: 14px; inset-inline: 16px; z-index: 3;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .aic-sw {
+    display: inline-flex; align-items: center; gap: 9px; padding: 5px 11px 5px 7px;
+    border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(9, 13, 20, .82);
+    color: var(--c-fg); font: 500 12.5px var(--f-body); cursor: pointer;
+    transition: border-color .16s var(--ease);
+  }
+  .aic-sw:hover { border-color: rgba(131, 181, 255, .5); }
+  .sw-track { position: relative; width: 36px; height: 20px; border-radius: 4px; background: #141b26; border: 1px solid #2b3648; }
+  .sw-thumb { position: absolute; top: 2px; inset-inline-start: 2px; width: 14px; height: 14px; border-radius: 3px; background: #dce5f2; transition: transform .16s var(--ease), background .16s var(--ease); }
+  .aic-sw[aria-checked="true"] .sw-thumb { transform: translateX(16px); background: #ff6b6b; }
+  :global(:root[dir="rtl"]) .aic-sw[aria-checked="true"] .sw-thumb { transform: translateX(-16px); }
+  .sw-lbl { display: inline-flex; align-items: center; gap: 6px; }
+  .sw-lbl i { width: 6px; height: 6px; border-radius: 50%; background: #5fd39a; }
+  .aic.is-fault .sw-lbl i { background: #ff6b6b; }
+
+  .aic-auto {
+    padding: 5px 10px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(9, 13, 20, .82); color: #8b98aa; font-size: 11px; cursor: pointer;
+  }
+  .aic-auto.on { color: #83b5ff; border-color: rgba(131, 181, 255, .4); }
+  :global(:root[lang="ar"]) .aic-auto, :global(:root[lang="ar"]) .aic-kicker { font-family: var(--f-body); letter-spacing: 0; font-size: 12px; }
+
+  .aic-caption {
+    position: absolute; bottom: 16px; inset-inline: 18px; z-index: 3;
+    max-width: 640px; display: grid; gap: 6px; pointer-events: none;
+  }
+  .aic-kicker { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 11px; color: #83b5ff; letter-spacing: .04em; }
+  .aic.is-fault .aic-kicker { color: #ff6b6b; }
+  .aic-kicker b { color: #5fd39a; font-weight: 500; padding: 1px 7px; border-radius: 3px; background: rgba(95, 211, 154, .12); border: 1px solid rgba(95, 211, 154, .32); }
+  .aic.is-fault .aic-kicker b { color: #ff8585; background: rgba(255, 107, 107, .14); border-color: rgba(255, 107, 107, .4); }
+  .aic-caption h3 { font-size: clamp(18px, 2vw, 23px); line-height: 1.2; color: #ffffff; letter-spacing: -.02em; }
+  .aic-caption p { font-size: 13.5px; line-height: 1.52; color: var(--c-muted); max-width: 60ch; }
+
+  .aic-tabs {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+    background: #1b2330; border-top: 1px solid #1b2330;
+  }
+  .aic-tab {
+    display: grid; gap: 4px; align-content: start; text-align: start; padding: 12px 14px;
+    border: 0; background: #090d14; color: #9aa6b5; font: inherit; cursor: pointer;
+    transition: background .15s var(--ease), color .15s var(--ease);
+  }
+  .aic-tab:hover { background: #0e1420; color: #f1f4f8; }
+  .aic-tab.on { background: #111927; color: #ffffff; box-shadow: inset 0 2px 0 0 #83b5ff; }
+  .ch-n { font-size: 10.5px; color: #83b5ff; }
+  .ch-t { font-size: 12.5px; font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  @media (max-width: 820px) {
+    .aic-hint { display: none; }
+    .aic-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .aic-stage { height: 340px; }
+  }
+  @media (max-width: 480px) {
+    .aic-tabs { grid-template-columns: minmax(0, 1fr); }
+    .aic-stage { height: 360px; }
+  }
+  @media (pointer: coarse) {
+    .aic-sw, .aic-auto, .aic-tab { min-height: 44px; }
+  }
+</style>

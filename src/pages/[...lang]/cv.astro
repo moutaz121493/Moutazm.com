@@ -20,49 +20,189 @@ const UI = {
   en: {
     interactive: "Interactive X-Ray",
     datasheet: "DIN-A4 Datasheet",
-    xrayHint: "Select any capability chip below to illuminate every role, system, and thesis proof where it was applied.",
+    xrayHint: "Click any AI pillar or capability chip to illuminate every role, system, and thesis proof where it was applied.",
     clear: "Clear filter",
     proofs: "{n} verified proofs illuminated",
     locked: "locked",
     stamped: "✓ DIN-A4 · 1-Page PDF Ready",
-    docMeta: "DOC: MM-CV-2026 · REV 3.4 · WOLFENBÜTTEL, DE · 1-PAGE A4 VERIFIED",
+    docMeta: "DOC: MM-CV-2026 · REV 4.0 · APPLIED AI & EMBEDDED · WOLFENBÜTTEL, DE",
     printBtn: "Print / Save A4",
     proofBadge: "Verified proof",
+    aiSec: "What I build in AI",
+    aiSub: "Production AI engineered like safety-critical embedded software: measured retrieval, deterministic guardrails, hard cost caps, and zero blind trust.",
+    kpis: [
+      ["0.95", "Recall@5 cross-lingual RAG (AR/DE/EN)"],
+      ["12 / 12", "Injection attacks blocked pre-LLM"],
+      ["54", "Live server outages AI-diagnosed (0 exec)"],
+      ["ISO 16845", "Accredited lab test discipline since 2022"],
+    ],
+    pillars: [
+      {
+        id: "p-rag",
+        code: "AI · 01",
+        metric: "0.95 Recall@5 · 0.91 MRR",
+        title: "Cross-Lingual & Hybrid RAG Pipelines",
+        desc: "Combines SQLite FTS5 / BM25 lexical search with dense multilingual embeddings (bge-m3, local CPU int8) via Reciprocal Rank Fusion and inline [1][2] source citations.",
+        targets: ["proj-home-rag", "edu-0"],
+      },
+      {
+        id: "p-safe",
+        code: "AI · 02",
+        metric: "12/12 blocked · 0 AI exec",
+        title: "Deterministic Guardrails, Redaction & HITL",
+        desc: "Pre-LLM prompt-injection screening (1.9 ms), unit-tested PII/secret redaction, zero-tool read-only server diagnosis, and sender-bound 202 Human-in-the-Loop approval gates.",
+        targets: ["proj-diag-agent", "proj-guarded-agent-template", "proj-whatsapp-agent-kit", "proj-paperless-ai"],
+      },
+      {
+        id: "p-eval",
+        code: "AI · 03",
+        metric: "60-q RAG + 12-case CI",
+        title: "Evaluation Harnesses & CI Regression Gates",
+        desc: "Reproducible benchmarks measuring Recall@k, MRR, faithfulness, p50 latency, and cost per query—backed by deterministic mock-planner golden suites in GitHub Actions.",
+        targets: ["proj-home-rag", "proj-guarded-agent-template", "exp-0-2", "edu-0"],
+      },
+      {
+        id: "p-edge",
+        code: "AI · 04",
+        metric: "$0 runaway · ARM64 + Edge",
+        title: "Cost-Bounded Edge & Cloud LLM Deployment",
+        desc: "Strict JSON-schema single-call extraction, atomic SQLite pre-call budget locks, quantized inference on 4 GB ARM64 Linux (2.2 GB free), and Cloudflare Workers AI SSE streaming.",
+        targets: ["proj-paperless-ai", "proj-moutaz-home", "proj-pi-n8n-ai-stack", "proj-home-rag"],
+      },
+    ],
   },
   de: {
     interactive: "Interaktive Matrix",
     datasheet: "DIN-A4-Datenblatt",
-    xrayHint: "Kompetenz auswählen, um alle Stationen, Systeme und Nachweise hervorzuheben, in denen sie praktisch eingesetzt wurde.",
+    xrayHint: "KI-Schwerpunkt oder Kompetenz wählen, um alle Stationen, Systeme und Nachweise hervorzuheben.",
     clear: "Filter zurücksetzen",
     proofs: "{n} verifizierte Nachweise markiert",
     locked: "fixiert",
     stamped: "✓ DIN-A4 · 1 Seite PDF bereit",
-    docMeta: "DOK: MM-CV-2026 · REV 3.4 · WOLFENBÜTTEL, DE · 1 SEITE DIN-A4",
+    docMeta: "DOK: MM-CV-2026 · REV 4.0 · ANGEWANDTE KI & EMBEDDED · WOLFENBÜTTEL",
     printBtn: "Drucken / A4",
     proofBadge: "Praxisnachweis",
+    aiSec: "Was ich in Angewandter KI baue",
+    aiSub: "Produktive KI nach den Maßstäben sicherheitskritischer Systeme: gemessene Suche, deterministische Guardrails, harte Kostenlimits und null Blindvertrauen.",
+    kpis: [
+      ["0,95", "Recall@5 sprachübergreifendes RAG"],
+      ["12 / 12", "Injection-Angriffe vor dem LLM gestoppt"],
+      ["54", "Reale Server-Diagnosen (0 KI-Befehle)"],
+      ["ISO 16845", "Prüflabor-Disziplin seit 2022"],
+    ],
+    pillars: [
+      {
+        id: "p-rag",
+        code: "KI · 01",
+        metric: "0,95 Recall@5 · 0,91 MRR",
+        title: "Sprachübergreifende & Hybride RAG-Systeme",
+        desc: "Verbindet exakte FTS5-/BM25-Stichwortsuche mit mehrsprachigen Embeddings (bge-m3, lokal int8 auf CPU) über Reciprocal Rank Fusion und [1][2]-Quellenbelege.",
+        targets: ["proj-home-rag", "edu-0"],
+      },
+      {
+        id: "p-safe",
+        code: "KI · 02",
+        metric: "12/12 gestoppt · 0 Exec",
+        title: "Deterministische Guardrails, Redaction & HITL",
+        desc: "Prompt-Injection-Vorfilter (1,9 ms), getestete Secret-Schwärzung, unprivilegierte 0-Tool-Diagnoseagenten sowie sendergebundene 202-Human-in-the-Loop-Freigaben.",
+        targets: ["proj-diag-agent", "proj-guarded-agent-template", "proj-whatsapp-agent-kit", "proj-paperless-ai"],
+      },
+      {
+        id: "p-eval",
+        code: "KI · 03",
+        metric: "60-Fr. RAG + 12 CI-Evals",
+        title: "Systematische Evaluierung & CI-Qualitätsgates",
+        desc: "Reproduzierbare Messung von Recall@k, MRR, Quellentreue, Latenz und Kosten pro Anfrage sowie deterministische Golden-Eval-Suites in GitHub Actions.",
+        targets: ["proj-home-rag", "proj-guarded-agent-template", "exp-0-2", "edu-0"],
+      },
+      {
+        id: "p-edge",
+        code: "KI · 04",
+        metric: "Atomares Kostenlimit · Edge",
+        title: "Kostenbegrenzter Edge- & Cloud-Betrieb",
+        desc: "Strikte JSON-Schema-Ausgaben, atomare SQLite-Budgetreservierung vor jedem Aufruf, ARM64-Docker-Betrieb (2,2 GB frei auf 4 GB) und Cloudflare Workers AI Streaming.",
+        targets: ["proj-paperless-ai", "proj-moutaz-home", "proj-pi-n8n-ai-stack", "proj-home-rag"],
+      },
+    ],
   },
   ar: {
     interactive: "مصفوفة تفاعلية",
     datasheet: "ورقة بيانات DIN-A4",
-    xrayHint: "اختر أي مهارة لإضاءة جميع الخبرات والأنظمة والرسالة العلمية التي طُبّقت وأُثبتت فيها عملياً.",
+    xrayHint: "اختر أي ركيزة ذكاء اصطناعي أو مهارة لإضاءة الأنظمة والخبرات والرسالة العلمية المرتبطة بها.",
     clear: "مسح التصفية",
     proofs: "تم إضاءة {n} إثباتات عملية",
     locked: "مثبّت",
     stamped: "✓ ملف PDF صفحة واحدة A4 جاهز",
-    docMeta: "DOC: MM-CV-2026 · REV 3.4 · WOLFENBÜTTEL, DE · DIN-A4",
+    docMeta: "DOC: MM-CV-2026 · REV 4.0 · APPLIED AI & EMBEDDED · WOLFENBÜTTEL, DE",
     printBtn: "طباعة A4",
     proofBadge: "إثبات عملي",
+    aiSec: "ماذا أبني في الذكاء الاصطناعي التطبيقي",
+    aiSub: "هندسة ذكاء اصطناعي إنتاجية بانضباط الأنظمة المدمجة: استرجاع مقيس، وحواجز حماية حتمية، وسقوف تكلفة صارمة.",
+    kpis: [
+      ["0.95", "Recall@5 في RAG عابر للغات"],
+      ["12 / 12", "حجب كامل لهجمات الحقن قبل النموذج"],
+      ["54", "تشخيصاً حقيقياً للأعطال (0 أوامر آلية)"],
+      ["ISO 16845", "انضباط مختبرات معتمدة منذ 2022"],
+    ],
+    pillars: [
+      {
+        id: "p-rag",
+        code: "AI · 01",
+        metric: "0.95 Recall@5 · 0.91 MRR",
+        title: "مسارات RAG الهجينة والعابرة للغات",
+        desc: "دمج البحث النصي الدقيق (FTS5 / BM25) مع المتجهات متعددة اللغات (bge-m3 و int8 محلياً) عبر RRF مع توثيق كل إجابة بالمصادر [1][2].",
+        targets: ["proj-home-rag", "edu-0"],
+      },
+      {
+        id: "p-safe",
+        code: "AI · 02",
+        metric: "حجب 12/12 · 0 تنفيذ آلي",
+        title: "حواجز الحماية الحتمية وتنقية الأسرار و HITL",
+        desc: "فحص مسبق لحقن الأوامر (1.9 ms)، وإخفاء مختبر للأسرار، ووكلاء تشخيص بلا أدوات، وبوابات موافقة بشرية (202) مرتبطة بالمرسِل.",
+        targets: ["proj-diag-agent", "proj-guarded-agent-template", "proj-whatsapp-agent-kit", "proj-paperless-ai"],
+      },
+      {
+        id: "p-eval",
+        code: "AI · 03",
+        metric: "60 سؤال RAG + فحوص CI",
+        title: "التقييم المنهجي وبوابات الجودة في CI",
+        desc: "قياس قابل للتكرار لـ Recall@k و MRR والأمانة للمصادر والزمن والتكلفة، مع اختبارات تقييم ذهبية تعمل تلقائياً في GitHub Actions.",
+        targets: ["proj-home-rag", "proj-guarded-agent-template", "exp-0-2", "edu-0"],
+      },
+      {
+        id: "p-edge",
+        code: "AI · 04",
+        metric: "سقف تكلفة ذري · ARM64",
+        title: "تشغيل مقيد التكلفة على الطرفيات والسحابة",
+        desc: "مخرجات JSON schema صارمة، وقفل ميزانية ذري بـ SQLite قبل الاستدعاء، وتشغيل كفؤ على عتاد 4 GB ARM64 وبث مباشر عبر Workers AI.",
+        targets: ["proj-paperless-ai", "proj-moutaz-home", "proj-pi-n8n-ai-stack", "proj-home-rag"],
+      },
+    ],
   },
 }[lang];
 
-// Deterministic Skill -> Evidence graph across Experience bullets, Projects, and Education
+// Deterministic Skill -> Evidence graph matching the AI-first skills order in cv.js:
+// Group 0: Applied AI, RAG & Agentic Systems (9 items)
+// Group 1: Python & tooling (7 items)
+// Group 2: Embedded & automotive networks (6 items, basics last)
+// Group 3: Linux, Docker & security (6 items)
+// Group 4: Web (4 items)
 const SKILL_MAP: Record<string, string[]> = {
-  "0-0": ["exp-0-0", "exp-0-1", "proj-can-tools", "edu-1"],
-  "0-1": ["exp-0-0", "edu-1"],
-  "0-2": ["exp-0-0", "proj-can-tools"],
-  "0-3": ["exp-0-1", "proj-can-tools", "edu-1"],
-  "0-4": ["exp-0-1", "proj-can-tools"],
-  "0-5": ["exp-0-0", "exp-0-1", "proj-can-tools", "edu-1"],
+  "p-rag": UI.pillars[0].targets,
+  "p-safe": UI.pillars[1].targets,
+  "p-eval": UI.pillars[2].targets,
+  "p-edge": UI.pillars[3].targets,
+  // Group 0: Applied AI, RAG & Agentic Systems
+  "0-0": ["proj-home-rag", "edu-0"],
+  "0-1": ["proj-home-rag", "edu-0"],
+  "0-2": ["proj-home-rag", "proj-guarded-agent-template", "edu-0"],
+  "0-3": ["proj-home-rag", "proj-diag-agent", "proj-guarded-agent-template", "proj-paperless-ai"],
+  "0-4": ["proj-guarded-agent-template", "proj-whatsapp-agent-kit", "proj-diag-agent", "proj-pi-n8n-ai-stack"],
+  "0-5": ["proj-paperless-ai", "proj-diag-agent", "proj-guarded-agent-template", "edu-0"],
+  "0-6": ["proj-paperless-ai", "proj-diag-agent", "proj-guarded-agent-template", "proj-pi-n8n-ai-stack"],
+  "0-7": ["proj-home-rag", "proj-guarded-agent-template", "proj-whatsapp-agent-kit"],
+  "0-8": ["proj-pi-n8n-ai-stack", "proj-whatsapp-agent-kit"],
+  // Group 1: Python & tooling
   "1-0": ["exp-0-2", "proj-paperless-ai", "proj-diag-agent", "proj-home-rag", "proj-guarded-agent-template", "proj-whatsapp-agent-kit"],
   "1-1": ["exp-0-0", "exp-0-2", "proj-can-tools", "proj-home-rag", "proj-guarded-agent-template"],
   "1-2": ["exp-0-2", "proj-diag-agent", "proj-moutaz-home"],
@@ -70,27 +210,44 @@ const SKILL_MAP: Record<string, string[]> = {
   "1-4": ["exp-0-2", "proj-diag-agent", "proj-can-tools"],
   "1-5": ["proj-guarded-agent-template", "proj-whatsapp-agent-kit", "proj-pi-n8n-ai-stack"],
   "1-6": ["proj-can-tools", "proj-diag-agent", "proj-guarded-agent-template"],
-  "2-0": ["proj-moutaz-home", "proj-diag-agent", "proj-paperless-ai", "proj-home-rag"],
-  "2-1": ["proj-moutaz-home", "proj-pi-n8n-ai-stack", "proj-paperless-ai"],
-  "2-2": ["proj-moutaz-home", "proj-diag-agent"],
-  "2-3": ["proj-moutaz-home", "proj-pi-n8n-ai-stack"],
-  "2-4": ["proj-moutaz-home"],
-  "2-5": ["proj-moutaz-home", "proj-diag-agent"],
-  "3-0": ["proj-diag-agent", "proj-guarded-agent-template", "proj-whatsapp-agent-kit", "proj-pi-n8n-ai-stack"],
-  "3-1": ["proj-pi-n8n-ai-stack"],
-  "3-2": ["proj-whatsapp-agent-kit"],
-  "3-3": ["proj-paperless-ai", "proj-diag-agent", "proj-guarded-agent-template", "edu-0"],
-  "3-4": ["proj-home-rag", "edu-0"],
-  "3-5": ["proj-home-rag", "proj-guarded-agent-template", "edu-0"],
-  "3-6": ["proj-home-rag", "proj-paperless-ai", "proj-guarded-agent-template", "proj-diag-agent"],
-  "3-7": ["proj-paperless-ai", "proj-diag-agent", "proj-guarded-agent-template", "proj-pi-n8n-ai-stack"],
+  // Group 2: Embedded & automotive networks
+  "2-0": ["exp-0-0", "exp-0-1", "proj-can-tools", "edu-1"],
+  "2-1": ["exp-0-0", "proj-can-tools"],
+  "2-2": ["exp-0-1", "proj-can-tools", "edu-1"],
+  "2-3": ["exp-0-1", "proj-can-tools"],
+  "2-4": ["exp-0-0", "exp-0-1", "proj-can-tools", "edu-1"],
+  "2-5": ["exp-0-0", "edu-1"],
+  // Group 3: Linux, Docker & security
+  "3-0": ["proj-moutaz-home", "proj-diag-agent", "proj-paperless-ai", "proj-home-rag"],
+  "3-1": ["proj-moutaz-home", "proj-pi-n8n-ai-stack", "proj-paperless-ai"],
+  "3-2": ["proj-moutaz-home", "proj-diag-agent"],
+  "3-3": ["proj-moutaz-home", "proj-pi-n8n-ai-stack"],
+  "3-4": ["proj-moutaz-home"],
+  "3-5": ["proj-moutaz-home", "proj-diag-agent"],
+  // Group 4: Web
   "4-0": ["proj-can-tools", "proj-home-rag", "edu-0"],
   "4-1": ["proj-home-rag", "proj-can-tools"],
   "4-2": ["proj-home-rag", "proj-paperless-ai", "proj-whatsapp-agent-kit", "edu-0"],
   "4-3": ["proj-can-tools", "proj-home-rag"],
 };
-const activeProjects = projects.filter((p) => p.status !== "planned");
+
+// AI-first ordering for Selected Systems on the CV
+const AI_ORDER = [
+  "home-rag",
+  "diag-agent",
+  "paperless-ai",
+  "guarded-agent-template",
+  "whatsapp-agent-kit",
+  "pi-n8n-ai-stack",
+  "moutaz-home",
+  "can-tools",
+];
+const activeProjects = AI_ORDER
+  .map((slug) => projects.find((p) => p.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => !!p && p.status !== "planned");
+
 const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
+const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|بايثون/i.test(h);
 ---
 <Base lang={lang} route="/cv" title={`${c.h} · Moutaz Mohammad`} description={`${c.h}: Moutaz Mohammad, ${t.hero.title}`}>
   <article class="wrap cv" id="cv-root" data-cv-mode="xray" data-map={JSON.stringify(SKILL_MAP)} data-ui={JSON.stringify(UI)}>
@@ -114,47 +271,88 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
     <!-- ISO Datasheet specification header (visible in Datasheet mode & print) -->
     <div class="iso-strip mono" dir="ltr">
       <span>{UI.docMeta}</span>
-      <span>ISO/IEC 17025 LAB · APPLIED AI · {lang.toUpperCase()}</span>
+      <span>1-PAGE DIN-A4 PDF · {lang.toUpperCase()}</span>
     </div>
 
-    <!-- Header / Identity Plate -->
+    <!-- Header / Identity Plate with Measured AI KPIs -->
     <header class="cv-hero instrument">
-      <div class="cv-id">
-        <p class="eyebrow mono"><span class="led" aria-hidden="true"></span>{c.h} · {t.hero.kicker}</p>
-        <h1>Moutaz Mohammad</h1>
-        <p class="role">{t.hero.title} <span>— {t.hero.line}</span></p>
-        <div class="contact mono" dir="ltr">
-          <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>
-          <span>·</span>
-          <a href="https://moutazm.com">moutazm.com</a>
-          <span>·</span>
-          <a href={LINKS.linkedin} rel="noopener" target="_blank">LinkedIn ↗</a>
-          <span>·</span>
-          <a href={LINKS.github} rel="noopener" target="_blank">GitHub ↗</a>
+      <div class="cv-hero-top">
+        <div class="cv-id">
+          <p class="eyebrow mono"><span class="led" aria-hidden="true"></span>{c.h} · {t.hero.kicker}</p>
+          <h1>Moutaz Mohammad</h1>
+          <p class="role">{t.hero.title} <span>— {t.hero.line}</span></p>
+          <div class="contact mono" dir="ltr">
+            <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>
+            <span>·</span>
+            <a href="https://moutazm.com">moutazm.com</a>
+            <span>·</span>
+            <a href={LINKS.linkedin} rel="noopener" target="_blank">LinkedIn ↗</a>
+            <span>·</span>
+            <a href={LINKS.github} rel="noopener" target="_blank">GitHub ↗</a>
+          </div>
+        </div>
+        <div class="dl no-print">
+          <a class="btn primary dl-btn" data-dl-stamp href={pdfHref} download={pdfFileName}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span data-dl-lbl>{c.download}</span>
+          </a>
+          <button type="button" class="btn ghost print-btn" data-print-cv>{UI.printBtn}</button>
         </div>
       </div>
-      <div class="dl no-print">
-        <a class="btn primary dl-btn" data-dl-stamp href={pdfHref} download={pdfFileName}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-          <span data-dl-lbl>{c.download}</span>
-        </a>
-        <button type="button" class="btn ghost print-btn" data-print-cv>{UI.printBtn}</button>
+
+      <div class="cv-kpis">
+        {UI.kpis.map(([val, lbl]) => (
+          <div class="kpi">
+            <b class="mono" dir="ltr">{val}</b>
+            <span>{lbl}</span>
+          </div>
+        ))}
       </div>
     </header>
 
-    <!-- Interactive Skill Matrix (Placed right below header in X-Ray mode for immediate exploration!) -->
-    <section class="cv-sec sec-skills" id="cv-skills">
+    <!-- 01: Applied AI Engineering Spotlight ("What I Build, Guard & Measure in AI") -->
+    <section class="cv-sec" id="cv-ai">
       <header class="sec-rule">
         <span class="mono idx">01</span>
+        <h2>{UI.aiSec}</h2>
+      </header>
+      <p class="sec-lead">{UI.aiSub}</p>
+      <div class="ai-pillars ledger">
+        {UI.pillars.map((p) => (
+          <button
+            type="button"
+            class="ai-pil sk-chip-trigger"
+            data-sid={p.id}
+            data-label={p.title}
+            aria-pressed="false"
+          >
+            <div class="pil-top mono" dir="ltr">
+              <span class="pil-code">{p.code}</span>
+              <span class="pil-metric">{p.metric}</span>
+            </div>
+            <h3>{p.title}</h3>
+            <p>{p.desc}</p>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <!-- 02: Interactive Technical Capabilities Matrix (AI Group #1!) -->
+    <section class="cv-sec sec-skills" id="cv-skills">
+      <header class="sec-rule">
+        <span class="mono idx">02</span>
         <h2>{c.skills}</h2>
         <ul class="legend no-print">{V.cap.legend.map(([k, l]) => <li class={`lv ${k}`}><i></i>{l}</li>)}</ul>
       </header>
       <div class="sk-matrix ledger">
         {skills[lang].map((g, gi) => (
-          <div class="sk-group">
+          <div class:list={["sk-group", { aiFirst: gi === 0 }]}>
             <div class="sk-head">
               <span class="mono n">0{gi + 1}</span>
-              <h3>{g.h}</h3>
+              <div>
+                <h3>{g.h}</h3>
+                <span class={`lv-sub ${isProGroup(g.h) ? "pro" : "own"}`}><i></i>{V.cap.legend.find(([k]) => k === (isProGroup(g.h) ? "pro" : "own"))?.[1]}</span>
+              </div>
             </div>
             <div class="sk-chips">
               {g.items.filter((x) => x && !String(x).includes("TODO(user)")).map((x, ii) => {
@@ -163,7 +361,7 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
                 return (
                   <button
                     type="button"
-                    class:list={["sk-chip", { base: isBasic(x), pro: gi < 2 && !isBasic(x) }]}
+                    class:list={["sk-chip sk-chip-trigger", { base: isBasic(x), aiChip: gi === 0 }]}
                     data-sid={sid}
                     data-label={x}
                     aria-pressed="false"
@@ -179,10 +377,10 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
       </div>
     </section>
 
-    <!-- Profile Summary -->
+    <!-- 03: Profile Summary -->
     <section class="cv-sec">
       <header class="sec-rule">
-        <span class="mono idx">02</span>
+        <span class="mono idx">03</span>
         <h2>{c.summary}</h2>
       </header>
       <div class="card summary-card">
@@ -193,10 +391,43 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
       </div>
     </section>
 
-    <!-- Professional Experience -->
+    <!-- 04: Selected AI & Engineering Systems (Ordered AI-First!) -->
     <section class="cv-sec">
       <header class="sec-rule">
-        <span class="mono idx">03</span>
+        <span class="mono idx">04</span>
+        <h2>{c.projects}</h2>
+      </header>
+      <div class="proj-grid">
+        {activeProjects.map((p) => {
+          const metric = p[lang].evidence?.stats?.[0];
+          const domain = V.cs.domains[p.slug];
+          return (
+            <div class="card pcard ev-card" data-ev={`proj-${p.slug}`} data-tags={p.tags.join(" ").toLowerCase()}>
+              <div class="pcard-top">
+                <div>
+                  <span class="p-dom mono">{domain}</span>
+                  <h3 style={`view-transition-name:pt-${p.slug}`}><a href={base + path(lang, `/projects/${p.slug}/`)}>{p[lang].title}</a></h3>
+                </div>
+                <span class:list={["status", p.status]}><i></i>{V.arch.types[p.status] ?? t.projects.status[p.status]}</span>
+              </div>
+              <p class="muted">{p[lang].tagline}</p>
+              {metric && (
+                <p class="pcard-metric mono"><b>{metric[0]}</b> <span>{metric[1]}</span></p>
+              )}
+              <div class="pcard-foot">
+                <div class="chips">{p.tags.slice(0, 4).map((tg) => <span class="chip">{tg}</span>)}</div>
+                {p.repo && <a class="repo-link mono" href={p.repo} rel="noopener" target="_blank">GitHub ↗</a>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 05: Professional Experience -->
+    <section class="cv-sec">
+      <header class="sec-rule">
+        <span class="mono idx">05</span>
         <h2>{c.exp}</h2>
       </header>
       <div class="stack">
@@ -220,40 +451,11 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
       </div>
     </section>
 
-    <!-- Selected Systems & Projects -->
-    <section class="cv-sec">
-      <header class="sec-rule">
-        <span class="mono idx">04</span>
-        <h2>{c.projects}</h2>
-      </header>
-      <div class="proj-grid">
-        {activeProjects.map((p) => {
-          const metric = p[lang].evidence?.stats?.[0];
-          return (
-            <div class="card pcard ev-card" data-ev={`proj-${p.slug}`} data-tags={p.tags.join(" ").toLowerCase()}>
-              <div class="pcard-top">
-                <h3 style={`view-transition-name:pt-${p.slug}`}><a href={base + path(lang, `/projects/${p.slug}/`)}>{p[lang].title}</a></h3>
-                <span class:list={["status", p.status]}><i></i>{V.arch.types[p.status] ?? t.projects.status[p.status]}</span>
-              </div>
-              <p class="muted">{p[lang].tagline}</p>
-              {metric && (
-                <p class="pcard-metric mono"><b>{metric[0]}</b> <span>{metric[1]}</span></p>
-              )}
-              <div class="pcard-foot">
-                <div class="chips">{p.tags.slice(0, 4).map((tg) => <span class="chip">{tg}</span>)}</div>
-                {p.repo && <a class="repo-link mono" href={p.repo} rel="noopener" target="_blank">GitHub ↗</a>}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-
-    <!-- Education, Languages & Certifications -->
+    <!-- 06–08: Education, Languages & Certifications -->
     <div class="cols">
       <section class="cv-sec">
         <header class="sec-rule">
-          <span class="mono idx">05</span>
+          <span class="mono idx">06</span>
           <h2>{c.edu}</h2>
         </header>
         <div class="stack">
@@ -276,7 +478,7 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
       <div class="side-stack">
         <section class="cv-sec">
           <header class="sec-rule">
-            <span class="mono idx">06</span>
+            <span class="mono idx">07</span>
             <h2>{c.langs}</h2>
           </header>
           <div class="card">
@@ -293,7 +495,7 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
 
         <section class="cv-sec">
           <header class="sec-rule">
-            <span class="mono idx">07</span>
+            <span class="mono idx">08</span>
             <h2>{c.certs}</h2>
           </header>
           <div class="card cert-list">
@@ -316,7 +518,7 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
     const MAP: Record<string, string[]> = JSON.parse(root.dataset.map || "{}");
     const UI = JSON.parse(root.dataset.ui || "{}");
     const modeBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-set-mode]")];
-    const chips = [...root.querySelectorAll<HTMLButtonElement>(".sk-chip[data-sid]")];
+    const triggers = [...root.querySelectorAll<HTMLButtonElement>(".sk-chip-trigger[data-sid]")];
     const msg = root.querySelector<HTMLElement>("[data-xray-msg]");
     const clearBtn = root.querySelector<HTMLButtonElement>("[data-xray-clear]");
     const evItems = [...root.querySelectorAll<HTMLElement>("[data-ev]")];
@@ -336,7 +538,6 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
     function resolveTargets(sid: string, label: string): Set<string> {
       const explicit = MAP[sid];
       if (explicit && explicit.length) return new Set(explicit);
-      // Fallback keyword matcher for future skills edited via cv-admin
       const kw = label.toLowerCase().split(/[\s,/()+·-]+/).filter((w) => w.length >= 3);
       const hits = new Set<string>();
       evItems.forEach((el) => {
@@ -347,7 +548,7 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
     }
 
     function applyFilter(sid: string | null, isLocked: boolean) {
-      chips.forEach((c) => {
+      triggers.forEach((c) => {
         const on = c.dataset.sid === sid;
         c.classList.toggle("on", on);
         c.setAttribute("aria-pressed", String(on && isLocked));
@@ -360,8 +561,8 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
         if (clearBtn) clearBtn.hidden = true;
         return;
       }
-      const chip = chips.find((c) => c.dataset.sid === sid);
-      const label = chip?.dataset.label || "";
+      const trig = triggers.find((c) => c.dataset.sid === sid);
+      const label = trig?.dataset.label || "";
       const targets = resolveTargets(sid, label);
       root!.classList.add("filtering");
       let count = 0;
@@ -382,7 +583,7 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
       if (clearBtn) clearBtn.hidden = !isLocked;
     }
 
-    chips.forEach((c) => {
+    triggers.forEach((c) => {
       const sid = c.dataset.sid!;
       c.addEventListener("pointerenter", (e) => {
         if (e.pointerType === "touch" || lockedSid) return;
@@ -403,7 +604,6 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
       applyFilter(null, false);
     });
 
-    // Tactile PDF verification stamp feedback
     const dlBtn = root.querySelector<HTMLAnchorElement>("[data-dl-stamp]");
     const dlLbl = root.querySelector<HTMLElement>("[data-dl-lbl]");
     if (dlBtn && dlLbl) {
@@ -417,11 +617,10 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
 
     root.querySelector("[data-print-cv]")?.addEventListener("click", () => window.print());
 
-    // Deep-link support: /cv/?skill=0-0 or /cv/?mode=sheet
     const sp = new URLSearchParams(location.search);
     if (sp.get("mode") === "sheet") setMode("sheet");
     const preSkill = sp.get("skill");
-    if (preSkill && chips.some((c) => c.dataset.sid === preSkill)) {
+    if (preSkill && triggers.some((c) => c.dataset.sid === preSkill)) {
       lockedSid = preSkill;
       applyFilter(preSkill, true);
       history.replaceState(null, "", location.pathname + location.hash);
@@ -448,12 +647,12 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
   .xray-clear:hover { border-color: var(--accent-primary); }
   .xray-clear[hidden] { display: none; }
 
-  /* ISO strip (hidden in interactive mode, shown in sheet mode & print) */
   .iso-strip { display: none; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border: 1px solid var(--border-strong); background: var(--bg-subtle); font-size: 11px; color: var(--fg-secondary); letter-spacing: .04em; }
 
-  /* Identity plate */
-  .cv-hero { display: flex; justify-content: space-between; gap: 28px; flex-wrap: wrap; align-items: center; padding: clamp(24px, 3.6vw, 36px); }
-  .cv-id { display: grid; gap: 10px; max-width: 700px; }
+  /* Identity plate + Measured AI KPIs */
+  .cv-hero { display: grid; gap: 24px; padding: clamp(24px, 3.6vw, 36px); }
+  .cv-hero-top { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+  .cv-id { display: grid; gap: 10px; max-width: 720px; }
   .cv-id .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-secondary); }
   h1 { font-size: clamp(34px, 4.8vw, 52px); line-height: 1.04; letter-spacing: -.035em; }
   .role { font-size: clamp(17px, 1.9vw, 20px); font-weight: 600; color: var(--fg-primary); }
@@ -467,33 +666,61 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
   .dl-btn.stamped { background: var(--signal-ok); border-color: var(--signal-ok); color: #04120b; transform: scale(.985); }
   .print-btn { display: none; height: 36px; font-size: 13px; border: 1px solid var(--border-hairline); }
 
+  .cv-kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+    padding-top: 20px; border-top: 1px solid var(--border-hairline);
+  }
+  .kpi { display: grid; gap: 4px; align-content: start; }
+  .kpi b { font-size: clamp(19px, 2vw, 24px); font-weight: 500; color: var(--accent-primary); letter-spacing: -.02em; }
+  .kpi span { font-size: 12.5px; line-height: 1.45; color: var(--fg-secondary); }
+
   /* Section headers */
   .cv-sec { display: grid; gap: 16px; }
   .sec-rule { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border-strong); }
   .sec-rule .idx { font-size: 12px; color: var(--accent-primary); }
   .sec-rule h2 { font-size: clamp(20px, 2vw, 24px); letter-spacing: -.02em; }
+  .sec-lead { font-size: 15.5px; line-height: 1.6; color: var(--fg-secondary); max-width: 74ch; margin-top: -4px; }
+
+  /* 01: Applied AI 4-Pillar Matrix */
+  .ai-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); border-color: var(--border-strong); }
+  .ai-pil {
+    display: grid; gap: 8px; align-content: start; text-align: start; padding: 22px 24px;
+    border: 0; background: var(--bg-surface); color: var(--fg-primary); font: inherit; cursor: pointer;
+    transition: background .16s var(--ease), box-shadow .16s var(--ease);
+  }
+  .ai-pil:hover { background: var(--bg-subtle); }
+  .ai-pil.on { background: color-mix(in srgb, var(--accent-subtle) 65%, var(--bg-surface)); box-shadow: inset 0 0 0 1.5px var(--accent-primary); }
+  .pil-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; }
+  .pil-code { color: var(--accent-primary); font-weight: 500; }
+  .pil-metric { color: var(--signal-ok); padding: 2px 7px; border-radius: var(--r-xs); background: var(--bg-canvas); border: 1px solid var(--border-hairline); }
+  .ai-pil h3 { font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
+  .ai-pil p { font-size: 14px; line-height: 1.58; color: var(--fg-secondary); }
+
+  /* 02: Skill Matrix */
   .legend { list-style: none; margin: 0; margin-inline-start: auto; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
   .lv { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-secondary); }
-  .lv i { width: 8px; height: 8px; border-radius: 2px; }
-  .lv.pro i { background: var(--accent-primary); }
-  .lv.own i { border: 1.5px solid var(--accent-primary); }
+  .lv i, .lv-sub i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .lv.pro i, .lv-sub.pro i { background: var(--accent-primary); }
+  .lv.own i, .lv-sub.own i { border: 1.5px solid var(--accent-primary); }
   .lv.base i { border: 1.5px dashed var(--fg-muted); }
 
-  /* Skill matrix */
-  .sk-group { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px 28px; padding: 16px 20px; align-items: start; }
+  .sk-group { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px 28px; padding: 18px 20px; align-items: start; }
+  .sk-group.aiFirst { background: color-mix(in srgb, var(--accent-subtle) 28%, var(--bg-surface)); }
   .sk-head { display: flex; align-items: baseline; gap: 10px; }
   .sk-head .n { font-size: 11px; color: var(--accent-primary); }
   .sk-head h3 { font-size: 15px; font-weight: 600; }
+  .lv-sub { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--fg-muted); margin-top: 4px; }
   .sk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .sk-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid var(--border-hairline); border-radius: var(--r-xs); background: var(--bg-subtle); color: var(--fg-primary); font: 400 12.5px/1.3 var(--f-mono); cursor: pointer; text-align: start; transition: border-color .15s var(--ease), background .15s var(--ease), transform .15s var(--ease), color .15s var(--ease); }
   :root[lang="ar"] .sk-chip { font-family: var(--f-body); font-size: 13.5px; }
+  .sk-chip.aiChip { border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-hairline)); background: var(--bg-canvas); }
   .sk-chip:hover { border-color: var(--accent-primary); transform: translateY(-1px); }
   .sk-chip.base { border-style: dashed; background: transparent; color: var(--fg-secondary); }
   .sk-chip .cnt { font-size: 10.5px; color: var(--fg-muted); padding-inline-start: 5px; border-inline-start: 1px solid var(--border-hairline); font-weight: 500; }
   .sk-chip.on { background: var(--accent-subtle); border-color: var(--accent-primary); color: var(--fg-primary); box-shadow: 0 0 0 1px var(--accent-primary); }
   .sk-chip.on .cnt { color: var(--accent-primary); border-color: var(--accent-primary); }
 
-  /* Evidence cards & cross-highlighting choreography */
+  /* Evidence cards & cross-highlighting */
   .stack { display: grid; gap: 14px; }
   .summary-card { display: grid; gap: 10px; }
   .summary-lead { font: 600 18px/1.45 var(--f-display); color: var(--fg-primary); }
@@ -527,7 +754,9 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
   .proj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .pcard { display: flex; flex-direction: column; gap: 10px; padding: 20px; position: relative; }
   .cv.filtering .pcard.hit { background: color-mix(in srgb, var(--accent-subtle) 45%, var(--bg-surface)); }
-  .pcard-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .pcard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .p-dom { display: block; font-size: 10.5px; color: var(--accent-primary); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+  :root[lang="ar"] .p-dom { font-family: var(--f-body); font-size: 11.5px; letter-spacing: 0; text-transform: none; }
   .pcard h3 { font-size: 17px; }
   .pcard h3 a { text-decoration: none; }
   .pcard h3 a:hover { color: var(--accent-primary); }
@@ -545,7 +774,7 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
   .cert-item strong { font-size: 14.5px; line-height: 1.4; }
   .cert-tag { font-size: 12px; color: var(--signal-warn); }
 
-  /* ---------- Mode 2: Calibrated DIN-A4 ISO Datasheet View ---------- */
+  /* Mode 2: Calibrated DIN-A4 ISO Datasheet View */
   .cv[data-cv-mode="sheet"] {
     max-width: 920px; gap: 22px; padding: clamp(20px, 3vw, 36px);
     background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--r-sm);
@@ -555,7 +784,7 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
   .cv[data-cv-mode="sheet"] .xray-status { display: none; }
   .cv[data-cv-mode="sheet"] .print-btn { display: inline-flex; }
   .cv[data-cv-mode="sheet"] .cv-hero { border: 0; border-radius: 0; padding: 8px 0 12px; box-shadow: none; background: transparent; }
-  .cv[data-cv-mode="sheet"] .card { border-radius: var(--r-xs); padding: 14px 16px; background: var(--bg-canvas); }
+  .cv[data-cv-mode="sheet"] .card, .cv[data-cv-mode="sheet"] .ai-pil { border-radius: var(--r-xs); padding: 14px 16px; background: var(--bg-canvas); }
   .cv[data-cv-mode="sheet"] .proj-grid { gap: 1px; background: var(--border-hairline); border: 1px solid var(--border-hairline); border-radius: var(--r-xs); overflow: hidden; }
   .cv[data-cv-mode="sheet"] .pcard { border: 0; border-radius: 0; padding: 14px 16px; background: var(--bg-canvas); }
   .cv[data-cv-mode="sheet"] .sk-chip .cnt, .cv[data-cv-mode="sheet"] .legend { display: none; }
@@ -567,19 +796,23 @@ const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
     .xray-clear, .print-btn { min-height: 44px; }
     .repo-link, .contact a, .pcard h3 a, .at a { display: inline-flex; align-items: center; min-height: 44px; }
   }
+  @media (max-width: 860px) {
+    .cv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ai-pillars, .sk-group, .row, .edu-row, .proj-grid, .cols { grid-template-columns: minmax(0, 1fr); }
+    .row, .edu-row { gap: 6px; }
+    .dl { width: 100%; }
+  }
+  @media (max-width: 480px) {
+    .cv-kpis { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  }
   @media (max-width: 400px) {
     .cv-modes { width: 100%; }
     .m-btn { font-size: 12px; padding-inline: 8px; }
   }
-  @media (max-width: 860px) {
-    .sk-group, .row, .edu-row, .proj-grid, .cols { grid-template-columns: minmax(0, 1fr); }
-    .row, .edu-row { gap: 6px; }
-    .dl { width: 100%; }
-  }
   @media print {
     .cv, .cv[data-cv-mode="sheet"] { padding: 0 !important; margin: 0 !important; gap: 14px !important; border: 0 !important; box-shadow: none !important; max-width: none !important; }
     .iso-strip { display: flex !important; border-color: #bbb !important; }
-    .card, .instrument, .sk-matrix { box-shadow: none !important; border: 1px solid #ccc !important; padding: 10px 12px !important; }
+    .card, .instrument, .sk-matrix, .ai-pillars { box-shadow: none !important; border: 1px solid #ccc !important; padding: 10px 12px !important; }
     .sk-chip .cnt { display: none !important; }
     a { color: inherit !important; text-decoration: none !important; }
   }
