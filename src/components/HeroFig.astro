@@ -1,0 +1,121 @@
+---
+// Fig. 1: three layers (bus · infrastructure · applied AI) crossed by one test probe.
+// The CAN FD waveform is a real frame, encoded at build time by the same ISO 11898-1 encoder the scope uses.
+// Uptime and recall come from the measured snapshot files. Motion = one CSS transform (probe sweep) + opacity pings.
+import { encode, timeline } from "../scripts/canfd.js";
+import uptime from "../content/uptime.json";
+import evalHyb from "../content/rag-eval.json";
+import { V3 } from "../content/v3.js";
+const { lang } = Astro.props;
+const H = V3[lang].hero;
+
+const frame = encode(0x1a4, Array.from(new TextEncoder().encode("RELIABLE")));
+const tl = timeline(frame, { nominal: 500e3, data: 2e6 });
+const T = tl[tl.length - 1].t1, W = 1000, top = 10, bot = 46;
+const X = (t) => +(t / T * W).toFixed(2);
+let d = "", prevY = null;
+frame.bits.forEach((b, i) => {
+  const y = b.v === 0 ? top : bot;                       // dominant (0) = differential voltage high
+  const x0 = X(tl[i].t0), x1 = X(tl[i].t1);
+  d += prevY === null ? `M${x0},${y}` : prevY !== y ? `L${x0},${y}` : "";
+  d += `L${x1},${y}`; prevY = y;
+});
+// field spans for labels
+const group = (f) => f === "ID" ? "ID 0x1A4" : /^D\d+$/.test(f) ? "DATA · 8 B" : ["BRS", "ESI", "DLC", "FDF", "res", "RRS", "IDE"].includes(f) ? "CTRL" : /^(SBC|SC|CRC$)/.test(f) ? `CRC-${frame.crcWidth}` : null;
+const spans = [];
+frame.bits.forEach((b, i) => {
+  const g = group(b.f); if (!g) return;
+  const last = spans[spans.length - 1];
+  if (last && last.g === g) last.x1 = X(tl[i].t1); else spans.push({ g, x0: X(tl[i].t0), x1: X(tl[i].t1) });
+});
+const dStart = X(tl[frame.bits.findIndex((b) => b.phase === "d")].t0);
+const dEnd = X(tl[frame.bits.findIndex((b) => b.phase === "crcdel")].t0);
+const stuff = frame.bits.filter((b) => b.kind !== "bit").length;
+const stuffX = frame.bits.map((b, i) => b.kind !== "bit" ? X((tl[i].t0 + tl[i].t1) / 2) : null).filter((x) => x !== null);
+const fmt = (n) => n.toLocaleString(lang === "de" ? "de-DE" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const lanes = [
+  { k: "bus", nodes: null, val: `${frame.bits.length}`, unit: `bits · ${stuff} stuff · CRC-${frame.crcWidth}` },
+  { k: "infra", nodes: H.infra_nodes, val: `${fmt(uptime.uptime)} %`, unit: H.uptime_l },
+  { k: "ai", nodes: H.ai_nodes, val: evalHyb.all.recall5.toFixed(2), unit: H.recall_l },
+];
+---
+<figure class="fig hf blueprint" aria-labelledby="hf-cap">
+  <figcaption id="hf-cap"><span>{H.fig}</span><span class="hf-live" aria-hidden="true"><i></i>{H.probe}</span></figcaption>
+  <div class="hf-body" dir="ltr">
+    {lanes.map((l, n) => (
+      <div class={`hf-lane ${l.k}`}>
+        <div class="hf-lbl" dir="auto"><span class="hf-n">L{n + 1}</span><b>{H.layers[n][0]}</b><span>{H.layers[n][1]}</span></div>
+        <div class="hf-draw">
+          {l.k === "bus" ? (
+            <svg viewBox={`0 0 ${W} 72`} preserveAspectRatio="none" role="img" aria-label={`CAN FD frame, ${frame.bits.length} bits, CRC-${frame.crcWidth}`}>
+              <rect class="dph" x={dStart} y="2" width={dEnd - dStart} height="52" />
+              {spans.map((s) => <line class="tick" x1={s.x0} x2={s.x0} y1="2" y2="54" />)}
+              <path class="wave" d={d} vector-effect="non-scaling-stroke" />
+              {stuffX.map((x) => <line class="stf" x1={x} x2={x} y1="58" y2="64" vector-effect="non-scaling-stroke" />)}
+            </svg>
+          ) : (
+            <ol class="hf-nodes">
+              {l.nodes.map((x, i) => <li style={`--p:${(0.12 + 0.76 * i / (l.nodes.length - 1)).toFixed(3)}`}><span dir="auto">{x}</span></li>)}
+            </ol>
+          )}
+          {l.k === "bus" && (
+            <div class="hf-fields" aria-hidden="true">
+              {spans.map((s) => <span style={`inset-inline-start:${s.x0 / 10}%;width:${(s.x1 - s.x0) / 10}%`}>{s.g}</span>)}
+            </div>
+          )}
+        </div>
+        <div class="hf-val"><b>{l.val}</b><span dir="auto">{l.unit}</span></div>
+      </div>
+    ))}
+    <div class="hf-probe" aria-hidden="true"><i></i></div>
+  </div>
+  <p class="note">{H.fig_note}</p>
+</figure>
+
+<style>
+  .hf { position: relative; box-shadow: var(--shadow-instrument); }
+  .hf-live { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-primary); }
+  .hf-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary); }
+  .hf-body { position: relative; overflow: hidden; }
+  .hf-lane { display: grid; grid-template-columns: 150px minmax(0, 1fr) 132px; align-items: center; gap: 20px; padding: 18px 20px; }
+  .hf-lane + .hf-lane { border-top: 1px dashed var(--border-hairline); }
+  .hf-lbl { display: grid; gap: 2px; }
+  .hf-n { font: 500 11px var(--f-mono); color: var(--accent-primary); }
+  .hf-lbl b { font-size: 14px; font-weight: 600; }
+  .hf-lbl span:last-child { font-size: 12.5px; color: var(--fg-muted); }
+  .hf-draw { position: relative; min-width: 0; }
+  .hf-draw svg { width: 100%; height: 72px; overflow: visible; }
+  .dph { fill: var(--accent-subtle); }
+  .tick { stroke: var(--border-strong); stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+  .wave { fill: none; stroke: var(--signal-bus); stroke-width: 1.5; stroke-linejoin: miter; }
+  .stf { stroke: var(--signal-warn); stroke-width: 1.5; }
+  .hf-fields { position: absolute; inset-inline: 0; top: -14px; height: 12px; }
+  .hf-fields span { position: absolute; top: 0; font: 500 10px/12px var(--f-mono); color: var(--fg-muted); padding-inline-start: 4px; white-space: nowrap; overflow: hidden; }
+  .hf-nodes { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 6px; position: relative; }
+  .hf-nodes::before { content: ""; position: absolute; inset-inline: 8px; top: 50%; border-top: 1px solid var(--border-strong); }
+  .hf-nodes li { position: relative; z-index: 2; }
+  .hf-nodes span { display: block; font: 500 12px/1 var(--f-mono); padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg-surface); color: var(--fg-secondary); white-space: nowrap; animation: ping 9s linear infinite; animation-delay: calc(var(--p) * 9s); }
+  :root[lang="ar"] .hf-nodes span { font-family: var(--f-body); font-size: 12.5px; }
+  @keyframes ping { 0% { border-color: var(--accent-primary); color: var(--fg-primary); box-shadow: 0 0 0 3px var(--accent-subtle); } 9%, 100% { border-color: var(--border-strong); color: var(--fg-secondary); box-shadow: 0 0 0 0 transparent; } }
+  .hf-val { display: grid; gap: 2px; text-align: end; }
+  .hf-val b { font: 500 20px/1.1 var(--f-mono); letter-spacing: -.02em; }
+  .hf-val span { font: 400 11.5px/1.4 var(--f-mono); color: var(--fg-muted); }
+  :root[lang="ar"] .hf-val span { font-family: var(--f-body); font-size: 12px; }
+  /* probe: one transform animation across the drawing column */
+  .hf-probe { position: absolute; z-index: 1; inset-block: 0; inset-inline: 190px 172px; pointer-events: none; }
+  .hf-probe i { position: absolute; inset: 0; animation: sweep 9s linear infinite; will-change: transform; }
+  .hf-probe i::after { content: ""; position: absolute; inset-block: 0; right: 0; width: 1px; background: var(--accent-primary); box-shadow: 0 0 0 2px var(--accent-subtle); }
+  @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  @media (max-width: 860px) {
+    .hf-lane { grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; padding: 16px; }
+    .hf-lbl { grid-column: 1; } .hf-val { grid-column: 2; grid-row: 1; }
+    .hf-draw { grid-column: 1 / -1; padding-top: 14px; }
+    .hf-probe { display: none; }
+    .hf-nodes { flex-wrap: wrap; justify-content: flex-start; row-gap: 8px; }
+    .hf-nodes::before { display: none; }
+    .hf-nodes li:not(:last-child)::after { content: "→"; margin-inline-start: 6px; color: var(--fg-muted); font: 12px var(--f-mono); }
+    .hf-nodes li { display: flex; align-items: center; }
+    .hf-fields span { font-size: 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hf-probe { display: none; } .hf-nodes span { animation: none; } }
+</style>

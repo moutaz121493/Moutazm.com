@@ -1,0 +1,246 @@
+{
+  "nav": {
+    "work": "Projekte",
+    "experience": "Erfahrung",
+    "about": "Über mich",
+    "contact": "Kontakt",
+    "cv": "Lebenslauf"
+  },
+  "meta": {
+    "title": "Moutaz Mohammad · Entwicklung zuverlässiger intelligenter Systeme",
+    "desc": "Testingenieur für CAN / CAN FD (ISO 16845-1) in Wolfenbüttel – selbstgehostete Infrastruktur und sprachübergreifendes RAG mit gemessenen Ergebnissen."
+  },
+  "hero": {
+    "eyebrow": "Testingenieur, CAN / CAN FD (ISO 16845-1) · Wolfenbüttel, Deutschland",
+    "avail": "Offen für Positionen in Angewandter KI und Embedded AI in Deutschland",
+    "h1": "Entwicklung zuverlässiger intelligenter Systeme.",
+    "sub": "Embedded-Systeme, Infrastruktur und angewandte KI – präzise entwickelt, diszipliniert getestet und auf zuverlässigen Betrieb ausgelegt.",
+    "cta_work": "Technische Projekte ansehen",
+    "cta_cv": "Lebenslauf herunterladen",
+    "disc": [
+      [
+        "Embedded- & Automotive-Netzwerke",
+        "Konformitätstests für CAN / CAN FD und Controller-Treiber. Hauptberuflich seit 2022."
+      ],
+      [
+        "Linux & Infrastruktur",
+        "Ein selbstgehostetes Labor auf einem Raspberry Pi 5, das sich selbst überwacht, sichert und diagnostiziert."
+      ],
+      [
+        "Angewandte KI",
+        "Sprachübergreifendes RAG mit gemessener Retrieval-Qualität und Sicherheitsprüfungen."
+      ]
+    ],
+    "fig": "Abb. 1 — Drei Ebenen, eine Testdisziplin",
+    "fig_note": "Reale Messwerte. Der Frame wird vom CAN FD Encoder nach ISO 11898-1 auf dieser Website kodiert; Verfügbarkeit und Recall wurden am 30. Nov. 2026 gemessen.",
+    "probe": "Messpunkt",
+    "layers": [
+      [
+        "Bus",
+        "CAN FD Frame"
+      ],
+      [
+        "Infrastruktur",
+        "Raspberry Pi 5"
+      ],
+      [
+        "Angewandte KI",
+        "Retrieval-Pipeline"
+      ]
+    ],
+    "infra_nodes": [
+      "Smartphone",
+      "Tailscale",
+      "Reverse Proxy",
+      "15 Container",
+      "3-2-1-Backups"
+    ],
+    "ai_nodes": [
+      "Frage",
+      "Guard",
+      "BM25 + Vektoren",
+      "Fusion",
+      "Antwort + Quellen"
+    ],
+    "uptime_l": "Verfügbarkeit · 30 Tage",
+    "recall_l": "Recall@5 · 18 Fragen"
+  },
+  "work": {
+    "sn": "Ausgewählte technische Projekte",
+    "h": "Systeme, die zuverlässig funktionieren.",
+    "sub": "Drei Systeme im Detail: Problemstellung, Architektur, Testmethodik und Messergebnisse. Weitere Projekte finden Sie im Archiv weiter unten.",
+    "read": "Fallstudie lesen",
+    "spec": {
+      "domain": "Bereich",
+      "status": "Status",
+      "platform": "Plattform",
+      "stack": "Stack"
+    },
+    "a": {
+      "domain": "Infrastruktur",
+      "title": "Moutaz Home",
+      "line": "Eine selbstgehostete Umgebung auf einem Raspberry Pi 5, die sich selbst betreibt, sichert, überwacht und diagnostiziert – ganz ohne offene Ports im Heimnetz.",
+      "status": "Produktiv im Heimnetz",
+      "platform": "Raspberry Pi 5 · 4 GB RAM",
+      "stack": "Docker Compose · Tailscale · Cloudflare Access · restic · Uptime Kuma",
+      "fig": "Abb. 2 — Verfügbarkeit pro Tag, letzte 30 Tage",
+      "fig_note": "Tageswerte aus Uptime Kuma über 14 Monitore. Jeder Balken steht für einen Tag; die Skala reicht von 99.5 bis 100 %."
+    },
+    "b": {
+      "domain": "Angewandte KI",
+      "title": "Sprachübergreifendes RAG",
+      "line": "Arabische Fragen, deutsche Dokumente, Antworten mit Quellenbelegen. Thema meiner Masterarbeit – eine produktive Version auf dieser Website beantwortet Fragen zu meiner Arbeit.",
+      "status": "Masterarbeit in Arbeit · Website-Version live",
+      "platform": "Cloudflare Workers AI",
+      "stack": "BM25 + bge-m3 Vektoren · Reciprocal Rank Fusion · Injection Guard · Quellenbelege",
+      "fig": "Abb. 3 — Live: Fragen Sie das System zu meiner Arbeit",
+      "kw": "nur Stichwortsuche",
+      "chunks": "indexierte Passagen aus meinem öffentlichen Profil und meinen Projektseiten, bge-m3-Vektoren"
+    },
+    "c": {
+      "domain": "Embedded & Automotive",
+      "title": "Automotive-Netzwerktechnik",
+      "line": "Konformitätstests für CAN / CAN FD und Debugging von Controller-Treibern in einem nach ISO/IEC 17025 akkreditierten Prüflabor sowie quelloffene Werkzeuge, die ich in eigener Initiative auf Basis öffentlicher Standards entwickelt habe.",
+      "status": "Hauptberuflich seit 2022 · Tools live",
+      "platform": "Automotive-MCUs · Browser · C99",
+      "stack": "ISO 16845-1 · ISO 11898-1 · Python · Bit-Timing & TDC",
+      "fig": "Abb. 4 — CAN FD auf dem Bus: Fehler injizieren und beobachten, wie sich das Protokoll erholt",
+      "r1": [
+        "2022 –",
+        "Konformitätstests nach ISO 16845-1 an Controllern für CAN / CAN FD bei der C&S group GmbH"
+      ],
+      "r2": [
+        "RX / TX",
+        "Treiberentwicklung: Mailboxes, Race Conditions, Bus-Off, FD-Bit-Timing, Transmitter Delay Compensation"
+      ],
+      "r3": [
+        "C99",
+        "Open-Source-Bibliothek für Bit-Timing: ohne Heap, integer-exakt, CI mit Sanitizern"
+      ]
+    }
+  },
+  "about": {
+    "sn": "Ingenieursprinzipien",
+    "h": "Wie ich arbeite.",
+    "lead": "Im Prüflabor teste ich CAN-Controller gegen die Norm, bis sie auf vorhersagbare Weise ausfallen. Nach denselben Regeln baue ich meine eigenen Systeme.",
+    "items": [
+      [
+        "Messen statt behaupten.",
+        "Jede Kennzahl auf dieser Website ist datiert und reproduzierbar. Die Retrieval-Evaluierung wird direkt gegen die Live-Website ausgeführt.",
+        "Recall@5 1.00 hybrid vs. 0.78 nur Stichwortsuche"
+      ],
+      [
+        "Ein Backup zählt erst nach erfolgreicher Wiederherstellung.",
+        "Drei verschlüsselte Kopien sowie ein monatlicher automatischer Restore-Test mit Prüfsummenabgleich.",
+        "3 / 3 Kopien haben den Restore-Test am 1. Nov. 2026 bestanden"
+      ],
+      [
+        "Maschinen schlagen vor, Menschen entscheiden.",
+        "Mein Diagnose-Agent analysiert Befunde und erklärt die Ursache. Er besitzt keine Ausführungs-Tools und führt niemals selbst Korrekturen aus.",
+        "54 Berichte in 40 Tagen · 0 durch die KI ausgeführte Befehle"
+      ],
+      [
+        "An den Systemgrenzen testen.",
+        "Konformitätstests bedeuten, Fehler gezielt zu injizieren. Nach demselben Prinzip prüfe ich meine KI-Systeme auf Prompt Injection.",
+        "Injection-Versuche enden am Guard, noch vor dem ersten Modellaufruf"
+      ]
+    ]
+  },
+  "exp": {
+    "sn": "Berufserfahrung",
+    "h": "Seit 2022 direkt am Bus.",
+    "present": "Heute",
+    "before": "Zuvor",
+    "bsc": "B.Sc. Kommunikations- und Elektroniktechnik · Yarmouk Private University",
+    "next": "Als Nächstes",
+    "msc": "M.Sc. Web Technologies · Masterarbeit über sprachübergreifendes RAG"
+  },
+  "cap": {
+    "sn": "Technische Kompetenzen",
+    "h": "Was ich kann – und wo ich es gelernt habe.",
+    "legend": [
+      [
+        "pro",
+        "Beruflich eingesetzt"
+      ],
+      [
+        "own",
+        "In eigenen Systemen entwickelt und betrieben"
+      ],
+      [
+        "base",
+        "Grundlagenwissen"
+      ]
+    ],
+    "basics_note": "Mit „basics“ gekennzeichnete Einträge stehen für Grundlagenwissen."
+  },
+  "edu": {
+    "sn": "Ausbildung",
+    "h": "Studium & Qualifikationen.",
+    "lang": "Sprachen",
+    "cert": "Zertifizierungen",
+    "progress": "laufend"
+  },
+  "arch": {
+    "sn": "Weitere Projekte",
+    "h": "Projektarchiv.",
+    "sub": "Klare Einordnung: Ein eigenes Deployment läuft täglich bei mir zu Hause, ein Browser-Tool direkt auf dieser Website, und ein Open-Source-Template ist veröffentlicht, wird aber nicht von mir betrieben.",
+    "cols": [
+      "Projekt",
+      "Typ",
+      "Nachweis"
+    ],
+    "types": {
+      "live": "Eigenes Deployment",
+      "web": "Browser-Tool",
+      "oss": "Open-Source-Template",
+      "progress": "In Arbeit"
+    }
+  },
+  "contact": {
+    "sn": "Kontakt",
+    "h": "Lassen Sie uns etwas Zuverlässiges bauen.",
+    "sub": "Offen für Positionen in den Bereichen Angewandte KI, KI-Infrastruktur und intelligente Embedded-Systeme in Deutschland. Standort: Wolfenbüttel.",
+    "email": "E-Mail schreiben",
+    "copy": "Adresse kopieren",
+    "copied": "Kopiert",
+    "cv": "Lebenslauf herunterladen (PDF)",
+    "colophon": "Statische Astro-Website mit einem RAG-Worker auf Cloudflare. Keine Cookies, keine Tracker, selbstgehostete Schriften."
+  },
+  "cs": {
+    "all": "Alle Projekte",
+    "case": "Fallstudie",
+    "toc": "Auf dieser Seite",
+    "problem": "Problemstellung",
+    "context": "Kontext",
+    "analogy": "Einfach erklärt",
+    "arch": "Architektur",
+    "demo": "Live-Demonstration",
+    "decisions": "Technische Entscheidungen",
+    "results": "Tests & Ergebnisse",
+    "limits": "Einschränkungen",
+    "learned": "Was ich gelernt habe",
+    "code": "Code & Demo",
+    "private": "Der Quellcode ist nicht öffentlich. Auf Anfrage führe ich Sie gerne persönlich durch die Implementierung.",
+    "ask": "Fragen Sie die KI zu diesem Projekt",
+    "spec": {
+      "status": "Status",
+      "type": "Typ",
+      "domain": "Bereich",
+      "stack": "Stack",
+      "code": "Code"
+    },
+    "prev": "Zurück",
+    "next": "Weiter",
+    "domains": {
+      "moutaz-home": "Infrastruktur",
+      "paperless-ai": "Angewandte KI",
+      "diag-agent": "Infrastruktur · Angewandte KI",
+      "home-rag": "Angewandte KI",
+      "can-tools": "Embedded & Automotive",
+      "pi-n8n-ai-stack": "Infrastruktur",
+      "guarded-agent-template": "Angewandte KI",
+      "whatsapp-agent-kit": "Angewandte KI"
+    }
+  }
+}

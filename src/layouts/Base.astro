@@ -1,18 +1,21 @@
 ---
 import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-sans-arabic/400.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "../styles/global.css";
 // preloaded: the hero title + body fonts, so they are ready before first paint (no swap jump)
 import fDisplay from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
-import fBody from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import fBody from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
 import fArabic from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2?url";
 import { LANGS, DIR, LANG_NAME, ui, path, LINKS, experience, education, languages } from "../content/site.js";
+import { V3 } from "../content/v3.js";
 
 interface Props { lang: string; route?: string; title: string; description: string; noindex?: boolean; }
 const { lang, route = "/", title, description, noindex = false } = Astro.props;
 const t = ui[lang];
+const N = V3[lang].nav;
 const site = Astro.site?.toString().replace(/\/$/, "") ?? "";
 const canonical = site + path(lang, route);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -22,7 +25,7 @@ const home = href(path(lang, "/"));
 // schema.org Person: lets search engines show a proper profile result for the name (data = the public CV)
 const person = {
   "@context": "https://schema.org", "@type": "Person", name: "Moutaz Mohammad", url: site + "/",
-  jobTitle: ui.en.hero.title, description: ui.en.hero.line, email: `mailto:${LINKS.email}`, image: `${site}/og/en.png`,
+  jobTitle: "Test Engineer (CAN / CAN FD)", description: V3.en.meta.desc, email: `mailto:${LINKS.email}`, image: `${site}/og/en.png`,
   address: { "@type": "PostalAddress", addressLocality: "Wolfenbüttel", addressCountry: "DE" },
   sameAs: [LINKS.linkedin, LINKS.github],
   worksFor: experience.filter((e) => !e.to).map((e) => ({ "@type": "Organization", name: e.org, url: e.url })),
@@ -54,14 +57,14 @@ const person = {
   <meta property="og:image:alt" content={title} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={`${site}/og/${lang}.png`} />
-  <meta name="theme-color" content="#0c0d0f" />
+  <meta name="theme-color" content="#090b0f" />
   <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
   {route === "/" && <script type="application/ld+json" set:html={JSON.stringify(person).replace(/</g, "\\u003c")} />}
   <script is:inline>
     document.documentElement.classList.add("js");
     /* saved choice first, otherwise follow the device setting (dark = HUD stays the default) */
     try { const s = localStorage.getItem("theme"); document.documentElement.dataset.theme = s === "light" || s === "dark" ? s : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; } catch (e) {}
-    document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "light" ? "#fafafa" : "#0c0d0f";
+    document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "light" ? "#f6f7f9" : "#090b0f";
   </script>
 </head>
 <body>
@@ -72,9 +75,10 @@ const person = {
         <span class="name">Moutaz Mohammad</span><span class="where">{t.hero.kicker}</span>
       </a>
       <nav class="links" id="nav" aria-label="Main">
-        <a href={home + "#systems"} data-sec="systems" aria-current={route.startsWith("/projects") ? "page" : undefined}>{t.nav.projects}</a>
-        <a href={home + "#can-scope"} data-sec="can-scope">{t.nav.can}</a>
-        <a href={home + "#experience"} data-sec="experience">{t.nav.work}</a>
+        <a href={home + "#work"} data-sec="work" aria-current={route.startsWith("/projects") ? "page" : undefined}>{N.work}</a>
+        <a href={home + "#experience"} data-sec="experience">{N.experience}</a>
+        <a href={home + "#about"} data-sec="about">{N.about}</a>
+        <a href={home + "#contact"} data-sec="contact">{N.contact}</a>
       </nav>
       <div class="tools">
         <a class="btn cvbtn" href={href(path(lang, "/cv"))} aria-current={route === "/cv" ? "page" : undefined}><span class="full">{t.nav.cv}</span><span class="short" aria-hidden="true">{lang === "ar" ? "السيرة" : "CV"}</span></a>
@@ -145,4 +149,6 @@ const person = {
     .theme { width: 40px; height: 40px; } .cvbtn { height: 40px; }
     .flinks a { display: inline-block; padding-block: 10px; }
   }
+  @media (pointer: coarse) and (max-width: 420px) { .langs a { min-width: 32px; min-height: 40px; } .tools { gap: 6px; } }
+  @media (max-width: 360px) { .bar.wrap { width: calc(100% - 24px); gap: 8px; } .logo .name { font-size: 13px; } .langs a[aria-current] { display: none; } }
 </style>

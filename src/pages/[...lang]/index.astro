@@ -1,14 +1,15 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Home from "../../components/Home.astro";
-import { LANGS, ui } from "../../content/site.js";
+import { LANGS } from "../../content/site.js";
+import { V3 } from "../../content/v3.js";
 
 export function getStaticPaths() {
   return LANGS.map((l) => ({ params: { lang: l === "en" ? undefined : l }, props: { lang: l } }));
 }
 const { lang } = Astro.props;
-const h = ui[lang].hero;
+const m = V3[lang].meta;
 ---
-<Base lang={lang} route="/" title={`Moutaz Mohammad · ${h.title}`} description={`${h.title} ${h.line} ${h.keys.join(" · ")}`}>
+<Base lang={lang} route="/" title={m.title} description={m.desc}>
   <Home lang={lang} />
 </Base>

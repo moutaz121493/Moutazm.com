@@ -1,189 +1,426 @@
 ---
-// Home (Instrument Grade): hero + Ask → measured proof → systems → CAN FD instrument → experience → contact.
-import SignalHero from "./SignalHero.astro";
+// Home v3 "engineering dossier": 01 hero · 02 selected work (3 flagship case studies with live figures) ·
+// 03 engineering philosophy · 04 experience · 05 capabilities · 06 education · 07 project archive · 08 contact.
+// Every number is read from a measured snapshot (uptime.json, rag-eval*.json, projects.js evidence).
+import HeroFig from "./HeroFig.astro";
 import Ask from "./Ask.astro";
-import Proof from "./Proof.astro";
 import CanScope from "./CanScope.astro";
 import { ui, path, experience, education, skills, languages, certifications, LINKS } from "../content/site.js";
 import { projects } from "../content/projects.js";
-import { IG } from "../content/ig.js";
+import { V3 } from "../content/v3.js";
+import uptime from "../content/uptime.json";
 import { todo } from "../lib/text.js";
+import { readFileSync } from "node:fs";
+const ragIndex = JSON.parse(readFileSync(`${process.cwd()}/public/rag/index.json`, "utf8"));   // built by scripts/rag-index.mjs
 
 const { lang } = Astro.props;
-const t = ui[lang], H = IG[lang].home;
+const t = ui[lang], V = V3[lang];
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const href = (p) => base + path(lang, p);
 const P = (slug) => projects.find((p) => p.slug === slug);
-const tierA = ["diag-agent", "home-rag", "paperless-ai", "moutaz-home"].map(P);
-const tierB = ["guarded-agent-template", "whatsapp-agent-kit", "pi-n8n-ai-stack", "can-tools"].map(P);
-const nLive = projects.filter((p) => p.status === "live").length;
-const AS = {"en": ["Ask the AI I built", "A real retrieval pipeline on Cloudflare Workers AI, answering only from this site. Watch a recorded run, then ask your own question."], "de": ["Fragen Sie die KI, die ich gebaut habe", "Eine echte Retrieval-Pipeline auf Cloudflare Workers AI, die nur aus dieser Website antwortet. Sehen Sie einen aufgezeichneten Lauf an und stellen Sie dann Ihre eigene Frage."], "ar": ["اسأل الذكاء الاصطناعي الذي بنيته", "خط استرجاع حقيقي يعمل على Cloudflare Workers AI ويجيب من هذا الموقع فقط. شاهد تشغيلاً مسجّلاً، ثم اطرح سؤالك."]};
-const proofLine = (p) => {
-  const ev = p[lang].evidence;
-  return ev ? ev.stats.slice(0, 2).map(([n, l]) => `${n} ${l}`).join(" · ") : (p.tags || []).slice(0, 4).join(" · ");
-};
+const evals = import.meta.glob("../content/rag-eval*.json", { eager: true, import: "default" });
+const hyb = evals["../content/rag-eval.json"], kw = evals["../content/rag-eval-bm25.json"];
+const pdf = `${base}/cv/moutaz-mohammad-cv-${lang}.pdf`;
+const pdfName = lang === "de" ? "Moutaz-Mohammad-Lebenslauf-DE.pdf" : lang === "ar" ? "Moutaz-Mohammad-CV-AR.pdf" : "Moutaz-Mohammad-CV-EN.pdf";
+const num = (n, d = 2) => n.toLocaleString(lang === "de" ? "de-DE" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+const home = P("moutaz-home")[lang].evidence;
+const flags = [
+  { key: "a", slug: "moutaz-home", results: home.stats.slice(0, 3) },
+  { key: "b", slug: "home-rag", results: [
+      [hyb.all.recall5.toFixed(2), `Recall@5 · ${V.work.b.kw} ${kw.all.recall5.toFixed(2)}`],
+      [hyb.all.mrr.toFixed(2), `MRR · ${hyb.all.n} questions · EN / DE / AR`],
+      [String(ragIndex.ids.length), V.work.b.chunks],
+  ] },
+  { key: "c", slug: "can-tools", results: [V.work.c.r1, V.work.c.r2, V.work.c.r3] },
+];
+const archive = ["diag-agent", "paperless-ai", "guarded-agent-template", "whatsapp-agent-kit", "pi-n8n-ai-stack"].map(P);
+const level = (gi) => (gi < 2 ? "pro" : "own");
+const isBasic = (x) => /basics|Grundlagen|أساسيات/i.test(x);
+const legend = Object.fromEntries(V.cap.legend);
+const msc = education[0], bsc = education[1];
 ---
-<SignalHero lang={lang} />
-
-<section class="block asksec">
-  <div class="wrap askwrap">
-    <div class="sec-head center"><h2 class="big2">{AS[lang][0]}</h2><p class="sub">{AS[lang][1]}</p></div>
-    <Ask lang={lang} replay />
-  </div>
-</section>
-
-<Proof lang={lang} />
-
-<section class="block" id="systems">
+<!-- 01 — Hero -->
+<section class="hero" id="top">
   <div class="wrap">
-    <div class="sec-head row">
-      <div><h2>{H.sys_h}</h2><p class="sub">{H.sys_sub}</p></div>
-      <p class="legend"><span class="status live"><i></i>{H.legend_live} ({nLive})</span><span class="status oss"><i></i>{H.legend_other} ({projects.length - nLive})</span></p>
-    </div>
-    <h3 class="tier">{H.tier_a}</h3>
-    <div class="tier-a">
-      {tierA.map((p) => (
-        <a class="card link sys" href={base + path(lang, `/projects/${p.slug}/`)}>
-          <span class={`status ${p.status}`}><i></i>{t.projects.status[p.status]}</span>
-          <h3>{p[lang].title}</h3>
-          <p class="plain">{p[lang].tagline}</p>
-          <p class="eng mono">{proofLine(p)}</p>
-          <span class="go">{H.read} <span class="flip" aria-hidden="true">→</span></span>
-        </a>
-      ))}
-    </div>
-    <h3 class="tier">{H.tier_b}</h3>
-    <div class="ledger tier-b">
-      {tierB.map((p) => (
-        <a class="row" href={base + path(lang, `/projects/${p.slug}/`)}>
-          <span class={`status ${p.status}`}><i></i>{t.projects.status[p.status]}</span>
-          <b>{p[lang].title}</b>
-          <span class="tl">{p[lang].tagline}</span>
-          <span class="flip arr" aria-hidden="true">→</span>
-        </a>
-      ))}
-    </div>
-  </div>
-</section>
-
-<CanScope lang={lang} />
-
-<section class="block" id="experience">
-  <div class="wrap exp-grid">
-    <div>
-      <div class="sec-head"><h2>{H.exp_h}</h2></div>
-      <ol class="ledger cv">
-        {experience.map((e) => (
-          <li>
-            <span class="when mono">{e.from} – {e.to ?? t.work.present}</span>
-            <div>
-              <h3><span set:html={todo(e.role[lang])} /> · <a href={e.url} rel="noopener" target="_blank">{e.org}</a></h3>
-              <p class="muted" set:html={todo(e.place[lang])} />
-              <ul>{e.points[lang].map((x) => <li>{x}</li>)}</ul>
-            </div>
-          </li>
-        ))}
-        {education.map((e) => (
-          <li>
-            <span class="when mono" set:html={todo(e.when[lang])} />
-            <div>
-              <h3>{e.degree[lang]}</h3>
-              <p class="muted" set:html={todo(e.school)} />
-              {e.note && <p class="note">{e.note[lang]}</p>}
-            </div>
-          </li>
+    <div class="h-grid">
+      <div class="h-copy">
+        <p class="h-eyebrow"><span class="led"></span>{V.hero.eyebrow}</p>
+        <h1>{V.hero.h1}</h1>
+        <p class="h-sub">{V.hero.sub}</p>
+        <div class="h-ctas">
+          <a class="btn primary lg" href="#work">{V.hero.cta_work} <span class="flip" aria-hidden="true">→</span></a>
+          <a class="btn lg" href={pdf} download={pdfName}>{V.hero.cta_cv} <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="h-avail">{V.hero.avail}</p>
+      </div>
+      <ol class="h-disc">
+        {V.hero.disc.map(([h, d], i) => (
+          <li><span class="mono n">0{i + 1}</span><div><b>{h}</b><span>{d}</span></div></li>
         ))}
       </ol>
     </div>
-    <aside class="side">
-      <h3 class="tier">{H.cap_h}</h3>
-      <dl class="ledger caps">
-        {skills[lang].map((g) => (<div><dt>{g.h}</dt><dd>{g.items.filter((x) => x && !String(x).includes("TODO(user)")).join(" · ")}</dd></div>))}
-      </dl>
-      <h3 class="tier">{H.lang_h}</h3>
-      <dl class="ledger caps langs2">
-        {languages.map((x) => (<div><dt>{x.name[lang]}</dt><dd class="mono">{x.level[lang]}</dd></div>))}
-      </dl>
-      <h3 class="tier">{H.cert_h}</h3>
-      <ul class="certs">{certifications.filter((c) => !c.target).map((c) => <li>{c.name} <span class="muted">· {c.done ? "✓" : t.projects.status.progress}</span></li>)}</ul>
-    </aside>
+    <HeroFig lang={lang} />
   </div>
 </section>
 
-<section class="block" id="contact">
-  <div class="wrap contact">
-    <div>
-      <h2 class="big">{H.contact_h}</h2>
-      <p class="sub">{H.contact_sub}</p>
-      <div class="ctas">
-        <a class="btn primary" href={`mailto:${LINKS.email}`}>{H.contact_email}</a>
-        <button class="btn mono" type="button" data-copy={LINKS.email} data-done={H.copied}><span>{LINKS.email}</span></button>
-        <a class="btn" href={base + path(lang, "/cv")}>{H.contact_cv}</a>
-        <a class="btn ghost" href={LINKS.linkedin} rel="noopener" target="_blank">LinkedIn ↗</a>
-        <a class="btn ghost" href={LINKS.github} rel="noopener" target="_blank">GitHub ↗</a>
-      </div>
+<!-- 02 — Selected engineering work -->
+<section class="block" id="work">
+  <span id="systems" aria-hidden="true"></span>
+  <div class="wrap">
+    <header class="sh">
+      <div class="rule"><b>02</b><span>{V.work.sn}</span></div>
+      <h2>{V.work.h}</h2>
+      <p class="sub">{V.work.sub}</p>
+    </header>
+
+    {flags.map((f, i) => {
+      const W = V.work[f.key];
+      return (
+        <article class="flag" id={`flag-${f.key}`}>
+          <div class="f-head">
+            <div class="f-intro">
+              <p class="f-kicker mono"><span>{String.fromCharCode(65 + i)}</span> — {W.domain}</p>
+              <h3>{W.title}</h3>
+              <p class="f-line">{W.line}</p>
+              <a class="arrow-link" href={href(`/projects/${f.slug}/`)}>{V.work.read} <span class="flip" aria-hidden="true">→</span></a>
+            </div>
+            <div class="f-facts">
+              <dl class="spec">
+                <div><dt>{V.work.spec.status}</dt><dd><span class={`status ${f.key === "b" ? "progress" : "live"}`}><i></i>{W.status}</span></dd></div>
+                <div><dt>{V.work.spec.platform}</dt><dd>{W.platform}</dd></div>
+                <div><dt>{V.work.spec.stack}</dt><dd>{W.stack}</dd></div>
+              </dl>
+              <div class="f-results">
+                {f.results.map(([n, l]) => <div class="result"><b>{n}</b><span>{l}</span></div>)}
+              </div>
+            </div>
+          </div>
+
+          {f.key === "a" && (
+            <figure class="fig f-fig">
+              <figcaption><span>{W.fig}</span><span class="mono">{num(uptime.uptime)} %</span></figcaption>
+              <div class="up blueprint">
+                <div class="days" role="img" aria-label={`${W.fig}: ${uptime.days.map((d) => `${d[0]} ${d[1]}%`).join(", ")}`}>
+                  {uptime.days.map(([d, u]) => <i title={`${d} · ${u}%`} style={`--h:${Math.max(.04, (u - 99.5) / .5).toFixed(3)}`} class:list={{ dip: u < 99.95 }}></i>)}
+                </div>
+                <div class="axis mono" dir="ltr"><span>{uptime.days[0][0]}</span><span>99.5 – 100 %</span><span>{uptime.days[uptime.days.length - 1][0]}</span></div>
+              </div>
+              <p class="note">{W.fig_note}</p>
+            </figure>
+          )}
+          {f.key === "b" && (
+            <figure class="bare f-fig">
+              <figcaption class="cap-out mono">{W.fig}</figcaption>
+              <Ask lang={lang} replay />
+            </figure>
+          )}
+          {f.key === "c" && (
+            <figure class="bare f-fig" id="can-scope">
+              <figcaption class="cap-out mono">{W.fig}</figcaption>
+              <CanScope lang={lang} compact />
+            </figure>
+          )}
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<!-- 03 — Engineering philosophy -->
+<section class="block" id="about">
+  <div class="wrap">
+    <header class="sh">
+      <div class="rule"><b>03</b><span>{V.about.sn}</span></div>
+      <h2>{V.about.h}</h2>
+      <p class="sub">{V.about.lead}</p>
+    </header>
+    <ol class="princ">
+      {V.about.items.map(([h, d, ev], i) => (
+        <li>
+          <span class="mono n">0{i + 1}</span>
+          <h3>{h}</h3>
+          <p>{d}</p>
+          <p class="ev mono"><i></i>{ev}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<!-- 04 — Professional experience -->
+<section class="block" id="experience">
+  <div class="wrap">
+    <header class="sh">
+      <div class="rule"><b>04</b><span>{V.exp.sn}</span></div>
+      <h2>{V.exp.h}</h2>
+    </header>
+    <ol class="tl">
+      {experience.map((e) => (
+        <li class="now">
+          <span class="when mono">{e.from} – {e.to ?? V.exp.present}</span>
+          <div class="tl-body">
+            <h3><span set:html={todo(e.role[lang])} /> · <a href={e.url} rel="noopener" target="_blank">{e.org}</a></h3>
+            <p class="where">{e.place[lang]}{e.blurb && <> · {e.blurb[lang]}</>}</p>
+            <ul>{e.points[lang].map((x) => <li>{x}</li>)}</ul>
+          </div>
+        </li>
+      ))}
+      <li class="past">
+        <span class="when mono" set:html={todo(bsc.when[lang])} />
+        <div class="tl-body"><p class="where"><span class="mono tag">{V.exp.before}</span> {V.exp.bsc}</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- 05 — Technical capabilities -->
+<section class="block" id="capabilities">
+  <div class="wrap">
+    <header class="sh">
+      <div class="rule"><b>05</b><span>{V.cap.sn}</span></div>
+      <h2>{V.cap.h}</h2>
+      <ul class="legend">{V.cap.legend.map(([k, l]) => <li class={`lv ${k}`}><i></i>{l}</li>)}</ul>
+    </header>
+    <dl class="caps">
+      {skills[lang].map((g, gi) => (
+        <div>
+          <dt><span class="mono n">0{gi + 1}</span><b>{g.h}</b><span class={`lv ${level(gi)}`}><i></i>{legend[level(gi)]}</span></dt>
+          <dd><ul>{g.items.filter((x) => x && !String(x).includes("TODO(user)")).map((x) => <li class:list={{ base: isBasic(x) }}>{x}</li>)}</ul></dd>
+        </div>
+      ))}
+    </dl>
+    <p class="cap-note">{V.cap.basics_note}</p>
+  </div>
+</section>
+
+<!-- 06 — Education -->
+<section class="block" id="education">
+  <div class="wrap">
+    <header class="sh">
+      <div class="rule"><b>06</b><span>{V.edu.sn}</span></div>
+      <h2>{V.edu.h}</h2>
+    </header>
+    <div class="edu">
+      {[msc, bsc].map((e) => (
+        <article class="edu-c">
+          <span class="when mono" set:html={todo(e.when[lang])} />
+          <h3>{e.degree[lang]}</h3>
+          <p class="where" set:html={todo(e.school)} />
+          {e.note && <p class="note">{e.note[lang]}</p>}
+        </article>
+      ))}
+      <aside class="edu-side">
+        <h3 class="mini">{V.edu.lang}</h3>
+        <dl class="spec">{languages.map((x) => <div><dt>{x.name[lang]}</dt><dd class="mono">{x.level[lang]}</dd></div>)}</dl>
+        <h3 class="mini">{V.edu.cert}</h3>
+        <ul class="certs">{certifications.filter((c) => !c.target).map((c) => <li>{c.name}<span class="mono">{c.done ? "✓" : V.edu.progress}</span></li>)}</ul>
+      </aside>
     </div>
-    <p class="colophon">{H.colophon}</p>
+  </div>
+</section>
+
+<!-- 07 — Additional projects -->
+<section class="block" id="archive">
+  <div class="wrap">
+    <header class="sh">
+      <div class="rule"><b>07</b><span>{V.arch.sn}</span></div>
+      <h2>{V.arch.h}</h2>
+      <p class="sub">{V.arch.sub}</p>
+    </header>
+    <div class="arch" role="table" aria-label={V.arch.h}>
+      <div class="arow ahead" role="row">{V.arch.cols.map((c) => <span role="columnheader">{c}</span>)}<span aria-hidden="true"></span></div>
+      {archive.map((p) => {
+        const ev = p[lang].evidence?.stats?.[0];
+        return (
+          <a class="arow" role="row" href={href(`/projects/${p.slug}/`)}>
+            <span role="cell" class="ap"><b>{p[lang].title}</b><span>{p[lang].tagline}</span></span>
+            <span role="cell"><span class={`status ${p.status}`}><i></i>{V.arch.types[p.status]}</span></span>
+            <span role="cell" class="aev mono">{ev ? `${ev[0]} ${ev[1]}` : p.tags.slice(0, 3).join(" · ")}</span>
+            <span class="flip arr" aria-hidden="true">→</span>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<!-- 08 — Contact -->
+<section class="block contact" id="contact">
+  <div class="wrap">
+    <header class="sh">
+      <div class="rule"><b>08</b><span>{V.contact.sn}</span></div>
+      <h2>{V.contact.h}</h2>
+      <p class="sub">{V.contact.sub}</p>
+    </header>
+    <div class="c-grid">
+      <div class="c-ctas">
+        <a class="btn primary lg" href={`mailto:${LINKS.email}`}>{V.contact.email}</a>
+        <button class="btn lg cp" type="button" data-copy={LINKS.email} data-done={V.contact.copied} aria-label={`${V.contact.copy}: ${LINKS.email}`}>
+          <span class="mono">{LINKS.email}</span><span class="cp-l" data-label aria-live="polite">{V.contact.copy}</span>
+        </button>
+        <a class="btn lg" href={pdf} download={pdfName}>{V.contact.cv} <span aria-hidden="true">↓</span></a>
+      </div>
+      <ul class="c-links">
+        <li><a class="arrow-link" href={LINKS.linkedin} rel="noopener" target="_blank">LinkedIn <span aria-hidden="true">↗</span></a></li>
+        <li><a class="arrow-link" href={LINKS.github} rel="noopener" target="_blank">GitHub <span aria-hidden="true">↗</span></a></li>
+        <li><a class="arrow-link" href={href("/cv")}>{V.nav.cv} <span class="flip" aria-hidden="true">→</span></a></li>
+      </ul>
+    </div>
+    <p class="colophon">{V.contact.colophon}</p>
   </div>
 </section>
 
 <style>
-  .asksec { border-top: 0; padding-top: 0; }
-  .askwrap { display: grid; justify-items: center; gap: 4px; }
-  .askwrap > :global(.ask) { width: min(860px, 100%); }
-  .sec-head.center { text-align: center; justify-items: center; margin-inline: auto; }
-  .big2 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.03em; line-height: 1.15; }
-  .proof-old { padding-bottom: clamp(40px, 6vw, 64px); }
-  .proof-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .proof .cell { display: grid; gap: 6px; padding: 20px 22px; align-content: start; }
-  .proof b { font-size: 24px; font-weight: 600; letter-spacing: -.02em; direction: ltr; unicode-bidi: isolate; text-align: start; }
-  .proof .cell span { font-size: 13.5px; line-height: 1.48; color: var(--fg-secondary); }
-  .asof { margin-top: 8px; font-size: 12px; color: var(--fg-muted); }
-  @media (max-width: 900px) { .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 420px) { .proof .cell { padding: 16px; } .proof b { font-size: 20px; } }
+  /* ---------- hero ---------- */
+  .hero { padding-block: clamp(40px, 6vw, 80px) clamp(16px, 2vw, 24px); }
+  .h-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 32px 64px; align-items: end; margin-bottom: clamp(40px, 5vw, 64px); }
+  .h-eyebrow { display: flex; align-items: center; gap: 10px; font: 500 12.5px/1.5 var(--f-mono); color: var(--fg-secondary); letter-spacing: .01em; }
+  :root[lang="ar"] .h-eyebrow { font-family: var(--f-body); font-size: 14px; }
+  h1 { font-size: clamp(44px, 6.6vw, 92px); line-height: .98; letter-spacing: -.045em; font-weight: 600; margin-top: 24px; max-width: 13ch; }
+  :root[lang="ar"] h1 { line-height: 1.25; letter-spacing: 0; max-width: 16ch; }
+  :root[lang="de"] h1 { max-width: 20ch; font-size: clamp(40px, 6vw, 84px); }
+  .h-sub { margin-top: 24px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; color: var(--fg-secondary); max-width: 52ch; }
+  .h-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .btn.lg { height: 48px; padding-inline: 20px; font-size: 15px; }
+  .h-avail { margin-top: 16px; font-size: 13.5px; color: var(--fg-muted); }
+  .h-disc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-strong); }
+  .h-disc li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--border-hairline); }
+  .h-disc .n { font-size: 11.5px; color: var(--accent-primary); padding-top: 3px; }
+  .h-disc b { display: block; font-size: 15px; font-weight: 600; }
+  .h-disc span:not(.n) { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: var(--fg-secondary); }
+  @media (max-width: 960px) { .h-grid { grid-template-columns: minmax(0, 1fr); } }
 
-  .sec-head.row { display: flex; justify-content: space-between; align-items: end; gap: 16px 32px; flex-wrap: wrap; max-width: none; }
-  .sec-head.row > div { display: grid; gap: 8px; max-width: 640px; }
-  .legend { display: flex; gap: 16px; flex-wrap: wrap; }
-  .tier { font-size: 13px; font-weight: 500; color: var(--fg-muted); margin: 8px 0 12px; letter-spacing: 0; }
-  .tier-a { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 32px; }
-  .sys { display: grid; gap: 10px; align-content: start; padding: 28px; text-decoration: none; }
-  .sys h3 { font-size: 19px; }
-  .sys .plain { color: var(--fg-secondary); }
-  .sys .eng { font-size: 12px; line-height: 1.55; color: var(--fg-muted); padding-top: 12px; border-top: 1px solid var(--border-hairline); }
-  .sys .go { font-size: 13.5px; color: var(--fg-primary); display: inline-flex; gap: 6px; margin-top: 4px; }
-  .sys:hover .go { color: var(--accent-primary); }
-  .tier-b { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tier-b .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 20px 24px; text-decoration: none; transition: background .12s var(--ease); }
-  .tier-b .row:hover { background: var(--bg-subtle); }
-  .tier-b .status { grid-column: 1; }
-  .tier-b b { grid-column: 1; font-weight: 600; }
-  .tier-b .tl { grid-column: 1; font-size: 14px; color: var(--fg-secondary); }
-  .tier-b .arr { grid-column: 2; grid-row: 1 / 4; align-self: center; color: var(--fg-muted); }
-  @media (max-width: 760px) { .tier-a, .tier-b { grid-template-columns: minmax(0, 1fr); } .sys { padding: 22px; } }
+  /* ---------- flagships ---------- */
+  .flag { padding-block: clamp(40px, 5vw, 64px); border-top: 1px solid var(--border-hairline); scroll-margin-top: 72px; }
+  .flag:first-of-type { border-top: 0; padding-top: 0; }
+  .f-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px 64px; margin-bottom: 32px; }
+  .f-kicker { font-size: 12px; color: var(--fg-muted); letter-spacing: .03em; text-transform: uppercase; }
+  :root[lang="ar"] .f-kicker { font-family: var(--f-body); letter-spacing: 0; text-transform: none; font-size: 13px; }
+  .f-kicker span { color: var(--accent-primary); }
+  .f-intro { display: grid; gap: 16px; align-content: start; }
+  .f-intro h3 { font-size: clamp(28px, 3vw, 40px); line-height: 1.06; letter-spacing: -.035em; }
+  :root[lang="ar"] .f-intro h3 { letter-spacing: 0; line-height: 1.35; }
+  .f-line { font-size: 17px; line-height: 1.6; color: var(--fg-secondary); max-width: 52ch; }
+  .f-intro .arrow-link { justify-self: start; margin-top: 8px; }
+  .f-facts { display: grid; gap: 28px; align-content: start; }
+  .f-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .f-results .result b { font-size: clamp(20px, 2vw, 26px); }
+  .f-results .result span { font-size: 12.5px; }
+  @media (max-width: 960px) { .f-head { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .f-results { grid-template-columns: minmax(0, 1fr); gap: 14px; } .f-results .result { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: baseline; } .f-results .result span { margin: 0; } }
+  .bare { margin: 0; min-width: 0; }
+  .cap-out { display: block; font-size: 11.5px; color: var(--fg-muted); margin-bottom: 10px; letter-spacing: .02em; }
+  :root[lang="ar"] .cap-out { font-family: var(--f-body); font-size: 12.5px; letter-spacing: 0; }
+  .up { padding: 24px 20px 14px; }
+  .days { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 4px; height: 120px; align-items: end; }
+  .days i { display: block; height: calc(var(--h) * 100%); min-height: 4px; background: var(--signal-ok); border-radius: 2px 2px 0 0; opacity: .85; }
+  .days i.dip { background: var(--signal-warn); }
+  .axis { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--fg-muted); }
 
-  .exp-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; }
-  .cv { list-style: none; margin: 0; padding: 0; }
-  .cv > li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; padding: 20px 22px; }
-  .cv .when { font-size: 12px; color: var(--fg-muted); padding-top: 3px; direction: ltr; unicode-bidi: isolate; text-align: start; }
-  .cv h3 { font-size: 16px; } .cv h3 a { text-decoration: none; color: var(--fg-primary); border-bottom: 1px solid var(--border-strong); }
-  .cv .muted, .certs .muted { color: var(--fg-muted); font-size: 13.5px; }
-  .cv .note { font-size: 14px; color: var(--fg-secondary); margin-top: 6px; }
-  .cv ul { margin: 10px 0 0; padding-inline-start: 18px; display: grid; gap: 6px; color: var(--fg-secondary); font-size: 14.5px; }
-  .side { display: grid; align-content: start; }
-  .side .tier:first-child { margin-top: 0; }
-  .caps { margin: 0 0 24px; }
-  .caps div { display: grid; gap: 4px; padding: 14px 16px; }
-  .caps dt { font-weight: 600; font-size: 14px; }
-  .caps dd { margin: 0; font-size: 13.5px; color: var(--fg-secondary); line-height: 1.55; }
-  .langs2 div { grid-template-columns: 1fr auto; align-items: baseline; }
-  .certs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
-  @media (max-width: 900px) { .exp-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
-  @media (max-width: 520px) { .cv > li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 18px; } }
+  /* ---------- philosophy ---------- */
+  .princ { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--border-hairline); border: 1px solid var(--border-hairline); border-radius: var(--r-lg); overflow: hidden; }
+  .princ li { background: var(--bg-surface); padding: clamp(24px, 3vw, 36px); display: grid; gap: 12px; align-content: start; }
+  .princ .n { font-size: 11.5px; color: var(--accent-primary); }
+  .princ h3 { font-size: clamp(20px, 1.9vw, 24px); line-height: 1.2; letter-spacing: -.02em; }
+  .princ p { color: var(--fg-secondary); font-size: 15.5px; line-height: 1.6; }
+  .princ .ev { display: flex; gap: 10px; align-items: baseline; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border-hairline); font-size: 12px; color: var(--fg-primary); }
+  :root[lang="ar"] .princ .ev { font-family: var(--f-body); font-size: 13px; }
+  .princ .ev i { width: 6px; height: 6px; border-radius: 50%; background: var(--signal-ok); flex: none; transform: translateY(-1px); }
+  @media (max-width: 760px) { .princ { grid-template-columns: minmax(0, 1fr); } }
 
-  .contact { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 48px; align-items: end; }
-  .contact .big { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; letter-spacing: -.025em; max-width: 22ch; }
-  .contact .sub { color: var(--fg-secondary); margin-top: 12px; }
-  .contact .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-  .colophon { font-size: 13.5px; color: var(--fg-muted); max-width: 40ch; }
-  @media (max-width: 900px) { .contact { grid-template-columns: minmax(0, 1fr); } }
+  /* ---------- timeline ---------- */
+  .tl { list-style: none; margin: 0; padding: 0; position: relative; }
+  .tl::before { content: ""; position: absolute; inset-block: 8px 8px; inset-inline-start: 160px; border-inline-start: 1px solid var(--border-strong); }
+  .tl > li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 0; position: relative; padding-bottom: 40px; }
+  .tl > li::before { content: ""; position: absolute; inset-inline-start: 155px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg-canvas); border: 1.5px solid var(--border-strong); }
+  .tl > li.now::before { background: var(--accent-primary); border-color: var(--accent-primary); box-shadow: 0 0 0 4px var(--accent-subtle); }
+  .tl .when { font-size: 12.5px; color: var(--fg-secondary); padding-top: 2px; direction: ltr; unicode-bidi: isolate; text-align: start; padding-inline-end: 24px; }
+  .tl-body { padding-inline-start: 32px; max-width: 78ch; }
+  .tl h3 { font-size: clamp(20px, 2vw, 24px); letter-spacing: -.02em; }
+  .tl h3 a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+  .tl h3 a:hover { border-color: var(--accent-primary); }
+  .tl .where { margin-top: 8px; color: var(--fg-secondary); font-size: 15px; }
+  .tl ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .tl ul li { position: relative; padding-inline-start: 20px; font-size: 15.5px; line-height: 1.6; }
+  .tl ul li::before { content: ""; position: absolute; inset-inline-start: 0; top: 11px; width: 8px; border-top: 1px solid var(--accent-primary); }
+  .tl .past .where { margin-top: 0; }
+  .tag { font-size: 11px; color: var(--fg-muted); border: 1px solid var(--border-hairline); border-radius: var(--r-xs); padding: 1px 6px; margin-inline-end: 8px; }
+  @media (max-width: 640px) {
+    .tl::before { inset-inline-start: 4px; }
+    .tl > li { grid-template-columns: minmax(0, 1fr); padding-inline-start: 28px; padding-bottom: 32px; }
+    .tl > li::before { inset-inline-start: 0; }
+    .tl-body { padding-inline-start: 0; margin-top: 6px; }
+  }
+
+  /* ---------- capabilities ---------- */
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .lv { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-secondary); }
+  .lv i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .lv.pro i { background: var(--accent-primary); }
+  .lv.own i { background: transparent; border: 1.5px solid var(--accent-primary); }
+  .lv.base i { background: transparent; border: 1.5px dashed var(--fg-muted); }
+  .caps { margin: 0; border-top: 1px solid var(--border-strong); }
+  .caps > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px 48px; padding: 24px 0; border-bottom: 1px solid var(--border-hairline); }
+  .caps dt { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 8px; align-content: start; }
+  .caps dt .n { font-size: 11.5px; color: var(--accent-primary); padding-top: 4px; grid-row: span 2; }
+  .caps dt b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .caps dt .lv { font-size: 12.5px; }
+  .caps dd { margin: 0; }
+  .caps dd ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .caps dd li { font-size: 14px; padding: 6px 12px; border: 1px solid var(--border-hairline); border-radius: var(--r-sm); background: var(--bg-surface); }
+  .caps dd li.base { border-style: dashed; border-color: var(--border-strong); color: var(--fg-secondary); background: transparent; }
+  .cap-note { margin-top: 16px; font-size: 13px; color: var(--fg-muted); }
+  @media (max-width: 860px) { .caps > div { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------- education ---------- */
+  .edu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, .9fr); gap: 24px; }
+  .edu-c { display: grid; gap: 10px; align-content: start; padding: 28px; border: 1px solid var(--border-hairline); border-radius: var(--r-lg); background: var(--bg-surface); }
+  .edu-c .when { font-size: 12px; color: var(--accent-primary); }
+  .edu-c h3 { font-size: 20px; line-height: 1.25; letter-spacing: -.015em; }
+  .edu-c .where { color: var(--fg-secondary); font-size: 14.5px; }
+  .edu-c .note { font-size: 14.5px; line-height: 1.6; padding-top: 12px; border-top: 1px solid var(--border-hairline); }
+  .edu-side { display: grid; gap: 12px; align-content: start; }
+  .mini { font: 500 11.5px/1.4 var(--f-mono); color: var(--fg-muted); text-transform: uppercase; letter-spacing: .04em; }
+  :root[lang="ar"] .mini { font-family: var(--f-body); font-size: 12.5px; letter-spacing: 0; }
+  .edu-side .spec { margin-bottom: 16px; }
+  .edu-side .spec > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .edu-side .spec dt { font-family: var(--f-body); text-transform: none; font-size: 14.5px; color: var(--fg-primary); letter-spacing: 0; }
+  .edu-side .spec dd { color: var(--fg-secondary); font-size: 13px; }
+  .certs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; }
+  .certs li { display: grid; gap: 2px; } .certs .mono { font-size: 12px; color: var(--signal-warn); }
+  @media (max-width: 960px) { .edu { grid-template-columns: repeat(2, minmax(0, 1fr)); } .edu-side { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { .edu { grid-template-columns: minmax(0, 1fr); } .edu-c { padding: 22px; } }
+
+  /* ---------- archive ---------- */
+  .arch { border-top: 1px solid var(--border-strong); }
+  .arow { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 2.2fr) minmax(0, 3.5fr) 24px; gap: 24px; align-items: center; padding: 20px 8px; border-bottom: 1px solid var(--border-hairline); text-decoration: none; transition: background .15s var(--ease); }
+  a.arow:hover { background: var(--bg-surface); }
+  a.arow:hover .arr { color: var(--accent-primary); transform: translateX(3px); }
+  :root[dir="rtl"] a.arow:hover .arr { transform: scaleX(-1) translateX(3px); }
+  .ahead { padding-block: 10px; font: 500 11px var(--f-mono); color: var(--fg-muted); text-transform: uppercase; letter-spacing: .05em; }
+  :root[lang="ar"] .ahead { font-family: var(--f-body); font-size: 12.5px; letter-spacing: 0; }
+  .ap b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .ap span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--fg-secondary); }
+  .aev { font-size: 12px; line-height: 1.5; color: var(--fg-secondary); }
+  :root[lang="ar"] .aev { font-family: var(--f-body); font-size: 13px; }
+  .arr { color: var(--fg-muted); transition: transform .2s var(--ease), color .15s var(--ease); }
+  @media (max-width: 860px) {
+    .ahead { display: none; }
+    .arow { grid-template-columns: minmax(0, 1fr) 20px; gap: 8px 12px; padding: 20px 4px; }
+    .arow > :nth-child(1) { grid-column: 1; } .arow > :nth-child(2), .arow > :nth-child(3) { grid-column: 1; }
+    .arow .arr { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+  }
+
+  /* ---------- contact ---------- */
+  .contact .sh h2 { font-size: clamp(40px, 6vw, 80px); max-width: 14ch; }
+  .c-grid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; }
+  .c-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cp { gap: 12px; }
+  .cp .mono { font-size: 13.5px; }
+  .cp-l { font-size: 12.5px; color: var(--fg-muted); padding-inline-start: 12px; border-inline-start: 1px solid var(--border-hairline); }
+  .cp.done { border-color: var(--signal-ok); } .cp.done .cp-l { color: var(--signal-ok); }
+  .c-links { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; flex-wrap: wrap; }
+  .colophon { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border-hairline); font-size: 13px; color: var(--fg-muted); }
+  @media (max-width: 520px) { .c-ctas, .c-ctas .btn { width: 100%; } .cp .mono { overflow: hidden; text-overflow: ellipsis; } }
 </style>

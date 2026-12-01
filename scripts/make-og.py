@@ -1,101 +1,65 @@
-# Social preview cards (public/og/*.png). Re-run after changing the hero text in src/content/cv.js.
-"""Render the moutazm.com social preview cards (1200x630) for en/de/ar with the site's own fonts and colours.
-usage: make_og.py OUTDIR   (needs PLAYWRIGHT_BROWSERS_PATH pointing at an installed chromium)"""
-import json, re, subprocess, sys
+# Social preview cards (public/og/{en,de,ar}.png, 1200x630) in the v3 "engineering dossier" design.
+"""Re-run after changing src/i18n/v3/*.json (hero/meta) or the measured snapshots, AFTER a build:
+the CAN FD waveform path is copied from the built home page (dist/index.html), so card and page always match.
+usage: <python with playwright> scripts/make-og.py [OUTDIR]   (default: public/og)"""
+import json, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-REPO = Path("/home/pi/moutazm.com")
-FS = REPO / "node_modules/@fontsource"
-OUT = Path(sys.argv[1])
+REPO = Path(__file__).resolve().parent.parent
+NM = REPO / "node_modules"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "public/og"
+en = json.loads((REPO / "src/i18n/v3/en.json").read_text())
+V = {l: json.loads((REPO / f"src/i18n/v3/{l}.json").read_text()) for l in ("en", "de", "ar")}
+uptime = json.loads((REPO / "src/content/uptime.json").read_text())
+ev = json.loads((REPO / "src/content/rag-eval.json").read_text())
 
-# hero text straight from the CV content (cv.js is "export const cv = {...json...}")
-src = (REPO / "src/content/cv.js").read_text()
-cv = json.loads(src[src.index("{"): src.rindex("}") + 1])
-hero = cv["hero"]
+html = (REPO / "dist/index.html").read_text()
+wave = re.search(r'<path class="wave" d="([^"]+)"', html).group(1)
+dph = re.search(r'<rect class="dph" x="([\d.]+)" y="2" width="([\d.]+)"', html)
 
 FONTS = f"""
-@font-face{{font-family:Chakra;font-weight:700;src:url(file://{FS}/chakra-petch/files/chakra-petch-latin-700-normal.woff2)}}
-@font-face{{font-family:Chakra;font-weight:600;src:url(file://{FS}/chakra-petch/files/chakra-petch-latin-600-normal.woff2)}}
-@font-face{{font-family:Plex;font-weight:400;src:url(file://{FS}/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2)}}
-@font-face{{font-family:Plex;font-weight:600;src:url(file://{FS}/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2)}}
-@font-face{{font-family:PlexAr;font-weight:400;src:url(file://{FS}/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2)}}
-@font-face{{font-family:PlexAr;font-weight:600;src:url(file://{FS}/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2)}}
-@font-face{{font-family:PlexAr;font-weight:700;src:url(file://{FS}/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2)}}
-@font-face{{font-family:Mono;font-weight:500;src:url(file://{FS}/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2)}}
+@font-face{{font-family:Geist;font-weight:100 900;src:url(file://{NM}/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2)}}
+@font-face{{font-family:Mono;font-weight:500;src:url(file://{NM}/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2)}}
+@font-face{{font-family:PlexAr;font-weight:600;src:url(file://{NM}/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2)}}
+@font-face{{font-family:PlexAr;font-weight:400;src:url(file://{NM}/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2)}}
 """
 
-# a CAN frame-ish square wave (like the hero animation), drawn once as an SVG path
-def wave():
-    bits = "0110100111010010110011101001011010011100101101"
-    x, y, d, hi, lo, w = 0, 0, [], 18, 62, 26
-    level = None
-    for b in bits:
-        yy = hi if b == "1" else lo
-        if level is None: d.append(f"M0 {yy}")
-        elif yy != level: d.append(f"L{x} {yy}")
-        x += w; d.append(f"L{x} {yy}"); level = yy
-    return " ".join(d), x
-
-PATH, WAVE_W = wave()
-
-def html(lang):
-    ar = lang == "ar"
-    t = lambda k: hero[k][lang]
-    keys = "".join(f'<li><span class="n">0{i}</span>{k[lang]}</li>' for i, k in enumerate(hero["keys"], 1))
-    return f"""<!doctype html><html lang="{lang}" dir="{'rtl' if ar else 'ltr'}"><head><meta charset="utf-8"><style>{FONTS}
-*{{box-sizing:border-box;margin:0;padding:0}}
-html,body{{width:1200px;height:630px;overflow:hidden}}
-body{{background:#060a0f;color:#e8eff3;font-family:{'PlexAr,' if ar else ''}Plex,sans-serif;position:relative}}
-.grid{{position:absolute;inset:0;background-image:linear-gradient(#1f2c37 1px,transparent 1px),linear-gradient(90deg,#1f2c37 1px,transparent 1px);
-  background-size:40px 40px;opacity:.35;-webkit-mask-image:radial-gradient(900px 520px at {'85%' if ar else '15%'} 30%,#000 10%,transparent 75%)}}
-.glow{{position:absolute;width:760px;height:760px;border-radius:50%;{'left' if ar else 'right'}:-260px;top:-300px;
-  background:radial-gradient(circle,rgba(245,184,63,.16),transparent 62%)}}
-.glow2{{position:absolute;width:620px;height:620px;border-radius:50%;{'right' if ar else 'left'}:-220px;bottom:-380px;
-  background:radial-gradient(circle,rgba(79,209,255,.10),transparent 62%)}}
-.wave{{display:block;width:calc(100% + 128px);margin:auto -64px 22px;height:64px;opacity:.55}}
-.card{{position:absolute;inset:56px 64px;display:flex;flex-direction:column}}
-.top{{display:flex;align-items:center;gap:16px}}
-.logo{{width:54px;height:54px}}
-.name{{font:500 22px Mono,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f5b83f}}
-.loc{{margin-{'right' if ar else 'left'}:auto;font:500 17px {'PlexAr,' if ar else ''}Mono,monospace;color:#8d9ca8;letter-spacing:{'0' if ar else '.06em'};
-  display:flex;align-items:center;gap:10px}}
-.loc i{{width:10px;height:10px;border-radius:50%;background:#45e08f;box-shadow:0 0 12px #45e08f}}
-h1{{margin-top:50px;font:700 {'68px/1.25 PlexAr' if ar else '70px/1.04 Chakra'},sans-serif;letter-spacing:{'0' if ar else '-.01em'};max-width:1072px}}
-h1 b{{color:#f5b83f;font-weight:700}}
-.line{{margin-top:20px;font:600 {'30px PlexAr' if ar else '30px Chakra'},sans-serif;color:#8d9ca8}}
-ul{{list-style:none;display:flex;gap:14px}}
-li{{display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #2b3c4a;border-radius:12px;background:rgba(15,22,29,.85);
-  font:600 21px {'PlexAr,' if ar else ''}Plex,sans-serif}}
-li .n{{font:500 16px Mono,monospace;color:#f5b83f}}
-.url{{position:absolute;{'left' if ar else 'right'}:64px;bottom:62px;font:500 22px Mono,monospace;color:#e8eff3;direction:ltr}}
-.url b{{color:#f5b83f;font-weight:500}}
+def card(lang):
+    t = {**en["hero"], **V[lang].get("hero", {})}
+    rtl = lang == "ar"
+    body = "PlexAr, Geist" if rtl else "Geist"
+    disc = "".join(f'<li><span>0{i+1}</span><bdi>{d[0]}</bdi></li>' for i, d in enumerate(t["disc"]))
+    up = f'{uptime["uptime"]:.2f}'.replace(".", "," if lang == "de" else ".")
+    return f"""<!doctype html><html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head><meta charset="utf-8"><style>{FONTS}
+*{{margin:0;box-sizing:border-box}}
+body{{width:1200px;height:630px;background:#090b0f;color:#f1f4f8;font-family:{body};position:relative;overflow:hidden;
+ background-image:linear-gradient(rgba(131,181,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(131,181,255,.05) 1px,transparent 1px);background-size:24px 24px}}
+.top{{position:absolute;inset-inline:64px;top:52px;display:flex;justify-content:space-between;font:500 17px Mono,monospace;color:#8591a1;direction:ltr}}
+.top b{{color:#f1f4f8;font:600 21px Geist}} .top span i{{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5fd39a;margin-right:10px}}
+h1{{position:absolute;inset-inline:64px;top:118px;font-size:{78 if not rtl else 70}px;line-height:{1.0 if not rtl else 1.3};letter-spacing:{'-.045em' if not rtl else '0'};font-weight:600;max-width:{'900px' if lang!='de' else '1000px'}}}
+.wave{{position:absolute;left:0;right:0;top:388px;height:84px;border-block:1px solid #1d2430;background:#0d1117}}
+.wave svg{{width:100%;height:100%}}
+ul{{position:absolute;inset-inline:64px;bottom:44px;list-style:none;padding:0;display:flex;gap:28px;font-size:19px;color:#a3adbb}}
+li span{{font:500 15px Mono;color:#83b5ff;margin-inline-end:10px}}
+.m{{position:absolute;inset-inline-end:64px;top:340px;text-align:end;font:500 15px Mono;color:#8591a1;direction:ltr;line-height:1.5}}
+.m b{{color:#f1f4f8;font-size:22px;font-weight:500}}
 </style></head><body>
-<div class="grid"></div><div class="glow"></div><div class="glow2"></div>
-<div class="card">
-  <div class="top"><svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0f161d" stroke="#2b3c4a"/><rect x="7" y="7" width="5" height="18" rx="1" fill="#f2b33d"/><rect x="14" y="17" width="5" height="8" rx="1" fill="#f2b33d" opacity=".55"/><rect x="21" y="11" width="5" height="14" rx="1" fill="#58b7ff"/></svg>
-    <span class="name">Moutaz Mohammad</span><span class="loc"><i></i>{t('kicker')}</span></div>
-  <h1>{highlight(t('title'), lang)}</h1>
-  <div class="line">{t('line')}</div>
-  <svg class="wave" viewBox="0 0 {WAVE_W} 80" preserveAspectRatio="none"><path d="{PATH}" fill="none" stroke="#f5b83f" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
-  <ul>{keys}</ul>
-</div>
-<div class="url">moutazm<b>.com</b></div>
+<div class="top"><b>Moutaz Mohammad</b><span><i></i>moutazm.com</span></div>
+<h1>{t["h1"]}</h1>
+<div class="wave"><svg viewBox="0 0 1000 72" preserveAspectRatio="none"><rect x="{dph.group(1)}" y="2" width="{dph.group(2)}" height="52" fill="#101c2e"/>
+<path d="{wave}" fill="none" stroke="#83b5ff" stroke-width="2" vector-effect="non-scaling-stroke" transform="translate(0,6)"/></svg></div>
+<ul>{disc}</ul>
+<div class="m"><b>{up} %</b> uptime · <b>{ev["all"]["recall5"]:.2f}</b> Recall@5</div>
 </body></html>"""
-
-def highlight(title, lang):
-    # colour the last two words gold, like the accent on the site
-    words = title.split(" ")
-    return " ".join(words[:-2]) + " <b>" + " ".join(words[-2:]) + "</b>"
 
 OUT.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_page(viewport={"width": 1200, "height": 630}, device_scale_factor=1)
+    pg = b.new_page(viewport={"width": 1200, "height": 630})
     for lang in ("en", "de", "ar"):
-        f = Path(f"/tmp/og-work/card-{lang}.html"); f.write_text(html(lang), encoding="utf-8")
-        pg.goto(f"file://{f}"); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(300)
-        missing = pg.evaluate("[...document.fonts].filter(f=>f.status!=='loaded').map(f=>f.family+' '+f.weight)")
+        f = OUT / f".card-{lang}.html"; f.write_text(card(lang))      # file:// page so file:// fonts may load
+        pg.goto(f.as_uri()); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(300); f.unlink()
         pg.screenshot(path=str(OUT / f"{lang}.png"))
-        print(lang, "fonts not used/loaded:", missing)
+        print("wrote", OUT / f"{lang}.png")
     b.close()

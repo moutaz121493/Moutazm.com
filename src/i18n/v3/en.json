@@ -1,0 +1,246 @@
+{
+  "nav": {
+    "work": "Work",
+    "experience": "Experience",
+    "about": "About",
+    "contact": "Contact",
+    "cv": "CV"
+  },
+  "meta": {
+    "title": "Moutaz Mohammad · Engineering reliable intelligent systems",
+    "desc": "Test engineer for CAN / CAN FD networks (ISO 16845-1) in Wolfenbüttel, Germany, building self-hosted infrastructure and cross-lingual RAG with measured results."
+  },
+  "hero": {
+    "eyebrow": "Test engineer, CAN / CAN FD (ISO 16845-1) · Wolfenbüttel, Germany",
+    "avail": "Open to Applied AI and embedded AI roles in Germany",
+    "h1": "Engineering reliable intelligent systems.",
+    "sub": "Embedded systems, infrastructure, and applied AI, engineered with precision, tested with discipline, and built to run reliably.",
+    "cta_work": "Explore engineering work",
+    "cta_cv": "Download CV",
+    "disc": [
+      [
+        "Embedded & automotive networks",
+        "CAN / CAN FD conformance and controller drivers. Day job since 2022."
+      ],
+      [
+        "Linux & infrastructure",
+        "A self-hosted Raspberry Pi 5 lab that monitors, backs up and diagnoses itself."
+      ],
+      [
+        "Applied AI",
+        "Cross-lingual RAG with measured retrieval quality and safety gates."
+      ]
+    ],
+    "fig": "Fig. 1 — Three layers, one test discipline",
+    "fig_note": "Real values. The frame is encoded by this site's ISO 11898-1 CAN FD encoder; uptime and recall were measured on 30 Nov 2026.",
+    "probe": "probe",
+    "layers": [
+      [
+        "Bus",
+        "CAN FD frame"
+      ],
+      [
+        "Infrastructure",
+        "Raspberry Pi 5"
+      ],
+      [
+        "Applied AI",
+        "Retrieval pipeline"
+      ]
+    ],
+    "infra_nodes": [
+      "Phone",
+      "Tailscale",
+      "Reverse proxy",
+      "15 containers",
+      "3-2-1 backups"
+    ],
+    "ai_nodes": [
+      "Question",
+      "Guard",
+      "BM25 + vectors",
+      "Fusion",
+      "Answer + sources"
+    ],
+    "uptime_l": "uptime · 30 days",
+    "recall_l": "Recall@5 · 18 questions"
+  },
+  "work": {
+    "sn": "Selected engineering work",
+    "h": "Systems built to work.",
+    "sub": "Three systems in depth: the problem, the architecture, how it was tested and what was measured. More projects are in the archive below.",
+    "read": "Read the case study",
+    "spec": {
+      "domain": "Domain",
+      "status": "Status",
+      "platform": "Platform",
+      "stack": "Stack"
+    },
+    "a": {
+      "domain": "Infrastructure",
+      "title": "Moutaz Home",
+      "line": "A self-hosted Raspberry Pi 5 environment that runs, backs up, monitors and diagnoses itself, with no open ports at home.",
+      "status": "Live at home",
+      "platform": "Raspberry Pi 5 · 4 GB RAM",
+      "stack": "Docker Compose · Tailscale · Cloudflare Access · restic · Uptime Kuma",
+      "fig": "Fig. 2 — Uptime per day, last 30 days",
+      "fig_note": "Uptime Kuma daily aggregates, 14 monitors. Each bar is one day; the scale runs from 99.5 to 100 %."
+    },
+    "b": {
+      "domain": "Applied AI",
+      "title": "Cross-lingual RAG",
+      "line": "Arabic questions, German documents, answers with sources. It is my Master's thesis, and a production version on this site answers questions about my work.",
+      "status": "Thesis in progress · site version live",
+      "platform": "Cloudflare Workers AI",
+      "stack": "BM25 + bge-m3 vectors · reciprocal rank fusion · injection guard · citations",
+      "fig": "Fig. 3 — Live: ask it about my work",
+      "kw": "keyword only",
+      "chunks": "indexed passages from my public profile and project pages, bge-m3 vectors"
+    },
+    "c": {
+      "domain": "Embedded & automotive",
+      "title": "Automotive network engineering",
+      "line": "CAN / CAN FD conformance testing and controller-driver debugging in an ISO/IEC 17025 accredited lab, plus open tools I built in my own time from public standards.",
+      "status": "Day job since 2022 · tools live",
+      "platform": "Automotive MCUs · browser · C99",
+      "stack": "ISO 16845-1 · ISO 11898-1 · Python · bit timing & TDC",
+      "fig": "Fig. 4 — CAN FD on the wire: inject a fault and watch the protocol recover",
+      "r1": [
+        "2022 –",
+        "ISO 16845-1 conformance testing of CAN / CAN FD controllers at C&S group GmbH"
+      ],
+      "r2": [
+        "RX / TX",
+        "Driver work: mailboxes, race conditions, bus-off, FD bit timing, transmitter delay compensation"
+      ],
+      "r3": [
+        "C99",
+        "Open-source bit-timing library: no heap, integer-exact, CI with sanitizers"
+      ]
+    }
+  },
+  "about": {
+    "sn": "Engineering philosophy",
+    "h": "How I work.",
+    "lead": "In the lab I test CAN controllers against a standard until they fail in a predictable way. I build my own systems with the same rules.",
+    "items": [
+      [
+        "Measure it, or don't claim it.",
+        "Every number on this site is dated and can be reproduced. The retrieval evaluation is re-run against the live site.",
+        "Recall@5 1.00 hybrid vs 0.78 keyword only"
+      ],
+      [
+        "A backup only counts once it has been restored.",
+        "Three encrypted copies, and a monthly automatic restore test that compares checksums.",
+        "3 / 3 copies passed the 1 Nov 2026 restore test"
+      ],
+      [
+        "Machines propose, people approve.",
+        "My diagnosis agent reads evidence and explains the cause. It has no tools and never runs a fix.",
+        "54 reports in 40 days · 0 commands run by the AI"
+      ],
+      [
+        "Test at the boundary.",
+        "Conformance testing means injecting the fault on purpose. I treat prompt injection against my AI the same way.",
+        "Injection attempts stop at the guard, before any model call"
+      ]
+    ]
+  },
+  "exp": {
+    "sn": "Professional experience",
+    "h": "On the wire since 2022.",
+    "present": "Present",
+    "before": "Before",
+    "bsc": "B.Sc. Communications & Electronics Engineering · Yarmouk Private University",
+    "next": "Next",
+    "msc": "M.Sc. Web Technologies · thesis on cross-lingual RAG"
+  },
+  "cap": {
+    "sn": "Technical capabilities",
+    "h": "What I can do, and where I learned it.",
+    "legend": [
+      [
+        "pro",
+        "Used professionally"
+      ],
+      [
+        "own",
+        "Built and run in my own systems"
+      ],
+      [
+        "base",
+        "Foundational knowledge"
+      ]
+    ],
+    "basics_note": "Items marked “basics” are foundational knowledge."
+  },
+  "edu": {
+    "sn": "Education",
+    "h": "Education & credentials.",
+    "lang": "Languages",
+    "cert": "Certifications",
+    "progress": "in progress"
+  },
+  "arch": {
+    "sn": "Additional projects",
+    "h": "Project archive.",
+    "sub": "Honest labels: a personal deployment runs in my home every day, a browser tool runs on this site, an open-source template is published but not deployed by me.",
+    "cols": [
+      "Project",
+      "Type",
+      "Evidence"
+    ],
+    "types": {
+      "live": "Personal deployment",
+      "web": "Browser tool",
+      "oss": "Open-source template",
+      "progress": "Work in progress"
+    }
+  },
+  "contact": {
+    "sn": "Contact",
+    "h": "Let's build something reliable.",
+    "sub": "Open to Applied AI, AI infrastructure and intelligent embedded roles in Germany. Based in Wolfenbüttel.",
+    "email": "Email me",
+    "copy": "Copy address",
+    "copied": "Copied",
+    "cv": "Download CV (PDF)",
+    "colophon": "Static Astro site with a RAG Worker on Cloudflare. No cookies, no trackers, self-hosted fonts."
+  },
+  "cs": {
+    "all": "All work",
+    "case": "Case study",
+    "toc": "On this page",
+    "problem": "Problem",
+    "context": "Context",
+    "analogy": "In plain words",
+    "arch": "Architecture",
+    "demo": "Live demonstration",
+    "decisions": "Engineering decisions",
+    "results": "Testing & results",
+    "limits": "Limitations",
+    "learned": "What I learned",
+    "code": "Code & demo",
+    "private": "The code is private. I can walk you through it on request.",
+    "ask": "Ask the AI about this project",
+    "spec": {
+      "status": "Status",
+      "type": "Type",
+      "domain": "Domain",
+      "stack": "Stack",
+      "code": "Code"
+    },
+    "prev": "Previous",
+    "next": "Next",
+    "domains": {
+      "moutaz-home": "Infrastructure",
+      "paperless-ai": "Applied AI",
+      "diag-agent": "Infrastructure · Applied AI",
+      "home-rag": "Applied AI",
+      "can-tools": "Embedded & automotive",
+      "pi-n8n-ai-stack": "Infrastructure",
+      "guarded-agent-template": "Applied AI",
+      "whatsapp-agent-kit": "Applied AI"
+    }
+  }
+}
