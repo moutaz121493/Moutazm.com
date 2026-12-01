@@ -51,7 +51,7 @@ const pad = (n) => String(n).padStart(2, "0");
     <header class="wrap cs-head">
       <a class="crumb" href={base + path(lang, "/") + "#work"}><span class="flip" aria-hidden="true">←</span> {C.all}</a>
       <p class="kicker mono"><span>{pad(i + 1)} / {pad(projects.length)}</span> — {C.case} · {C.domains[p.slug]}</p>
-      <h1>{c.title}</h1>
+      <h1 style={`view-transition-name:pt-${p.slug}`}>{c.title}</h1>
       <p class="tagline">{c.tagline}</p>
       <dl class="spec head-spec">
         <div><dt>{C.spec.status}</dt><dd><span class:list={["status", p.status]}><i></i>{t.status[p.status]}</span></dd></div>
@@ -94,7 +94,7 @@ const pad = (n) => String(n).padStart(2, "0");
         {S.architecture && (
           <section class="sec" id="architecture">
             <h2><span class="mono n">{S.architecture.n}</span>{S.architecture.h}</h2>
-            {tools.includes("ai-visual") ? <AiSystemVisual slug={p.slug} lang={lang} /> : <Flow steps={p.flow} />}
+            {tools.includes("ai-visual") ? <AiSystemVisual slug={p.slug} lang={lang} /> : <Flow steps={p.flow} slug={p.slug} lang={lang} />}
           </section>
         )}
 

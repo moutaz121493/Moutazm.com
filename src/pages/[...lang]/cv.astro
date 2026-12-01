@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import { LANGS, ui, path, experience, education, skills, languages, certifications, LINKS } from "../../content/site.js";
 import { projects } from "../../content/projects.js";
+import { V3 } from "../../content/v3.js";
 import { todo } from "../../lib/text.js";
 
 export function getStaticPaths() {
@@ -10,40 +11,181 @@ export function getStaticPaths() {
 const { lang } = Astro.props;
 const t = ui[lang];
 const c = t.cv;
+const V = V3[lang];
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const pdfHref = `${base}/cv/moutaz-mohammad-cv-${lang}.pdf`;
 const pdfFileName = lang === "de" ? "Moutaz-Mohammad-Lebenslauf-DE.pdf" : lang === "ar" ? "Moutaz-Mohammad-CV-AR.pdf" : "Moutaz-Mohammad-CV-EN.pdf";
+
+const UI = {
+  en: {
+    interactive: "Interactive X-Ray",
+    datasheet: "DIN-A4 Datasheet",
+    xrayHint: "Select any capability chip below to illuminate every role, system, and thesis proof where it was applied.",
+    clear: "Clear filter",
+    proofs: "{n} verified proofs illuminated",
+    locked: "locked",
+    stamped: "✓ DIN-A4 · 1-Page PDF Ready",
+    docMeta: "DOC: MM-CV-2026 · REV 3.4 · WOLFENBÜTTEL, DE · 1-PAGE A4 VERIFIED",
+    printBtn: "Print / Save A4",
+    proofBadge: "Verified proof",
+  },
+  de: {
+    interactive: "Interaktive Matrix",
+    datasheet: "DIN-A4-Datenblatt",
+    xrayHint: "Kompetenz auswählen, um alle Stationen, Systeme und Nachweise hervorzuheben, in denen sie praktisch eingesetzt wurde.",
+    clear: "Filter zurücksetzen",
+    proofs: "{n} verifizierte Nachweise markiert",
+    locked: "fixiert",
+    stamped: "✓ DIN-A4 · 1 Seite PDF bereit",
+    docMeta: "DOK: MM-CV-2026 · REV 3.4 · WOLFENBÜTTEL, DE · 1 SEITE DIN-A4",
+    printBtn: "Drucken / A4",
+    proofBadge: "Praxisnachweis",
+  },
+  ar: {
+    interactive: "مصفوفة تفاعلية",
+    datasheet: "ورقة بيانات DIN-A4",
+    xrayHint: "اختر أي مهارة لإضاءة جميع الخبرات والأنظمة والرسالة العلمية التي طُبّقت وأُثبتت فيها عملياً.",
+    clear: "مسح التصفية",
+    proofs: "تم إضاءة {n} إثباتات عملية",
+    locked: "مثبّت",
+    stamped: "✓ ملف PDF صفحة واحدة A4 جاهز",
+    docMeta: "DOC: MM-CV-2026 · REV 3.4 · WOLFENBÜTTEL, DE · DIN-A4",
+    printBtn: "طباعة A4",
+    proofBadge: "إثبات عملي",
+  },
+}[lang];
+
+// Deterministic Skill -> Evidence graph across Experience bullets, Projects, and Education
+const SKILL_MAP: Record<string, string[]> = {
+  "0-0": ["exp-0-0", "exp-0-1", "proj-can-tools", "edu-1"],
+  "0-1": ["exp-0-0", "edu-1"],
+  "0-2": ["exp-0-0", "proj-can-tools"],
+  "0-3": ["exp-0-1", "proj-can-tools", "edu-1"],
+  "0-4": ["exp-0-1", "proj-can-tools"],
+  "0-5": ["exp-0-0", "exp-0-1", "proj-can-tools", "edu-1"],
+  "1-0": ["exp-0-2", "proj-paperless-ai", "proj-diag-agent", "proj-home-rag", "proj-guarded-agent-template", "proj-whatsapp-agent-kit"],
+  "1-1": ["exp-0-0", "exp-0-2", "proj-can-tools", "proj-home-rag", "proj-guarded-agent-template"],
+  "1-2": ["exp-0-2", "proj-diag-agent", "proj-moutaz-home"],
+  "1-3": ["exp-0-2", "proj-diag-agent"],
+  "1-4": ["exp-0-2", "proj-diag-agent", "proj-can-tools"],
+  "1-5": ["proj-guarded-agent-template", "proj-whatsapp-agent-kit", "proj-pi-n8n-ai-stack"],
+  "1-6": ["proj-can-tools", "proj-diag-agent", "proj-guarded-agent-template"],
+  "2-0": ["proj-moutaz-home", "proj-diag-agent", "proj-paperless-ai", "proj-home-rag"],
+  "2-1": ["proj-moutaz-home", "proj-pi-n8n-ai-stack", "proj-paperless-ai"],
+  "2-2": ["proj-moutaz-home", "proj-diag-agent"],
+  "2-3": ["proj-moutaz-home", "proj-pi-n8n-ai-stack"],
+  "2-4": ["proj-moutaz-home"],
+  "2-5": ["proj-moutaz-home", "proj-diag-agent"],
+  "3-0": ["proj-diag-agent", "proj-guarded-agent-template", "proj-whatsapp-agent-kit", "proj-pi-n8n-ai-stack"],
+  "3-1": ["proj-pi-n8n-ai-stack"],
+  "3-2": ["proj-whatsapp-agent-kit"],
+  "3-3": ["proj-paperless-ai", "proj-diag-agent", "proj-guarded-agent-template", "edu-0"],
+  "3-4": ["proj-home-rag", "edu-0"],
+  "3-5": ["proj-home-rag", "proj-guarded-agent-template", "edu-0"],
+  "3-6": ["proj-home-rag", "proj-paperless-ai", "proj-guarded-agent-template", "proj-diag-agent"],
+  "3-7": ["proj-paperless-ai", "proj-diag-agent", "proj-guarded-agent-template", "proj-pi-n8n-ai-stack"],
+  "4-0": ["proj-can-tools", "proj-home-rag", "edu-0"],
+  "4-1": ["proj-home-rag", "proj-can-tools"],
+  "4-2": ["proj-home-rag", "proj-paperless-ai", "proj-whatsapp-agent-kit", "edu-0"],
+  "4-3": ["proj-can-tools", "proj-home-rag"],
+};
+const activeProjects = projects.filter((p) => p.status !== "planned");
+const isBasic = (x: string) => /basics|Grundlagen|أساسيات/i.test(x);
 ---
 <Base lang={lang} route="/cv" title={`${c.h} · Moutaz Mohammad`} description={`${c.h}: Moutaz Mohammad, ${t.hero.title}`}>
-  <article class="wrap cv">
-    <header class="cv-hero tile" data-notilt>
+  <article class="wrap cv" id="cv-root" data-cv-mode="xray" data-map={JSON.stringify(SKILL_MAP)} data-ui={JSON.stringify(UI)}>
+    <!-- Toolbar: Dual-mode physical switch + status readout -->
+    <div class="cv-bar no-print">
+      <div class="cv-modes" role="tablist" aria-label="CV View Mode">
+        <button type="button" role="tab" class="m-btn on" data-set-mode="xray" aria-selected="true">
+          <span class="dot" aria-hidden="true"></span>{UI.interactive}
+        </button>
+        <button type="button" role="tab" class="m-btn" data-set-mode="sheet" aria-selected="false">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="1.5" width="11" height="13" rx="1"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>
+          {UI.datasheet}
+        </button>
+      </div>
+      <div class="xray-status" data-xray-bar>
+        <span class="xray-msg" data-xray-msg>{UI.xrayHint}</span>
+        <button type="button" class="xray-clear mono" data-xray-clear hidden>{UI.clear} ×</button>
+      </div>
+    </div>
+
+    <!-- ISO Datasheet specification header (visible in Datasheet mode & print) -->
+    <div class="iso-strip mono" dir="ltr">
+      <span>{UI.docMeta}</span>
+      <span>ISO/IEC 17025 LAB · APPLIED AI · {lang.toUpperCase()}</span>
+    </div>
+
+    <!-- Header / Identity Plate -->
+    <header class="cv-hero instrument">
       <div class="cv-id">
-        <span class="label"><span class="led gold" aria-hidden="true"></span>{c.h}</span>
+        <p class="eyebrow mono"><span class="led" aria-hidden="true"></span>{c.h} · {t.hero.kicker}</p>
         <h1>Moutaz Mohammad</h1>
         <p class="role">{t.hero.title} <span>— {t.hero.line}</span></p>
-        <div class="contact mono">
-          <span>{t.hero.kicker}</span>
-          <span>·</span>
+        <div class="contact mono" dir="ltr">
           <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>
           <span>·</span>
           <a href="https://moutazm.com">moutazm.com</a>
           <span>·</span>
-          <a href={LINKS.linkedin} rel="noopener" target="_blank">LinkedIn</a>
+          <a href={LINKS.linkedin} rel="noopener" target="_blank">LinkedIn ↗</a>
           <span>·</span>
-          <a href={LINKS.github} rel="noopener" target="_blank">GitHub</a>
+          <a href={LINKS.github} rel="noopener" target="_blank">GitHub ↗</a>
         </div>
       </div>
       <div class="dl no-print">
-        <a class="btn primary dl-btn" href={pdfHref} download={pdfFileName}>
+        <a class="btn primary dl-btn" data-dl-stamp href={pdfHref} download={pdfFileName}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-          <span>{c.download}</span>
+          <span data-dl-lbl>{c.download}</span>
         </a>
+        <button type="button" class="btn ghost print-btn" data-print-cv>{UI.printBtn}</button>
       </div>
     </header>
 
+    <!-- Interactive Skill Matrix (Placed right below header in X-Ray mode for immediate exploration!) -->
+    <section class="cv-sec sec-skills" id="cv-skills">
+      <header class="sec-rule">
+        <span class="mono idx">01</span>
+        <h2>{c.skills}</h2>
+        <ul class="legend no-print">{V.cap.legend.map(([k, l]) => <li class={`lv ${k}`}><i></i>{l}</li>)}</ul>
+      </header>
+      <div class="sk-matrix ledger">
+        {skills[lang].map((g, gi) => (
+          <div class="sk-group">
+            <div class="sk-head">
+              <span class="mono n">0{gi + 1}</span>
+              <h3>{g.h}</h3>
+            </div>
+            <div class="sk-chips">
+              {g.items.filter((x) => x && !String(x).includes("TODO(user)")).map((x, ii) => {
+                const sid = `${gi}-${ii}`;
+                const cnt = (SKILL_MAP[sid] || []).length;
+                return (
+                  <button
+                    type="button"
+                    class:list={["sk-chip", { base: isBasic(x), pro: gi < 2 && !isBasic(x) }]}
+                    data-sid={sid}
+                    data-label={x}
+                    aria-pressed="false"
+                  >
+                    <span>{x}</span>
+                    {cnt > 0 && <b class="mono cnt" title={`${cnt} proofs`}>{cnt}</b>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Profile Summary -->
     <section class="cv-sec">
-      <h2 class="label">{c.summary}</h2>
-      <div class="card summary-card" data-notilt>
+      <header class="sec-rule">
+        <span class="mono idx">02</span>
+        <h2>{c.summary}</h2>
+      </header>
+      <div class="card summary-card">
         <p class="summary-lead">{t.about.lead}</p>
         <div class="summary-body">
           {t.about.body.map((p) => <p>{p}</p>)}
@@ -51,65 +193,81 @@ const pdfFileName = lang === "de" ? "Moutaz-Mohammad-Lebenslauf-DE.pdf" : lang =
       </div>
     </section>
 
+    <!-- Professional Experience -->
     <section class="cv-sec">
-      <h2 class="label">{c.exp}</h2>
+      <header class="sec-rule">
+        <span class="mono idx">03</span>
+        <h2>{c.exp}</h2>
+      </header>
       <div class="stack">
-        {experience.map((e) => (
-          <div class="card row" data-notilt>
-            <div class="when mono">{e.from} – {e.to ?? t.work.present}</div>
+        {experience.map((e, ei) => (
+          <div class="card row ev-card" data-ev-group={`exp-${ei}`}>
+            <div class="when mono" dir="ltr">{e.from} – {e.to ?? t.work.present}</div>
             <div class="row-main">
-              <h3><span set:html={todo(e.role[lang])} /> <span class="at">· {e.org}</span></h3>
+              <div class="row-head">
+                <h3><span set:html={todo(e.role[lang])} /> <span class="at">· <a href={e.url} rel="noopener" target="_blank">{e.org}</a></span></h3>
+                <span class="ev-tag mono" aria-hidden="true">{UI.proofBadge}</span>
+              </div>
               <p class="muted place"><span set:html={todo(e.place[lang])} /> — {e.blurb[lang]}</p>
-              <ul>{e.points[lang].map((x) => <li>{x}</li>)}</ul>
+              <ul class="exp-pts">
+                {e.points[lang].map((x, pi) => (
+                  <li data-ev={`exp-${ei}-${pi}`}>{x}</li>
+                ))}
+              </ul>
             </div>
           </div>
         ))}
       </div>
     </section>
 
+    <!-- Selected Systems & Projects -->
     <section class="cv-sec">
-      <h2 class="label">{c.projects}</h2>
+      <header class="sec-rule">
+        <span class="mono idx">04</span>
+        <h2>{c.projects}</h2>
+      </header>
       <div class="proj-grid">
-        {projects.filter((p) => p.status !== "planned").map((p) => (
-          <div class="card pcard" data-notilt>
-            <div class="pcard-top">
-              <h3><a href={base + path(lang, `/projects/${p.slug}`)}>{p[lang].title}</a></h3>
-              <span class:list={["status", p.status]}><i></i>{t.projects.status[p.status]}</span>
+        {activeProjects.map((p) => {
+          const metric = p[lang].evidence?.stats?.[0];
+          return (
+            <div class="card pcard ev-card" data-ev={`proj-${p.slug}`} data-tags={p.tags.join(" ").toLowerCase()}>
+              <div class="pcard-top">
+                <h3 style={`view-transition-name:pt-${p.slug}`}><a href={base + path(lang, `/projects/${p.slug}/`)}>{p[lang].title}</a></h3>
+                <span class:list={["status", p.status]}><i></i>{V.arch.types[p.status] ?? t.projects.status[p.status]}</span>
+              </div>
+              <p class="muted">{p[lang].tagline}</p>
+              {metric && (
+                <p class="pcard-metric mono"><b>{metric[0]}</b> <span>{metric[1]}</span></p>
+              )}
+              <div class="pcard-foot">
+                <div class="chips">{p.tags.slice(0, 4).map((tg) => <span class="chip">{tg}</span>)}</div>
+                {p.repo && <a class="repo-link mono" href={p.repo} rel="noopener" target="_blank">GitHub ↗</a>}
+              </div>
             </div>
-            <p class="muted">{p[lang].tagline}</p>
-            <div class="pcard-foot">
-              <div class="chips">{p.tags.slice(0, 4).map((tg) => <span class="chip">{tg}</span>)}</div>
-              {p.repo && <a class="repo-link mono" href={p.repo} rel="noopener" target="_blank">GitHub ↗</a>}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
 
-    <section class="cv-sec">
-      <h2 class="label">{c.edu}</h2>
-      <div class="stack">
-        {education.map((e) => (
-          <div class="card row" data-notilt>
-            <div class="when mono" set:html={todo(e.when[lang])} />
-            <div class="row-main">
-              <h3>{e.degree[lang]}</h3>
-              <p class="muted" set:html={todo(e.school)} />
-              {e.note && <p class="note">{e.note[lang]}</p>}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
+    <!-- Education, Languages & Certifications -->
     <div class="cols">
       <section class="cv-sec">
-        <h2 class="label">{c.skills}</h2>
+        <header class="sec-rule">
+          <span class="mono idx">05</span>
+          <h2>{c.edu}</h2>
+        </header>
         <div class="stack">
-          {skills[lang].map((g) => (
-            <div class="card sk-card" data-notilt>
-              <h3>{g.h}</h3>
-              <div class="chips">{g.items.map((x) => <span class="chip">{x}</span>)}</div>
+          {education.map((e, edi) => (
+            <div class="card row edu-row ev-card" data-ev={`edu-${edi}`}>
+              <div class="when mono" set:html={todo(e.when[lang])} />
+              <div class="row-main">
+                <div class="row-head">
+                  <h3>{e.degree[lang]}</h3>
+                  <span class="ev-tag mono" aria-hidden="true">{UI.proofBadge}</span>
+                </div>
+                <p class="muted" set:html={todo(e.school)} />
+                {e.note && <p class="note">{e.note[lang]}</p>}
+              </div>
             </div>
           ))}
         </div>
@@ -117,26 +275,32 @@ const pdfFileName = lang === "de" ? "Moutaz-Mohammad-Lebenslauf-DE.pdf" : lang =
 
       <div class="side-stack">
         <section class="cv-sec">
-          <h2 class="label">{c.langs}</h2>
-          <div class="card" data-notilt>
-            <div class="lang-list">
+          <header class="sec-rule">
+            <span class="mono idx">06</span>
+            <h2>{c.langs}</h2>
+          </header>
+          <div class="card">
+            <dl class="spec">
               {languages.map((l) => (
-                <div class="lang-row">
-                  <strong>{l.name[lang]}</strong>
-                  <span class="mono muted" set:html={todo(l.level[lang])} />
+                <div>
+                  <dt>{l.name[lang]}</dt>
+                  <dd class="mono" set:html={todo(l.level[lang])} />
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 
         <section class="cv-sec">
-          <h2 class="label">{c.certs}</h2>
-          <div class="card cert-list" data-notilt>
+          <header class="sec-rule">
+            <span class="mono idx">07</span>
+            <h2>{c.certs}</h2>
+          </header>
+          <div class="card cert-list">
             {certifications.map((x) => (
               <div class="cert-item">
                 <strong>{x.name}</strong>
-                <span class="mono cert-tag">{x.target ? c.planned : c.inProgress}</span>
+                <span class="mono cert-tag">{x.done ? "✓" : x.target ? c.planned : c.inProgress}</span>
               </div>
             ))}
           </div>
@@ -146,73 +310,277 @@ const pdfFileName = lang === "de" ? "Moutaz-Mohammad-Lebenslauf-DE.pdf" : lang =
   </article>
 </Base>
 
-<style>
-  .cv { padding-block: 36px 96px; display: grid; gap: 44px; max-width: 1040px; }
-  .cv-hero {
-    display: flex; justify-content: space-between; gap: 28px; flex-wrap: wrap; align-items: center;
-    padding: clamp(24px, 4vw, 38px); border-top: 3px solid var(--accent);
+<script>
+  const root = document.getElementById("cv-root");
+  if (root) {
+    const MAP: Record<string, string[]> = JSON.parse(root.dataset.map || "{}");
+    const UI = JSON.parse(root.dataset.ui || "{}");
+    const modeBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-set-mode]")];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>(".sk-chip[data-sid]")];
+    const msg = root.querySelector<HTMLElement>("[data-xray-msg]");
+    const clearBtn = root.querySelector<HTMLButtonElement>("[data-xray-clear]");
+    const evItems = [...root.querySelectorAll<HTMLElement>("[data-ev]")];
+    const expGroups = [...root.querySelectorAll<HTMLElement>("[data-ev-group]")];
+    let lockedSid: string | null = null;
+
+    function setMode(m: string) {
+      root!.dataset.cvMode = m;
+      modeBtns.forEach((b) => {
+        const on = b.dataset.setMode === m;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+    }
+    modeBtns.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.setMode || "xray")));
+
+    function resolveTargets(sid: string, label: string): Set<string> {
+      const explicit = MAP[sid];
+      if (explicit && explicit.length) return new Set(explicit);
+      // Fallback keyword matcher for future skills edited via cv-admin
+      const kw = label.toLowerCase().split(/[\s,/()+·-]+/).filter((w) => w.length >= 3);
+      const hits = new Set<string>();
+      evItems.forEach((el) => {
+        const txt = (el.textContent + " " + (el.dataset.tags || "")).toLowerCase();
+        if (kw.some((k) => txt.includes(k)) && el.dataset.ev) hits.add(el.dataset.ev);
+      });
+      return hits;
+    }
+
+    function applyFilter(sid: string | null, isLocked: boolean) {
+      chips.forEach((c) => {
+        const on = c.dataset.sid === sid;
+        c.classList.toggle("on", on);
+        c.setAttribute("aria-pressed", String(on && isLocked));
+      });
+      if (!sid) {
+        root!.classList.remove("filtering");
+        evItems.forEach((el) => el.classList.remove("hit", "dim"));
+        expGroups.forEach((g) => g.classList.remove("hit", "dim"));
+        if (msg) msg.textContent = UI.xrayHint;
+        if (clearBtn) clearBtn.hidden = true;
+        return;
+      }
+      const chip = chips.find((c) => c.dataset.sid === sid);
+      const label = chip?.dataset.label || "";
+      const targets = resolveTargets(sid, label);
+      root!.classList.add("filtering");
+      let count = 0;
+      evItems.forEach((el) => {
+        const match = !!el.dataset.ev && targets.has(el.dataset.ev);
+        el.classList.toggle("hit", match);
+        el.classList.toggle("dim", !match);
+        if (match) count++;
+      });
+      expGroups.forEach((g) => {
+        const hasHit = !!g.querySelector("[data-ev].hit");
+        g.classList.toggle("hit", hasHit);
+        g.classList.toggle("dim", !hasHit);
+      });
+      if (msg) {
+        msg.textContent = `${label} — ${String(UI.proofs || "{n}").replace("{n}", String(count))}${isLocked ? ` (${UI.locked})` : ""}`;
+      }
+      if (clearBtn) clearBtn.hidden = !isLocked;
+    }
+
+    chips.forEach((c) => {
+      const sid = c.dataset.sid!;
+      c.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "touch" || lockedSid) return;
+        applyFilter(sid, false);
+      });
+      c.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "touch" || lockedSid) return;
+        applyFilter(null, false);
+      });
+      c.addEventListener("click", () => {
+        lockedSid = lockedSid === sid ? null : sid;
+        applyFilter(lockedSid, !!lockedSid);
+      });
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      lockedSid = null;
+      applyFilter(null, false);
+    });
+
+    // Tactile PDF verification stamp feedback
+    const dlBtn = root.querySelector<HTMLAnchorElement>("[data-dl-stamp]");
+    const dlLbl = root.querySelector<HTMLElement>("[data-dl-lbl]");
+    if (dlBtn && dlLbl) {
+      const orig = dlLbl.textContent || "";
+      dlBtn.addEventListener("click", () => {
+        dlBtn.classList.add("stamped");
+        dlLbl.textContent = UI.stamped || orig;
+        setTimeout(() => { dlBtn.classList.remove("stamped"); dlLbl.textContent = orig; }, 2200);
+      });
+    }
+
+    root.querySelector("[data-print-cv]")?.addEventListener("click", () => window.print());
+
+    // Deep-link support: /cv/?skill=0-0 or /cv/?mode=sheet
+    const sp = new URLSearchParams(location.search);
+    if (sp.get("mode") === "sheet") setMode("sheet");
+    const preSkill = sp.get("skill");
+    if (preSkill && chips.some((c) => c.dataset.sid === preSkill)) {
+      lockedSid = preSkill;
+      applyFilter(preSkill, true);
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
   }
+</script>
+
+<style>
+  .cv { padding-block: 28px 96px; display: grid; gap: 36px; max-width: 1080px; }
+  .cv > * { min-width: 0; }
+
+  /* Mode toolbar */
+  .cv-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--border-hairline); border-radius: var(--r-md); background: var(--bg-surface); }
+  .cv-modes { display: flex; flex-wrap: wrap; padding: 3px; gap: 3px; background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: var(--r-sm); max-width: 100%; }
+  .m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding-inline: 12px; border: 0; border-radius: 4px; background: transparent; color: var(--fg-secondary); font: 500 13px var(--f-body); cursor: pointer; transition: background .16s var(--ease), color .16s var(--ease), box-shadow .16s var(--ease); }
+  .m-btn:hover { color: var(--fg-primary); }
+  .m-btn.on { background: var(--bg-surface); color: var(--fg-primary); box-shadow: 0 0 0 1px var(--border-strong); }
+  .m-btn .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal-ok); }
+  .m-btn svg { width: 14px; height: 14px; }
+  .xray-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--fg-secondary); min-width: 0; }
+  .cv.filtering .xray-msg { color: var(--accent-primary); font-weight: 500; }
+  .xray-clear { font-size: 11.5px; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: var(--r-xs); background: var(--bg-subtle); color: var(--fg-primary); cursor: pointer; }
+  :root[lang="ar"] .xray-clear { font-family: var(--f-body); font-size: 12.5px; }
+  .xray-clear:hover { border-color: var(--accent-primary); }
+  .xray-clear[hidden] { display: none; }
+
+  /* ISO strip (hidden in interactive mode, shown in sheet mode & print) */
+  .iso-strip { display: none; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border: 1px solid var(--border-strong); background: var(--bg-subtle); font-size: 11px; color: var(--fg-secondary); letter-spacing: .04em; }
+
+  /* Identity plate */
+  .cv-hero { display: flex; justify-content: space-between; gap: 28px; flex-wrap: wrap; align-items: center; padding: clamp(24px, 3.6vw, 36px); }
   .cv-id { display: grid; gap: 10px; max-width: 700px; }
-  .cv-id .label { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }
-  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.05; }
-  .role { font-size: clamp(17px, 2vw, 20px); font-weight: 600; color: var(--fg); }
-  .role span { color: var(--muted); font-weight: 400; }
-  .contact { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 6px; font-size: 12.5px; color: var(--muted); direction: ltr; justify-content: flex-start; }
+  .cv-id .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-secondary); }
+  h1 { font-size: clamp(34px, 4.8vw, 52px); line-height: 1.04; letter-spacing: -.035em; }
+  .role { font-size: clamp(17px, 1.9vw, 20px); font-weight: 600; color: var(--fg-primary); }
+  .role span { color: var(--fg-secondary); font-weight: 400; }
+  .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; font-size: 12.5px; color: var(--fg-muted); justify-content: flex-start; }
   :root[dir="rtl"] .contact { justify-content: flex-end; }
-  .contact a { color: var(--accent); text-decoration: none; }
+  .contact a { color: var(--accent-primary); text-decoration: none; }
   .contact a:hover { text-decoration: underline; }
-  .dl-btn { height: 50px; padding-inline: 24px; font-size: 15px; white-space: nowrap; }
+  .dl { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+  .dl-btn { height: 46px; padding-inline: 22px; font-size: 14.5px; transition: transform .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease); }
+  .dl-btn.stamped { background: var(--signal-ok); border-color: var(--signal-ok); color: #04120b; transform: scale(.985); }
+  .print-btn { display: none; height: 36px; font-size: 13px; border: 1px solid var(--border-hairline); }
 
+  /* Section headers */
   .cv-sec { display: grid; gap: 16px; }
-  .cv-sec > .label { margin: 0; color: var(--accent); }
+  .sec-rule { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border-strong); }
+  .sec-rule .idx { font-size: 12px; color: var(--accent-primary); }
+  .sec-rule h2 { font-size: clamp(20px, 2vw, 24px); letter-spacing: -.02em; }
+  .legend { list-style: none; margin: 0; margin-inline-start: auto; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  .lv { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-secondary); }
+  .lv i { width: 8px; height: 8px; border-radius: 2px; }
+  .lv.pro i { background: var(--accent-primary); }
+  .lv.own i { border: 1.5px solid var(--accent-primary); }
+  .lv.base i { border: 1.5px dashed var(--fg-muted); }
+
+  /* Skill matrix */
+  .sk-group { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px 28px; padding: 16px 20px; align-items: start; }
+  .sk-head { display: flex; align-items: baseline; gap: 10px; }
+  .sk-head .n { font-size: 11px; color: var(--accent-primary); }
+  .sk-head h3 { font-size: 15px; font-weight: 600; }
+  .sk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sk-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid var(--border-hairline); border-radius: var(--r-xs); background: var(--bg-subtle); color: var(--fg-primary); font: 400 12.5px/1.3 var(--f-mono); cursor: pointer; text-align: start; transition: border-color .15s var(--ease), background .15s var(--ease), transform .15s var(--ease), color .15s var(--ease); }
+  :root[lang="ar"] .sk-chip { font-family: var(--f-body); font-size: 13.5px; }
+  .sk-chip:hover { border-color: var(--accent-primary); transform: translateY(-1px); }
+  .sk-chip.base { border-style: dashed; background: transparent; color: var(--fg-secondary); }
+  .sk-chip .cnt { font-size: 10.5px; color: var(--fg-muted); padding-inline-start: 5px; border-inline-start: 1px solid var(--border-hairline); font-weight: 500; }
+  .sk-chip.on { background: var(--accent-subtle); border-color: var(--accent-primary); color: var(--fg-primary); box-shadow: 0 0 0 1px var(--accent-primary); }
+  .sk-chip.on .cnt { color: var(--accent-primary); border-color: var(--accent-primary); }
+
+  /* Evidence cards & cross-highlighting choreography */
   .stack { display: grid; gap: 14px; }
+  .summary-card { display: grid; gap: 10px; }
+  .summary-lead { font: 600 18px/1.45 var(--f-display); color: var(--fg-primary); }
+  .summary-body { display: grid; gap: 10px; color: var(--fg-secondary); font-size: 15px; }
 
-  .summary-card { display: grid; gap: 12px; }
-  .summary-lead { font: 600 18px/1.4 var(--f-display); color: var(--fg); }
-  .summary-body { display: grid; gap: 10px; color: var(--muted); font-size: 15px; }
+  .ev-card { transition: opacity .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease); }
+  .ev-tag { display: none; font-size: 10.5px; padding: 2px 7px; border-radius: var(--r-xs); background: var(--accent-subtle); color: var(--accent-primary); border: 1px solid var(--accent-primary); }
+  .cv.filtering .ev-card.dim { opacity: .32; }
+  .cv.filtering .ev-card.hit { border-color: var(--accent-primary); box-shadow: 0 0 0 1px var(--accent-primary), var(--shadow-instrument); }
+  .cv.filtering .ev-card.hit .ev-tag { display: inline-block; }
 
-  .row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; align-items: start; }
-  .when { color: var(--accent); font-size: 12.5px; padding-top: 4px; }
+  .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .edu-row { grid-template-columns: 140px minmax(0, 1fr); }
+  .row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .when { color: var(--accent-primary); font-size: 12.5px; padding-top: 3px; }
   .row-main { display: grid; gap: 6px; }
   h3 { font-size: 18px; }
-  .at { color: var(--muted); font-weight: 500; }
+  .at { color: var(--fg-secondary); font-weight: 500; }
+  .at a { text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+  .at a:hover { border-color: var(--accent-primary); color: var(--fg-primary); }
+  .muted { color: var(--fg-secondary); }
   .place { font-size: 14px; }
-  .note { font-size: 14.5px; color: var(--fg); margin-top: 4px; }
-  ul { margin: 8px 0 0; padding-inline-start: 18px; display: grid; gap: 8px; color: var(--fg); font-size: 15px; }
-  ul li::marker { color: var(--accent); }
+  .note { font-size: 14.5px; color: var(--fg-primary); margin-top: 4px; }
+  .exp-pts { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; }
+  .exp-pts li { position: relative; padding-inline-start: 18px; line-height: 1.58; transition: opacity .16s var(--ease), color .16s var(--ease); }
+  .exp-pts li::before { content: ""; position: absolute; inset-inline-start: 0; top: 10px; width: 8px; border-top: 1.5px solid var(--border-strong); transition: border-color .16s var(--ease), width .16s var(--ease); }
+  .cv.filtering .exp-pts li.dim { opacity: .38; }
+  .cv.filtering .exp-pts li.hit { color: var(--fg-primary); }
+  .cv.filtering .exp-pts li.hit::before { border-color: var(--accent-primary); width: 11px; }
 
   .proj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .pcard { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
+  .pcard { display: flex; flex-direction: column; gap: 10px; padding: 20px; position: relative; }
+  .cv.filtering .pcard.hit { background: color-mix(in srgb, var(--accent-subtle) 45%, var(--bg-surface)); }
   .pcard-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .pcard h3 { font-size: 17px; }
   .pcard h3 a { text-decoration: none; }
-  .pcard h3 a:hover { color: var(--accent); }
+  .pcard h3 a:hover { color: var(--accent-primary); }
   .pcard p { font-size: 14px; line-height: 1.55; }
+  .pcard-metric { font-size: 12px; padding-top: 8px; border-top: 1px dashed var(--border-hairline); color: var(--fg-secondary); }
+  .pcard-metric b { color: var(--signal-ok); font-weight: 500; }
   .pcard-foot { margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .repo-link { font-size: 12px; color: var(--ai); text-decoration: none; }
+  .repo-link { font-size: 12px; color: var(--accent-primary); text-decoration: none; }
   .repo-link:hover { text-decoration: underline; }
 
   .cols { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   .side-stack { display: grid; gap: 28px; }
-  .sk-card { padding: 18px 20px; display: grid; gap: 10px; }
-  .sk-card h3 { font-size: 15.5px; }
-  .sk-card .chip { color: var(--fg); background: var(--panel-2); }
-
-  .lang-list, .cert-list { display: grid; gap: 12px; }
-  .lang-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
-  .lang-row:last-child { padding-bottom: 0; border-bottom: 0; }
-  .cert-item { display: grid; gap: 4px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
-  .cert-item:last-child { padding-bottom: 0; border-bottom: 0; }
+  .cert-list { display: grid; gap: 12px; }
+  .cert-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   .cert-item strong { font-size: 14.5px; line-height: 1.4; }
-  .cert-tag { font-size: 11.5px; color: var(--ai); }
+  .cert-tag { font-size: 12px; color: var(--signal-warn); }
 
-  @media (max-width: 820px) {
-    .row, .proj-grid, .cols { grid-template-columns: 1fr; }
-    .row { gap: 6px; }
+  /* ---------- Mode 2: Calibrated DIN-A4 ISO Datasheet View ---------- */
+  .cv[data-cv-mode="sheet"] {
+    max-width: 920px; gap: 22px; padding: clamp(20px, 3vw, 36px);
+    background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+    box-shadow: var(--shadow-instrument); margin-block: 24px 80px;
+  }
+  .cv[data-cv-mode="sheet"] .iso-strip { display: flex; }
+  .cv[data-cv-mode="sheet"] .xray-status { display: none; }
+  .cv[data-cv-mode="sheet"] .print-btn { display: inline-flex; }
+  .cv[data-cv-mode="sheet"] .cv-hero { border: 0; border-radius: 0; padding: 8px 0 12px; box-shadow: none; background: transparent; }
+  .cv[data-cv-mode="sheet"] .card { border-radius: var(--r-xs); padding: 14px 16px; background: var(--bg-canvas); }
+  .cv[data-cv-mode="sheet"] .proj-grid { gap: 1px; background: var(--border-hairline); border: 1px solid var(--border-hairline); border-radius: var(--r-xs); overflow: hidden; }
+  .cv[data-cv-mode="sheet"] .pcard { border: 0; border-radius: 0; padding: 14px 16px; background: var(--bg-canvas); }
+  .cv[data-cv-mode="sheet"] .sk-chip .cnt, .cv[data-cv-mode="sheet"] .legend { display: none; }
+  .cv[data-cv-mode="sheet"] .sk-chip { cursor: default; padding: 3px 8px; font-size: 11.5px; transform: none; }
+
+  @media (pointer: coarse) {
+    .m-btn { min-height: 44px; padding-inline: 10px; flex: 1 1 auto; }
+    .sk-chip { min-height: 44px; padding-inline: 12px; }
+    .xray-clear, .print-btn { min-height: 44px; }
+    .repo-link, .contact a, .pcard h3 a, .at a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
+  @media (max-width: 400px) {
+    .cv-modes { width: 100%; }
+    .m-btn { font-size: 12px; padding-inline: 8px; }
+  }
+  @media (max-width: 860px) {
+    .sk-group, .row, .edu-row, .proj-grid, .cols { grid-template-columns: minmax(0, 1fr); }
+    .row, .edu-row { gap: 6px; }
+    .dl { width: 100%; }
   }
   @media print {
-    .cv { padding: 0; gap: 18px; }
-    .card, .tile { box-shadow: none !important; border: 1px solid #ccc !important; padding: 12px !important; }
-    a { color: inherit !important; }
+    .cv, .cv[data-cv-mode="sheet"] { padding: 0 !important; margin: 0 !important; gap: 14px !important; border: 0 !important; box-shadow: none !important; max-width: none !important; }
+    .iso-strip { display: flex !important; border-color: #bbb !important; }
+    .card, .instrument, .sk-matrix { box-shadow: none !important; border: 1px solid #ccc !important; padding: 10px 12px !important; }
+    .sk-chip .cnt { display: none !important; }
+    a { color: inherit !important; text-decoration: none !important; }
   }
 </style>

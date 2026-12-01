@@ -1,39 +1,323 @@
 ---
-// A pipeline diagram: steps joined by links with a packet flowing along them.
-// Horizontal on wide screens, vertical on phones; mirrors itself in RTL.
-const { steps, compact = false } = Astro.props;
+// Interactive CAD / SVG Blueprint Schematic for case study architectures.
+// Replaces plain box lists with an inspectable hardware/systems schematic: millimeter grid, orthogonal SVG bus with
+// compositor-only signal packets, localized EN/DE/AR node labels, and click/hover engineering constraint & failure-mode readout.
+const { steps = [], slug = "", lang = "en", compact = false } = Astro.props;
+
+const UI = {
+  en: {
+    cap: "Schematic — Signal path & failure boundaries",
+    hint: "Select any node to inspect constraints",
+    specLbl: "Constraint & failure-mode note",
+  },
+  de: {
+    cap: "Schaltbild — Signalpfad & Fehlergrenzen",
+    hint: "Knoten wählen für Grenzwerte & Fehlerfälle",
+    specLbl: "Randbedingung & Praxiserkenntnis",
+  },
+  ar: {
+    cap: "مخطط هندسي — مسار الإشارة وحدود الأعطال",
+    hint: "اختر أي عقدة لفحص القيود الهندسية",
+    specLbl: "القيد الهندسي ودرس التشغيل",
+  },
+}[lang] ?? {
+  cap: "Schematic — Signal path & failure boundaries",
+  hint: "Select any node to inspect constraints",
+  specLbl: "Constraint & failure-mode note",
+};
+
+// Verified, non-sensitive engineering specs & failure lessons per project node (from projects.js)
+const SPECS: Record<string, Record<string, [string, string, string][]>> = {
+  "moutaz-home": {
+    en: [
+      ["Phone / laptop", "VPN mesh client", "Connects over WireGuard/Tailscale with network-wide recursive DNS ad/tracker blocking pushed automatically."],
+      ["Tailscale · Cloudflare Access", "Zero open ports", "Private apps bind strictly to Tailscale; the single public entry sits behind Cloudflare Tunnel + Access country and bot rules."],
+      ["Reverse proxy + TLS", "Edge + local hardening", "Enforces HSTS, X-Frame-Options DENY, strict CSP, and splits push alerts into broken-now vs informational channels."],
+      ["Services (15 containers)", "2.2 GB / 4 GB RAM free", "Failure lesson (30 Nov 2026): after a swap storm froze the Pi, every RAM-capped service now enforces a hard MemorySwapMax cap."],
+      ["3-2-1 backups", "3 / 3 restore-verified", "Encrypted restic snapshots to local HDD, Google Drive, and Cloudflare R2; monthly automated test restores 20 random files + checks vault DB hashes."],
+    ],
+    de: [
+      ["Smartphone / Laptop", "VPN-Mesh-Client", "Verbindung über WireGuard/Tailscale inklusive netzwerkweitem rekursivem DNS-Blocker für jedes Endgerät."],
+      ["Tailscale · Cloudflare Access", "Null offene Ports", "Private Dienste sind nur über Tailscale erreichbar; der einzige öffentliche Zugang liegt hinter Cloudflare Tunnel + Access."],
+      ["Reverse Proxy + TLS", "Härtung & Routing", "Erzwingt HSTS, Frame-Schutz, strikte CSP und trennt Monitoring-Alarme in kritische Ausfälle und Statusmeldungen."],
+      ["Dienste (15 Container)", "2,2 GB von 4 GB RAM frei", "Lektion vom 30.11.2026 (Swap-Sturm): Jeder Dienst mit RAM-Limit besitzt jetzt zusätzlich ein hartes Swap-Limit (MemorySwapMax)."],
+      ["3-2-1-Backups", "3 / 3 Restore-geprüft", "Verschlüsselte restic-Backups auf HDD, Google Drive und Cloudflare R2; monatlicher automatischer Restore-Test mit Hash-Vergleich."],
+    ],
+    ar: [
+      ["الهاتف / الحاسوب", "عميل شبكة VPN", "يتصل عبر Tailscale مع حجب الإعلانات والمتتبعات عبر خادم DNS تكراري على مستوى الشبكة."],
+      ["Tailscale · Cloudflare Access", "صفر منافذ مفتوحة", "الخدمات الخاصة متاحة فقط عبر Tailscale؛ والمدخل العام الوحيد محمي خلف Cloudflare Tunnel و Access."],
+      ["وكيل عكسي + TLS", "تشفير وعزل", "ترويسات أمان صارمة (HSTS و CSP) مع فصل تنبيهات المراقبة إلى أعطال حرجة وإشعارات عامة."],
+      ["الخدمات (15 حاوية)", "2.2 GB متاحة من 4 GB", "درس عطل 30 نوفمبر 2026 (عاصفة swap): كل حاوية محددة الذاكرة أُضيف لها حد صارم لـ swap أيضاً."],
+      ["نسخ احتياطي 3-2-1", "نجاح 3 / 3 في الاسترجاع", "نسخ مشفر بـ restic على قرص محلي و Google Drive و Cloudflare R2 مع اختبار استرجاع شهري آلي يقارن البصمات."],
+    ],
+  },
+  "paperless-ai": {
+    en: [
+      ["Scan / upload", "On-demand intake", "Multi-page German letters enter Paperless-ngx without continuous background RAM overhead."],
+      ["OCR", "Untrusted data boundary", "Extracted text is treated strictly as passive data—never concatenated as system instructions."],
+      ["LLM · 0 tools · JSON", "Atomic cost lock", "Single model call per document with zero tools, strict JSON schema, and pre-reserved monthly AI budget cap."],
+      ["Title · type · deadline", "Human-override safe", "Extracts sender, amount, tax flag, deadline, and Arabic summary; never overwrites fields edited by hand."],
+      ["Reminder push", "Actionable output", "Deadlines surface cleanly before due dates without re-reading dense administrative German."],
+    ],
+    de: [
+      ["Scan / Upload", "Bedarfsgesteuert", "Mehrseitige deutsche Briefe werden gezielt in Paperless-ngx aufgenommen, ohne dauerhafte Hintergrundlast."],
+      ["OCR", "Striktes Daten-Prinzip", "Extrahierter Dokumenttext gilt ausschließlich als Datenquelle – niemals als ausführbare Anweisung."],
+      ["LLM · 0 Tools · JSON", "Atomares Kostenlimit", "Ein einziger Aufruf pro Dokument ohne Tools, mit striktem JSON-Schema und vorab reserviertem Monatsbudget."],
+      ["Titel · Typ · Frist", "Manuelle Korrektur geschützt", "Erfasst Absender, Betrag, Steuerrelevanz, Frist und arabische Kurzfassung; überschreibt nie Handkorrekturen."],
+      ["Fristen-Push", "Direkt nutzbar", "Rechtzeitige Erinnerung an Fristen ohne erneutes Lesen langer Schreiben."],
+    ],
+    ar: [
+      ["مسح / رفع", "تشغيل عند الطلب", "إدخال الرسائل الألمانية متعددة الصفحات إلى Paperless-ngx دون استهلاك دائم للذاكرة."],
+      ["استخراج النص OCR", "عزل البيانات غير الموثوقة", "يُعامل نص المستند كبيانات بحتة ولا يُفسَّر أبداً كتعليمات للنموذج."],
+      ["نموذج بلا أدوات · JSON", "سقف تكلفة ذري", "استدعاء واحد لكل مستند بلا أي أدوات، عبر JSON schema صارم وحجز مسبق من الميزانية الشهرية."],
+      ["العنوان · المبلغ · الموعد", "حماية التعديلات اليدوية", "يستخرج المرسِل والنوع والمبلغ والموعد النهائي وملخصاً عربياً، ولا يكتب فوق ما صُحّح يدوياً."],
+      ["تنبيه المواعيد", "تذكير عملي", "إشعارات واضحة بالمواعيد النهائية دون إعادة قراءة الفقرات الطويلة."],
+    ],
+  },
+  "diag-agent": {
+    en: [
+      ["Monitor: DOWN", "Uptime Kuma trigger", "Detects HTTP, DNS, or port failures across 23 checks (e.g. Paperless HTTP 400 DisallowedHost)."],
+      ["Re-check after 2 min", "Flap & budget guard", "Filters transient network blips and enforces rate limits inside the shared monthly AI cap."],
+      ["Evidence + redaction", "Privilege separation", "Deterministic collector runs a fixed read-only check whitelist (incl. host mount table) and scrubs tokens, emails, and blobs."],
+      ["LLM · unprivileged", "0 commands executed", "Model runs with zero tools on warning/error-filtered logs; explicitly reports 'cause unclear' (15/54) rather than guessing."],
+      ["Push: cause + fix", "31 / 54 high-confidence", "Delivers root cause and exact remediation before opening a terminal; human reviews and applies the fix."],
+    ],
+    de: [
+      ["Monitor: DOWN", "Uptime-Kuma-Trigger", "Erkennt Ausfälle über 23 Web-, DNS- und Port-Checks (z. B. Paperless HTTP 400 DisallowedHost)."],
+      ["Nachprüfung nach 2 Min.", "Flapping- & Kostenschutz", "Filtert kurze Aussetzer und begrenzt Aufrufe innerhalb des gemeinsamen monatlichen KI-Budgets."],
+      ["Belege + Schwärzung", "Strikte Rechtetrennung", "Deterministischer Collector mit fester Lesebefehl-Whitelist (inkl. Host-Mounts) und getesteter Secret-Schwärzung."],
+      ["LLM · unprivilegiert", "0 Befehle ausgeführt", "Modell ohne Tools analysiert auf Warnungen/Fehler gefilterte Logs; meldet bei Unsicherheit ehrlich „Ursache unklar“ (15/54)."],
+      ["Push: Ursache + Fix", "31 / 54 hohe Sicherheit", "Liefert Ursache und konkreten Lösungsvorschlag aufs Smartphone; die Umsetzung erfolgt bewusst durch den Menschen."],
+    ],
+    ar: [
+      ["المراقب: DOWN", "تنبيه Uptime Kuma", "يكتشف توقف الويب أو DNS أو المنافذ عبر 23 فحصاً (مثل خطأ HTTP 400 في Paperless)."],
+      ["إعادة الفحص بعد دقيقتين", "حماية من التذبذب", "يستبعد الانقطاعات العابرة ويطبّق حدود التكرار ضمن ميزانية الذكاء الاصطناعي المشتركة."],
+      ["جمع الأدلة + إخفاء الأسرار", "فصل الصلاحيات", "جامع حتمي ينفّذ قائمة ثابتة من فحوص القراءة فقط (بما فيها أقراص المضيف) ويحذف التوكنات والبيانات الحساسة."],
+      ["نموذج بلا صلاحيات", "0 أوامر نُفّذت آلياً", "يعمل بلا أدوات على السجلات المصفّاة، ويصرّح بوضوح حين يكون السبب غير واضح (15/54) بدل التخمين."],
+      ["إشعار: السبب والحل", "31 / 54 بثقة عالية", "يرسل السبب الجذري والحل المقترح في رسالة واحدة، ويطبّق الإنسان الإصلاح بيده."],
+    ],
+  },
+  "home-rag": {
+    en: [
+      ["Question (AR / DE / EN)", "Guardrail screen", "Screens incoming Arabic, German, and English questions; 12 / 12 injection attempts stopped before any model call."],
+      ["Router: docs vs numbers", "No free-form SQL", "Routes text questions to hybrid retrieval and numeric aggregations to predefined parameterized queries."],
+      ["BM25 + vectors → RRF", "166 ms median embed", "Combines exact keyword match (invoice IDs, names) with multilingual vectors via Reciprocal Rank Fusion."],
+      ["Answer + citations", "Local privacy boundary", "Home documents stay local on CPU int8 embeddings; only top passages go to the model with inline [1][2] links."],
+      ["Evaluation set", "0.95 Recall@5 · 0.91 MRR", "Measured across 60 trilingual test questions (closing the 0.83 keyword-only baseline gap; reranker studied next)."],
+    ],
+    de: [
+      ["Frage (AR / DE / EN)", "Injection-Guard", "Prüft Fragen auf Arabisch, Deutsch und Englisch; 12 / 12 Injection-Versuche vor jedem Modellaufruf gestoppt."],
+      ["Router: Text vs. Zahlen", "Kein freies SQL", "Trennt Dokumentensuche von Zahlenabfragen; Summen laufen ausschließlich über parametrisierte Abfragen."],
+      ["BM25 + Vektoren → RRF", "166 ms Median-Embedding", "Verbindet exakte Stichwortsuche (Rechnungsnummern) mit mehrsprachigen Vektoren über Reciprocal Rank Fusion."],
+      ["Antwort + Quellen", "Lokale Datengrenze", "Dokumente bleiben zu Hause (int8-CPU-Embeddings); nur relevante Passagen gehen mit [1][2]-Quellen an das Modell."],
+      ["Evaluationsset", "0,95 Recall@5 · 0,91 MRR", "Gemessen über 60 dreisprachige Testfragen (gegenüber 0,83 bei reiner Stichwortsuche; Reranker als nächster Schritt)."],
+    ],
+    ar: [
+      ["السؤال (عربي / DE / EN)", "حاجز الحماية", "يفحص الأسئلة بالعربية والألمانية والإنجليزية؛ حجب 12 / 12 محاولة حقن قبل استدعاء أي نموذج."],
+      ["موجّه: نصوص أم أرقام", "منع SQL الحر", "يفصل البحث النصي عن العمليات الحسابية التي تعمل حصراً عبر استعلامات جاهزة بمعاملات."],
+      ["BM25 + متجهات ← RRF", "وسيط تضمين 166 ms", "يدمج البحث الدقيق بالكلمات مع المتجهات متعددة اللغات عبر دمج الترتيب المتبادل (RRF)."],
+      ["إجابة موثّقة بالمصادر", "خصوصية محلية", "تبقى المستندات في المنزل عبر متجهات int8 على المعالج؛ وتُرسل المقاطع المختارة فقط مع مراجع [1][2]."],
+      ["مجموعة التقييم", "0.95 Recall@5 · 0.91 MRR", "مقيسة على 60 سؤالاً بثلاث لغات (مقابل 0.83 للبحث بالكلمات فقط؛ والخطوة التالية اختبار مُعيد الترتيب)."],
+    ],
+  },
+  "can-tools": {
+    en: [
+      ["Clock + bit rates", "Offline client-side", "Accepts controller clock (20/40/80 MHz) and nominal/FD bit rates entirely in the browser with zero server calls."],
+      ["Bit-timing solver", "91 / 91 C99 CI checks", "Integer-exact Bosch M_CAN / Linux m_can solver, cross-checked in CI with gcc & clang under ASan/UBSan."],
+      ["Sample point & TDC", "ISO 11898-1 rule", "Computes TDCO = DBRP × (1 + DTSEG1) and enforces TDC validity only when data prescaler is 1 or 2."],
+      ["Registers + iproute2", "Direct bring-up output", "Generates exact hex NBTP, DBTP, and TDCR register words, Linux ip link command, and shareable hash link."],
+      ["Frame & CRC verifier", "1,000 / 1,000 cross-checked", "Bit-exact dynamic + fixed stuffing and CRC-17/21 verified across 2 JS encoders, Python ref, and 1,000 bit-flip faults."],
+    ],
+    de: [
+      ["Takt + Bitraten", "100 % lokal im Browser", "Verarbeitet CAN-Takt (20/40/80 MHz) sowie Nominal- und FD-Datenraten komplett offline ohne Server."],
+      ["Bit-Timing-Solver", "91 / 91 C99-CI-Tests", "Integer-exakter Bosch-M_CAN-/Linux-m_can-Solver, per CI mit gcc & clang unter ASan/UBSan geprüft."],
+      ["Sample Point & TDC", "ISO-11898-1-Regel", "Berechnet TDCO = DBRP × (1 + DTSEG1) und prüft, dass TDC nur bei Daten-Prescaler 1 oder 2 zulässig ist."],
+      ["Register + iproute2", "Direkt für den Bring-up", "Liefert exakte Hex-Werte für NBTP, DBTP und TDCR, den Linux-Befehl ip link sowie teilbare Direktlinks."],
+      ["Frame- & CRC-Prüfung", "1.000 / 1.000 abgeglichen", "Dynamisches/festes Stuffing und CRC-17/21 gegen zwei JS-Encoder, Python-Referenz und 1.000 Bitfehler geprüft."],
+    ],
+    ar: [
+      ["الساعة وسرعات النقل", "يعمل محلياً في المتصفح", "يستقبل تردد ساعة المتحكم (20/40/80 MHz) وسرعات التحكيم والبيانات دون خادم أو اتصال."],
+      ["حاسبة توقيت البتات", "91 / 91 فحص C99 في CI", "حساب دقيق بالأعداد الصحيحة وفق Bosch M_CAN، مفحوص في CI عبر gcc و clang مع ASan/UBSan."],
+      ["نقطة العيّنة و TDC", "قيد معيار ISO 11898-1", "يحسب TDCO = DBRP × (1 + DTSEG1) ويتحقق من شرط السماح بـ TDC فقط عند مقسّم بيانات 1 أو 2."],
+      ["السجلات وأمر Linux", "جاهز لتشغيل العتاد", "يولّد قيم NBTP و DBTP و TDCR بالصيغة الست عشرية وأمر ip link ورابط مشاركة مباشر."],
+      ["فحص الإطار و CRC", "تطابق 1,000 / 1,000 إطار", "حشو البتات وحساب CRC-17/21 متطابق عبر مُرمّزين في JS ومُرمّز Python مع رفض 1,000 خطأ بت متعمّد."],
+    ],
+  },
+};
+
+const specRows = SPECS[slug]?.[lang] || SPECS[slug]?.en || steps.map((s: string) => [s, "Stage", ""]);
+const nodes = steps.map((s: string, i: number) => {
+  const row = specRows[i] || [s, "", ""];
+  return {
+    idx: String(i + 1).padStart(2, "0"),
+    title: row[0] || s,
+    badge: row[1] || "",
+    detail: row[2] || "",
+  };
+});
+const hasDetails = nodes.some((n) => n.detail);
+const defaultNode = nodes[Math.min(3, nodes.length - 1)] || nodes[0]; // default to core stage (e.g. N04 Services / Answer / Registers)
+const defaultIdx = Math.min(3, Math.max(0, nodes.length - 1));
 ---
-<ol class:list={["flow", { compact }]} role="list">
-  {steps.map((s, i) => (
-    <li style={`--i:${i}`}>
-      <span class="n mono">{String(i + 1).padStart(2, "0")}</span>
-      <span class="s">{s}</span>
-      {i < steps.length - 1 && <span class="link" aria-hidden="true"><b></b></span>}
-    </li>
-  ))}
-</ol>
+<figure class:list={["fig bp blueprint", { compact }]} data-bp>
+  <figcaption>
+    <span>{UI.cap}</span>
+    {hasDetails && <span class="bp-hint">{UI.hint}</span>}
+  </figcaption>
+
+  <div class="bp-stage">
+    <!-- Orthogonal CAD SVG Bus & Telemetry Pulses (desktop horizontal) -->
+    <svg class="bp-bus" viewBox="0 0 1000 36" preserveAspectRatio="none" aria-hidden="true">
+      <line class="rail" x1="92" x2="908" y1="18" y2="18" vector-effect="non-scaling-stroke" />
+      <line class="rail-sub" x1="92" x2="908" y1="24" y2="24" vector-effect="non-scaling-stroke" />
+      {nodes.map((_, i) => {
+        const cx = +(92 + (816 * i) / Math.max(1, nodes.length - 1)).toFixed(1);
+        return (
+          <g>
+            <line class="pin" x1={cx} x2={cx} y1="18" y2="36" vector-effect="non-scaling-stroke" />
+            <circle class="junction" cx={cx} cy="18" r="3.2" />
+          </g>
+        );
+      })}
+      <circle class="pkt p1" r="3.5" cy="18" cx="92" />
+      <circle class="pkt p2" r="3.5" cy="18" cx="92" />
+    </svg>
+
+    <ol class="bp-nodes" role="list">
+      {nodes.map((n, i) => (
+        <li style={`--i:${i}`}>
+          {hasDetails ? (
+            <button
+              type="button"
+              class:list={["bp-node", { on: i === defaultIdx }]}
+              data-ni={i}
+              data-title={n.title}
+              data-badge={n.badge}
+              data-detail={n.detail}
+              aria-pressed={i === defaultIdx ? "true" : "false"}
+            >
+              <span class="bp-top">
+                <span class="pin-id mono" dir="ltr">N{n.idx}</span>
+                {n.badge && <span class="pin-b">{n.badge}</span>}
+              </span>
+              <b class="bp-t">{n.title}</b>
+            </button>
+          ) : (
+            <div class="bp-node static">
+              <span class="bp-top"><span class="pin-id mono" dir="ltr">N{n.idx}</span></span>
+              <b class="bp-t">{n.title}</b>
+            </div>
+          )}
+          {i < nodes.length - 1 && <span class="v-link" aria-hidden="true"><i></i></span>}
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  {hasDetails && defaultNode && (
+    <div class="bp-insp" aria-live="polite">
+      <div class="bp-insp-head">
+        <span class="mono pin-tag" dir="ltr" data-bp-id>N{defaultNode.idx}</span>
+        <strong data-bp-title>{defaultNode.title}</strong>
+        <span class="mono bp-badge" data-bp-badge>{defaultNode.badge}</span>
+      </div>
+      <p class="bp-desc" data-bp-detail>{defaultNode.detail}</p>
+    </div>
+  )}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-bp]").forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>("button.bp-node")];
+    if (!btns.length) return;
+    const idEl = root.querySelector<HTMLElement>("[data-bp-id]");
+    const titleEl = root.querySelector<HTMLElement>("[data-bp-title]");
+    const badgeEl = root.querySelector<HTMLElement>("[data-bp-badge]");
+    const detailEl = root.querySelector<HTMLElement>("[data-bp-detail]");
+
+    const select = (btn: HTMLButtonElement) => {
+      btns.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      const idx = String(+(btn.dataset.ni || 0) + 1).padStart(2, "0");
+      if (idEl) idEl.textContent = `N${idx}`;
+      if (titleEl) titleEl.textContent = btn.dataset.title || "";
+      if (badgeEl) badgeEl.textContent = btn.dataset.badge || "";
+      if (detailEl) detailEl.textContent = btn.dataset.detail || "";
+    };
+
+    btns.forEach((b) => {
+      b.addEventListener("click", () => select(b));
+      b.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "touch") select(b);
+      });
+    });
+  });
+</script>
 
 <style>
-  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 28px; }
-  .flow li { position: relative; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 16px; min-width: 0; }
-  .flow li:first-child { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
-  .flow li:last-child { border-color: color-mix(in srgb, var(--ai) 50%, var(--line)); }
-  .n { display: block; font-size: 11px; color: var(--accent); margin-bottom: 6px; }
-  .s { font-size: 14px; font-weight: 600; line-height: 1.35; display: block; overflow-wrap: anywhere; }
-  .link { position: absolute; top: 50%; inset-inline-start: 100%; width: 28px; height: 2px; background: var(--line); overflow: hidden; }
-  /* the packet moves with transform only (compositor, no layout per frame): b spans the link, b::before is the dot */
-  .link b { position: absolute; inset: 0; animation: pkt 1.6s linear infinite; animation-delay: calc(var(--i) * .32s); will-change: transform; }
-  .link b::before { content: ""; position: absolute; top: 0; inset-inline-start: 0; width: 10px; height: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-  @keyframes pkt { from { transform: translateX(-10px); } to { transform: translateX(100%); } }
-  @keyframes pktr { from { transform: translateX(10px); } to { transform: translateX(-100%); } }
-  :global(:root[dir="rtl"]) .link b { animation-name: pktr; }
-  .compact li { padding: 10px 12px; }
-  .compact .s { font-size: 13px; }
-  @media (max-width: 760px) {
-    .flow { grid-auto-flow: row; gap: 18px; }
-    .link { top: 100%; inset-inline-start: 22px; width: 2px; height: 18px; }
-    .link b, :global(:root[dir="rtl"]) .link b { animation-name: pktv; }
-    .link b::before { width: 2px; height: 8px; }
-    @keyframes pktv { from { transform: translateY(-8px); } to { transform: translateY(100%); } }
+  .bp { box-shadow: var(--shadow-instrument); }
+  .bp > figcaption { align-items: center; flex-wrap: wrap; }
+  .bp-hint { font-family: var(--f-body); font-size: 11.5px; color: var(--fg-muted); letter-spacing: 0; }
+
+  .bp-stage { padding: 14px 18px 20px; position: relative; }
+  .bp-bus { width: 100%; height: 32px; display: block; overflow: visible; margin-bottom: -2px; }
+  .rail { stroke: var(--border-strong); stroke-width: 1.5; }
+  .rail-sub { stroke: var(--border-hairline); stroke-dasharray: 3 4; stroke-width: 1; }
+  .pin { stroke: var(--border-strong); stroke-width: 1.25; }
+  .junction { fill: var(--bg-canvas); stroke: var(--accent-primary); stroke-width: 1.5; }
+  .pkt { fill: var(--accent-primary); animation: busSweep 4.4s cubic-bezier(.22, 1, .36, 1) infinite; }
+  .pkt.p2 { fill: var(--signal-ok); animation-delay: 2.2s; }
+  @keyframes busSweep { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(816px); opacity: 0; } }
+  :global(:root[dir="rtl"]) .bp-bus { transform: scaleX(-1); }
+
+  .bp-nodes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .bp-nodes li { position: relative; min-width: 0; display: flex; flex-direction: column; }
+  .bp-node {
+    width: 100%; flex: 1; display: grid; gap: 8px; align-content: start; text-align: start;
+    padding: 12px 13px; border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+    background: var(--bg-surface); color: var(--fg-primary); font: inherit; cursor: pointer;
+    transition: border-color .16s var(--ease), background .16s var(--ease), transform .16s var(--ease), box-shadow .16s var(--ease);
+  }
+  .bp-node.static { cursor: default; }
+  button.bp-node:hover { border-color: var(--accent-primary); transform: translateY(-1px); }
+  button.bp-node.on {
+    border-color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-subtle) 65%, var(--bg-surface));
+    box-shadow: 0 0 0 1px var(--accent-primary);
+  }
+  .bp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10.5px; color: var(--fg-muted); }
+  .pin-id { color: var(--accent-primary); font-weight: 500; }
+  .bp-node.on .pin-id { color: var(--signal-ok); }
+  .pin-b { font-family: var(--f-body); font-size: 10.5px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bp-t { font-size: 13.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .v-link { display: none; }
+
+  .bp-insp {
+    padding: 14px 18px 16px; border-top: 1px solid var(--border-hairline);
+    background: var(--bg-canvas); display: grid; gap: 6px;
+  }
+  .bp-insp-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .pin-tag { font-size: 11px; padding: 1px 6px; border-radius: var(--r-xs); background: var(--accent-subtle); color: var(--accent-primary); border: 1px solid var(--border-strong); }
+  .bp-insp-head strong { font-size: 14.5px; font-weight: 600; }
+  .bp-badge { margin-inline-start: auto; font-size: 11.5px; color: var(--signal-ok); }
+  :global(:root[lang="ar"]) .bp-badge { font-family: var(--f-body); font-size: 12.5px; }
+  .bp-desc { font-size: 14px; line-height: 1.58; color: var(--fg-secondary); max-width: 82ch; }
+
+  @media (max-width: 860px) {
+    .bp-bus { display: none; }
+    .bp-nodes { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .v-link { display: block; width: 2px; height: 14px; margin-inline-start: 20px; background: var(--border-strong); position: relative; overflow: hidden; }
+    .v-link i { position: absolute; inset-inline: 0; top: 0; height: 6px; background: var(--accent-primary); animation: vPkt 1.8s linear infinite; }
+    @keyframes vPkt { from { transform: translateY(-6px); } to { transform: translateY(14px); } }
+    .bp-badge { margin-inline-start: 0; }
+  }
+  @media (pointer: coarse) {
+    button.bp-node { min-height: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pkt, .v-link i { animation: none; opacity: 0; }
   }
 </style>

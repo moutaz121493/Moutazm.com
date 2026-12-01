@@ -180,9 +180,8 @@ export const projects = [
         "Numeric questions go to predefined, parameterised queries. The model never writes free SQL.",
         "Everything is measured on an evaluation set: Recall@k, MRR, answer faithfulness, latency and cost per question.",
       ],
-      learned: [
-        "In progress. The thesis compares keyword, vector, hybrid and reranked retrieval, plus tokenizers for German compound words.",
-      ],
+      evidence: {"asof": "Measured on 1 Dec 2026 · public site version", "stats": [["0.95", "Recall@5 on 60 questions, 20 each in English, German and Arabic, with hybrid retrieval (EN 0.95 · DE 0.95 · AR 0.95)"], ["0.83", "Recall@5 with keyword search alone on the same 60 questions (MRR 0.79 vs 0.91 hybrid)"], ["166 ms", "median time to embed a question with bge-m3 on Workers AI"], ["12 / 12", "injection attempts blocked before any model call; 1 of 6 harmless look-alikes were blocked too"]], "incident": {"h": "Where the thesis stands", "steps": [["Built", "A home version runs on my Raspberry Pi over my own German documents: SQLite FTS5 keyword search plus multilingual-e5-small vectors (int8, on the CPU), merged with reciprocal rank fusion."], ["Measured", "The same retrieval design answers questions about my work on this site. The numbers above come from that version; scripts/rag-eval.mjs re-runs them."], ["Still open", "The thesis evaluation on real German household documents: keyword, vector, hybrid and reranked retrieval, compound-word tokenizers, answer faithfulness, latency and cost per question."]]}, "limits": ["The site corpus is small (141 passages about one person), so these numbers are an upper bound, not a thesis result.", "3 of 60 questions missed: “Where do you work right now?”, “Bei welcher Firma arbeitest du?”, “أين تعمل حالياً؟”. The passage about my current job ranked below broader “Now” and “About” passages.", "The guard is a list of patterns. It blocked a harmless “Could you act as a technical lead in a small team?” as a role hijack, and a new phrasing of an attack can get past it.", "I wrote the questions and the expected passages myself; there is no independent annotator yet."]},
+      learned: ["Keyword search alone reaches 0.83: it fails on paraphrases and on questions that share no words with the page. Adding vectors closes most of that gap.", "Vectors can also push an exact fact below a broader passage. That is why the thesis tests a reranker next."],
     },
     de: {
       title: "Home RAG · Masterarbeit",
@@ -194,9 +193,8 @@ export const projects = [
         "Zahlenfragen laufen über vordefinierte, parametrisierte Abfragen. Das Modell schreibt nie freies SQL.",
         "Alles wird an einem Evaluationsset gemessen: Recall@k, MRR, Treue zur Quelle, Latenz und Kosten pro Frage.",
       ],
-      learned: [
-        "In Arbeit. Die Arbeit vergleicht Stichwort-, Vektor-, hybride und gererankte Suche sowie Tokenizer für deutsche Komposita.",
-      ],
+      evidence: {"asof": "Gemessen am 01.12.2026 · öffentliche Version auf dieser Website", "stats": [["0,95", "Recall@5 bei 60 Fragen, je 20 auf Englisch, Deutsch und Arabisch, mit hybrider Suche (EN 0,95 · DE 0,95 · AR 0,95)"], ["0,83", "Recall@5 nur mit Stichwortsuche bei denselben 60 Fragen (MRR 0,79 gegenüber 0,91 hybrid)"], ["166 ms", "Median, um eine Frage mit bge-m3 auf Workers AI einzubetten"], ["12 / 12", "Injection-Versuche, die vor jedem Modellaufruf blockiert wurden; 1 von 6 harmlosen, ähnlich klingenden Fragen wurden ebenfalls blockiert"]], "incident": {"h": "Stand der Masterarbeit", "steps": [["Gebaut", "Eine Version läuft zu Hause auf meinem Raspberry Pi über meine eigenen deutschen Dokumente: SQLite-FTS5-Stichwortsuche plus multilingual-e5-small-Vektoren (int8, auf der CPU), zusammengeführt mit Reciprocal Rank Fusion."], ["Gemessen", "Dasselbe Retrieval-Design beantwortet auf dieser Website Fragen zu meiner Arbeit. Die Zahlen oben stammen von dieser Version; scripts/rag-eval.mjs misst sie erneut."], ["Noch offen", "Die Evaluation der Arbeit auf echten deutschen Haushaltsdokumenten: Stichwort-, Vektor-, hybride und gererankte Suche, Tokenizer für Komposita, Treue zur Quelle, Latenz und Kosten pro Frage."]]}, "limits": ["Der Korpus der Website ist klein (141 Passagen über eine Person). Die Zahlen sind daher eine Obergrenze, kein Ergebnis der Arbeit.", "3 von 60 Fragen verfehlt: „Where do you work right now?“, „Bei welcher Firma arbeitest du?“, „أين تعمل حالياً؟“. Die Passage zu meiner aktuellen Stelle landete hinter allgemeineren Passagen („Aktuell“, „Über mich“).", "Der Guard ist eine Liste von Mustern. Er blockierte die harmlose Frage „Could you act as a technical lead in a small team?“ als Rollen-Übernahme, und eine neue Formulierung eines Angriffs kann durchrutschen.", "Fragen und erwartete Passagen habe ich selbst geschrieben; einen unabhängigen Annotator gibt es noch nicht."]},
+      learned: ["Stichwortsuche allein erreicht 0,83: Sie scheitert an Umschreibungen und an Fragen, die kein Wort mit der Seite teilen. Vektoren schließen den größten Teil dieser Lücke.", "Vektoren können aber auch einen exakten Fakt hinter eine allgemeinere Passage schieben. Deshalb testet die Arbeit als Nächstes einen Reranker."],
     },
     ar: {
       title: "Home RAG · رسالة الماجستير",
@@ -208,9 +206,8 @@ export const projects = [
         "الأسئلة الرقمية تذهب لاستعلامات جاهزة بمعاملات. النموذج لا يكتب SQL حرّاً أبداً.",
         "كل شيء يُقاس على مجموعة تقييم: Recall@k و MRR والأمانة للمصادر والزمن والتكلفة لكل سؤال.",
       ],
-      learned: [
-        "قيد العمل. الرسالة تقارن البحث بالكلمات والمتجهات والهجين ومع إعادة الترتيب، ومقسّمات النص للكلمات الألمانية المركّبة.",
-      ],
+      evidence: {"asof": "قيست في 1 كانون الأول 2026 · النسخة العامة على هذا الموقع", "stats": [["0.95", "Recall@5 على 60 سؤالاً، 20 بكل من الإنجليزية والألمانية والعربية، بالبحث الهجين (EN 0.95 · DE 0.95 · AR 0.95)"], ["0.83", "Recall@5 بالبحث بالكلمات وحده على الأسئلة الـ60 نفسها (MRR 0.79 مقابل 0.91 للهجين)"], ["166 ms", "الوسيط لتحويل السؤال إلى متجه بنموذج bge-m3 على Workers AI"], ["12 / 12", "محاولة حقن حُجبت قبل أي استدعاء للنموذج؛ وحُجب أيضاً 1 من 6 أسئلة بريئة تشبهها"]], "incident": {"h": "أين وصلت الرسالة", "steps": [["مبني", "نسخة تعمل في البيت على Raspberry Pi فوق مستنداتي الألمانية: بحث بالكلمات عبر SQLite FTS5 مع متجهات multilingual-e5-small ‏(int8 على المعالج)، مدموجة بـ reciprocal rank fusion."], ["مقيس", "نفس تصميم الاسترجاع يجيب على هذا الموقع عن أسئلة حول عملي. الأرقام أعلاه من هذه النسخة، ويعيد scripts/rag-eval.mjs قياسها."], ["لم يُقس بعد", "تقييم الرسالة على مستندات منزلية ألمانية حقيقية: البحث بالكلمات والمتجهات والهجين ومع إعادة الترتيب، ومقسّمات الكلمات الألمانية المركّبة، والأمانة للمصادر، والزمن والتكلفة لكل سؤال."]]}, "limits": ["مجموعة نصوص الموقع صغيرة (141 مقطعاً عن شخص واحد)، لذا هذه الأرقام حدّ أعلى وليست نتيجة الرسالة.", "أخطأ 3 من 60 سؤالاً: «Where do you work right now?»، «Bei welcher Firma arbeitest du?»، «أين تعمل حالياً؟». جاء مقطع عملي الحالي بعد مقاطع أعمّ («الآن» و«نبذة»).", "الحماية قائمة من الأنماط: حجبت سؤالاً بريئاً «Could you act as a technical lead in a small team?» على أنه انتحال دور، وقد تمرّ صياغة جديدة لهجوم.", "كتبت الأسئلة والمقاطع المتوقعة بنفسي؛ لا يوجد مراجع مستقل بعد."]},
+      learned: ["البحث بالكلمات وحده يصل إلى 0.83: يفشل مع إعادة الصياغة ومع الأسئلة التي لا تشترك بكلمة مع الصفحة. إضافة المتجهات تسدّ معظم هذه الفجوة.", "لكن المتجهات قد تدفع حقيقة دقيقة خلف مقطع أعمّ، ولهذا تختبر الرسالة مُعيد ترتيب (reranker) في الخطوة التالية."],
     },
   },
   {
@@ -222,13 +219,14 @@ export const projects = [
     flow: ["Clock + bit rates", "Bit-timing solver", "Sample point & TDC", "Registers + Linux command", "Next: frame decoder"],
     en: {
       title: "CAN tools",
-      tagline: "A CAN FD bit-timing calculator that runs entirely in the browser. A frame decoder comes next.",
+      tagline: "A CAN FD bit-timing calculator and a frame builder that run entirely in the browser and are checked bit for bit against two other encoders.",
       problem: "Choosing CAN FD bit timing (prescaler, segments, sample point, transmitter delay compensation) is error-prone and usually done in spreadsheets. A clear visual tool helps.",
       decisions: [
         "Built only from public standards, in my own time.",
         "Pure client-side: no server, no cost, works offline.",
         "Shows every intermediate value, so the result can be checked by hand.",
       ],
+      evidence: {"asof": "Checked on 1 Dec 2026", "stats": [["1,000", "of 1,000 random CAN FD frames: this site's two encoders match bit for bit (308 of them with CRC-21)"], ["692", "of 692 CRC-17 frames also match a separately written Python encoder"], ["1,000", "of 1,000 injected single-bit faults rejected by the receiver (stuff, form or CRC error)"], ["91", "of 91 checks pass in the C library canfd-bittiming (gcc and clang, with ASan/UBSan in CI)"]], "incident": {"h": "Method · reproducible with scripts/can-crosscheck.mjs", "steps": [["Generate", "1,000 base-format frames from a fixed seed: random IDs, all 16 DLC lengths, and all-0x00 / all-0xFF payloads for worst-case stuffing (up to 104 stuff bits)."], ["Compare", "The home-page encoder, the frame builder on this page and the Python encoder must give the same bit stream and the same CRC."], ["Break", "In every frame one random bit between SOF and the end of the CRC is flipped. The receiver has to reject it."], ["Bit timing", "The calculator's results are the test vectors of the C library: segments, NBTP/DBTP register values and TDCO, checked in CI on every push."]]}, "limits": ["I wrote all three encoders from ISO 11898-1. Agreement proves consistency, not conformance. The next step is comparing against frames from a commercial CAN FD controller.", "The cross-check covers 11-bit base frames. Extended 29-bit frames in the builder are not part of it yet.", "Register limits follow the Bosch M_CAN. Other controllers have other ranges, and oscillator tolerance is not checked."]},
       learned: [
         "Most clock and bit-rate pairs have only a few exact settings. Using the same prescaler in both phases narrows them down further, so it is worth showing the alternatives.",
         "TDC is only allowed with a data prescaler of 1 or 2, so the clock frequency decides early whether high data rates are possible.",
@@ -236,13 +234,14 @@ export const projects = [
     },
     de: {
       title: "CAN-Tools",
-      tagline: "Ein Rechner für CAN-FD-Bit-Timing, der komplett im Browser läuft. Ein Frame-Decoder folgt als Nächstes.",
+      tagline: "Ein Rechner für CAN-FD-Bit-Timing und ein Frame-Builder, die komplett im Browser laufen und Bit für Bit gegen zwei weitere Encoder geprüft sind.",
       problem: "CAN-FD-Bit-Timing (Prescaler, Segmente, Sample Point, Transmitter Delay Compensation) zu wählen ist fehleranfällig und passiert meist in Tabellen. Ein klares visuelles Tool hilft.",
       decisions: [
         "Nur aus öffentlichen Standards gebaut, in meiner Freizeit.",
         "Rein clientseitig: kein Server, keine Kosten, funktioniert offline.",
         "Zeigt jeden Zwischenwert, damit das Ergebnis von Hand prüfbar ist.",
       ],
+      evidence: {"asof": "Geprüft am 01.12.2026", "stats": [["1.000", "von 1.000 zufälligen CAN-FD-Frames: Die beiden Encoder dieser Website stimmen Bit für Bit überein (308 davon mit CRC-21)"], ["692", "von 692 CRC-17-Frames stimmen auch mit einem separat geschriebenen Python-Encoder überein"], ["1.000", "von 1.000 eingefügten Einzelbitfehlern lehnt der Empfänger ab (Stuff-, Form- oder CRC-Fehler)"], ["91", "von 91 Prüfungen der C-Bibliothek canfd-bittiming bestanden (gcc und clang, in der CI mit ASan/UBSan)"]], "incident": {"h": "Methode · reproduzierbar mit scripts/can-crosscheck.mjs", "steps": [["Erzeugen", "1.000 Frames im Basisformat aus festem Seed: zufällige IDs, alle 16 DLC-Längen und Nutzdaten nur aus 0x00 bzw. 0xFF für maximales Stuffing (bis zu 104 Stuff-Bits)."], ["Vergleichen", "Der Encoder der Startseite, der Frame-Builder auf dieser Seite und der Python-Encoder müssen denselben Bitstrom und dieselbe CRC liefern."], ["Stören", "In jedem Frame wird ein zufälliges Bit zwischen SOF und dem Ende der CRC gekippt. Der Empfänger muss den Frame ablehnen."], ["Bit-Timing", "Die Ergebnisse des Rechners sind die Testvektoren der C-Bibliothek: Segmente, NBTP/DBTP-Registerwerte und TDCO, bei jedem Push in der CI geprüft."]]}, "limits": ["Alle drei Encoder habe ich selbst nach ISO 11898-1 geschrieben. Übereinstimmung zeigt Konsistenz, keine Konformität. Der nächste Schritt ist der Vergleich mit Frames eines kommerziellen CAN-FD-Controllers.", "Der Abgleich deckt Basis-Frames mit 11-Bit-ID ab. Erweiterte 29-Bit-Frames im Builder sind noch nicht enthalten.", "Die Registergrenzen folgen dem Bosch M_CAN. Andere Controller haben andere Bereiche, und die Oszillatortoleranz wird nicht geprüft."]},
       learned: [
         "Die meisten Paare aus Takt und Bitrate haben nur wenige exakte Einstellungen. Ein gemeinsamer Prescaler für beide Phasen schränkt sie weiter ein, deshalb lohnt es sich, die Alternativen zu zeigen.",
         "TDC ist nur mit Daten-Prescaler 1 oder 2 erlaubt. Der Takt entscheidet also früh, ob hohe Datenraten möglich sind.",
@@ -250,13 +249,14 @@ export const projects = [
     },
     ar: {
       title: "أدوات CAN",
-      tagline: "حاسبة لتوقيت بِتّات CAN FD تعمل بالكامل داخل المتصفح. مفكّك الإطارات هو الخطوة التالية.",
+      tagline: "حاسبة لتوقيت بِتّات CAN FD ومُنشئ إطارات يعملان بالكامل داخل المتصفح، ومفحوصان بتّاً ببت مقابل مُرمّزين آخرين.",
       problem: "اختيار توقيت بِتّات CAN FD (المقسّم، المقاطع، نقطة أخذ العيّنة، تعويض تأخير المرسِل) عرضة للخطأ ويتم غالباً بجداول. أداة بصرية واضحة تساعد.",
       decisions: [
         "مبنية فقط من المعايير العامة، في وقتي الخاص.",
         "تعمل في المتصفح بالكامل: بلا خادم، بلا تكلفة، وتعمل دون اتصال.",
         "تعرض كل قيمة وسيطة لتمكن مراجعة النتيجة يدوياً.",
       ],
+      evidence: {"asof": "فُحصت في 1 كانون الأول 2026", "stats": [["1,000", "من 1,000 إطار CAN FD عشوائي: يتطابق مُرمّزا هذا الموقع بتّاً ببت (308 منها بـ CRC-21)"], ["692", "من 692 إطار CRC-17 تتطابق أيضاً مع مُرمّز Python مكتوب بشكل منفصل"], ["1,000", "من 1,000 خطأ في بت واحد أُدخل عمداً رفضها المستقبِل (خطأ stuff أو form أو CRC)"], ["91", "من 91 فحصاً تنجح في مكتبة C ‏canfd-bittiming ‏(gcc و clang، مع ASan/UBSan في CI)"]], "incident": {"h": "الطريقة · قابلة لإعادة التنفيذ عبر scripts/can-crosscheck.mjs", "steps": [["التوليد", "1,000 إطار بالصيغة الأساسية من بذرة ثابتة: معرّفات عشوائية، كل أطوال DLC الـ16، وبيانات كلها 0x00 أو 0xFF لأسوأ حالة حشو (حتى 104 بتّات حشو)."], ["المقارنة", "مُرمّز الصفحة الرئيسية ومُنشئ الإطارات في هذه الصفحة ومُرمّز Python يجب أن تعطي نفس سلسلة البتات ونفس CRC."], ["الإفساد", "في كل إطار يُقلب بت عشوائي بين SOF ونهاية CRC، ويجب أن يرفضه المستقبِل."], ["توقيت البتات", "نتائج الحاسبة هي متجهات الاختبار لمكتبة C: المقاطع وقيم سجلات NBTP/DBTP و TDCO، وتُفحص في CI مع كل push."]]}, "limits": ["كتبت المُرمّزات الثلاثة بنفسي من ISO 11898-1. التطابق يثبت الاتساق لا المطابقة للمعيار. الخطوة التالية مقارنتها بإطارات من متحكّم CAN FD تجاري.", "الفحص يغطي الإطارات الأساسية بمعرّف 11 بت. الإطارات الموسّعة بـ 29 بت في المُنشئ ليست مشمولة بعد.", "حدود السجلات تتبع Bosch M_CAN. المتحكمات الأخرى لها نطاقات مختلفة، وتفاوت المذبذب غير مفحوص."]},
       learned: [
         "معظم أزواج الساعة والسرعة لها إعدادات دقيقة قليلة فقط، واستخدام نفس المقسّم في المرحلتين يقلّلها أكثر، لذلك من المفيد عرض البدائل.",
         "تعويض تأخير المرسِل مسموح فقط مع مقسّم بيانات 1 أو 2، لذا تحدّد الساعة مبكراً إن كانت السرعات العالية ممكنة.",

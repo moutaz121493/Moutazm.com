@@ -7,9 +7,10 @@ const { lang, replay = false } = Astro.props;
 const recs = import.meta.glob("../content/replay-*.json", { eager: true, import: "default" });
 const rec = replay ? (recs[`../content/replay-${lang}.json`] ?? null) : null;
 const RL = { en: ["Replay of a real run", "Ask your own"], de: ["Wiedergabe eines echten Laufs", "Eigene Frage stellen"], ar: ["إعادة عرض لتشغيل حقيقي", "اسأل سؤالك"] }[lang];
-const A = IG[lang].ask;
 const evals = import.meta.glob("../content/rag-eval*.json", { eager: true, import: "default" });
 const base = evals["../content/rag-eval-bm25.json"], hyb = evals["../content/rag-eval.json"];
+const pct = (e) => String(Math.round((e?.all.recall5 ?? 0) * 100));
+const A = { ...IG[lang].ask, eval_line: IG[lang].ask.eval_line.replace("{n}", String(hyb?.all.n)).replace("{p}", pct(hyb)).replace("{pk}", pct(base)) };
 const E = hyb || base;
 ---
 <section class="ask instrument" id="ask" data-lang={lang} data-t={JSON.stringify(A)} data-replay={rec ? JSON.stringify(rec) : undefined} aria-label={A.h}>
@@ -216,6 +217,10 @@ const E = hyb || base;
     background: var(--accent-primary); color: var(--fg-on-accent); font: 500 13.5px var(--f-body); cursor: pointer; transition: background .12s var(--ease); }
   .a-go:hover { background: var(--accent-hover); }
   .a-go kbd { font-size: 12px; opacity: .8; }
+  @media (pointer: coarse) {
+    .a-q { height: 54px; padding-inline-end: 100px; } .a-go { height: 44px; inset-inline-end: 5px; }
+    .a-pill, .a-shield, .a-acc { min-height: 44px; } .a-acc { display: inline-flex; align-items: center; }
+  }
   .a-starters, .a-attacks { display: flex; flex-wrap: wrap; gap: 8px; }
   .a-starters[hidden], .a-attacks[hidden], .a-safety[hidden], .a-out[hidden], .a-sources[hidden], .a-trace[hidden] { display: none; }
   .a-pill { font: 400 13.5px/1.35 var(--f-body); color: var(--fg-primary); background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: var(--r-sm);

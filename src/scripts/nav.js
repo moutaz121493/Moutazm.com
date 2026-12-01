@@ -1,8 +1,36 @@
-/* Top bar: phone menu, "you are here" highlight for the home sections, compact shadow once scrolled.
-   The reading-progress line is pure CSS (scroll-driven animation) where the browser supports it. */
+/* Top bar: phone menu, sliding pill highlight + scroll-spy for home sections, compact shadow once scrolled. */
 const header = document.querySelector("header.site");
 const nav = document.getElementById("nav");
 const btn = header?.querySelector(".menu");
+const pill = nav?.querySelector(".nav-pill");
+
+/* ---------- sliding nav pill ---------- */
+let hoverTarget = null;
+function syncPill() {
+  if (!nav || !pill) return;
+  const target = hoverTarget || nav.querySelector("a.on, a[aria-current='page']");
+  if (!target || !target.offsetWidth) {
+    nav.classList.remove("pill-on");
+    return;
+  }
+  pill.style.width = `${target.offsetWidth}px`;
+  pill.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
+  nav.classList.add("pill-on");
+}
+if (nav && pill) {
+  nav.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "touch") return;
+      hoverTarget = a;
+      syncPill();
+    });
+  });
+  nav.addEventListener("pointerleave", () => {
+    hoverTarget = null;
+    syncPill();
+  });
+  addEventListener("resize", syncPill, { passive: true });
+}
 
 /* ---------- phone menu ---------- */
 if (header && nav && btn) {
@@ -33,9 +61,10 @@ if (secs.length && "IntersectionObserver" in window) {
   const vis = new Map();
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) vis.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
-    // the topmost section that occupies the middle band of the screen wins
     const cur = secs.find((s) => vis.get(s.id) > 0)?.id;
     for (const a of links) a.classList.toggle("on", a.dataset.sec === cur);
+    syncPill();
   }, { rootMargin: "-45% 0px -50% 0px", threshold: [0, 0.01] });
   secs.forEach((s) => io.observe(s));
 }
+requestAnimationFrame(syncPill);

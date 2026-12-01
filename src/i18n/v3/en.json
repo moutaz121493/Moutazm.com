@@ -32,7 +32,7 @@
       ]
     ],
     "fig": "Fig. 1 — Three layers, one test discipline",
-    "fig_note": "Real values. The frame is encoded by this site's ISO 11898-1 CAN FD encoder; uptime and recall were measured on 30 Nov 2026.",
+    "fig_note": "Real values. The frame is encoded by this site's ISO 11898-1 CAN FD encoder; uptime was measured on 30 Nov 2026, recall on {date}.",
     "probe": "probe",
     "layers": [
       [
@@ -63,7 +63,7 @@
       "Answer + sources"
     ],
     "uptime_l": "uptime · 30 days",
-    "recall_l": "Recall@5 · 18 questions"
+    "recall_l": "Recall@5 · {n} questions"
   },
   "work": {
     "sn": "Selected engineering work",
@@ -95,7 +95,8 @@
       "stack": "BM25 + bge-m3 vectors · reciprocal rank fusion · injection guard · citations",
       "fig": "Fig. 3 — Live: ask it about my work",
       "kw": "keyword only",
-      "chunks": "indexed passages from my public profile and project pages, bge-m3 vectors"
+      "chunks": "indexed passages from my public profile and project pages, bge-m3 vectors",
+      "q": "questions"
     },
     "c": {
       "domain": "Embedded & automotive",
@@ -127,7 +128,7 @@
       [
         "Measure it, or don't claim it.",
         "Every number on this site is dated and can be reproduced. The retrieval evaluation is re-run against the live site.",
-        "Recall@5 1.00 hybrid vs 0.78 keyword only"
+        "Recall@5 {r} hybrid vs {kw} keyword only"
       ],
       [
         "A backup only counts once it has been restored.",
@@ -242,5 +243,32 @@
       "guarded-agent-template": "Applied AI",
       "whatsapp-agent-kit": "Applied AI"
     }
+  },
+  "cine": {
+    "scroll": "Scroll",
+    "chapters": [
+      [
+        "01 — Embedded & automotive networks",
+        "It starts on the wire.",
+        "Since 2022 I have been testing CAN / CAN FD controllers against ISO 16845-1 and debugging their drivers: RX/TX paths, bus-off handling, FD bit timing, transmitter delay compensation.",
+        "ISO 16845-1",
+        "conformance testing at C&S group GmbH"
+      ],
+      [
+        "02 — Linux & infrastructure",
+        "Then it has to run on its own.",
+        "My Raspberry Pi 5 lab runs 15 containers behind zero-trust access, keeps three encrypted backup copies and diagnoses its own failures.",
+        "uptime",
+        "last 30 days · 238,718 checks"
+      ],
+      [
+        "03 — Applied AI",
+        "And answer with sources.",
+        "A cross-lingual retrieval pipeline answers questions about my work in English, German and Arabic, with a guard in front and citations behind.",
+        "Recall@5",
+        "{n} test questions · keyword only {kw}"
+      ]
+    ],
+    "alt": "A rendered automotive control-unit board with a CAN FD microcontroller, transceiver and connector, a cable to a server, and an answer card."
   }
 }

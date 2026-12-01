@@ -111,7 +111,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   .s-zoom { display: flex; gap: 4px; }
   .s-zoom button { width: 30px; height: 28px; border: 1px solid var(--border-hairline); background: var(--bg-surface); color: var(--fg-primary); border-radius: var(--r-xs); cursor: pointer; font: 500 13px var(--f-mono); }
   .s-zoom button:hover { border-color: var(--border-strong); }
-  @media (pointer: coarse) { .s-zoom button { width: 44px; height: 44px; } }
+  @media (pointer: coarse) { .s-zoom button { width: 44px; height: 44px; } .s-switch { min-height: 44px; } }
   .s-more { display: inline-flex; gap: 6px; margin-top: 16px; font-size: 14px; color: var(--fg-secondary); text-decoration: none; }
   .s-more:hover { color: var(--fg-primary); }
   @media (max-width: 520px) { .scope-box { padding: 12px; } .s-canvas { height: 210px; } .s-switch { width: 100%; justify-content: space-between; } }

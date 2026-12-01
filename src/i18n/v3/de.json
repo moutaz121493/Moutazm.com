@@ -32,7 +32,7 @@
       ]
     ],
     "fig": "Abb. 1 — Drei Ebenen, eine Testdisziplin",
-    "fig_note": "Reale Messwerte. Der Frame wird vom CAN FD Encoder nach ISO 11898-1 auf dieser Website kodiert; Verfügbarkeit und Recall wurden am 30. Nov. 2026 gemessen.",
+    "fig_note": "Reale Messwerte. Der Frame wird vom CAN FD Encoder nach ISO 11898-1 auf dieser Website kodiert; Verfügbarkeit gemessen am 30. Nov. 2026, Recall am {date}.",
     "probe": "Messpunkt",
     "layers": [
       [
@@ -63,7 +63,7 @@
       "Antwort + Quellen"
     ],
     "uptime_l": "Verfügbarkeit · 30 Tage",
-    "recall_l": "Recall@5 · 18 Fragen"
+    "recall_l": "Recall@5 · {n} Fragen"
   },
   "work": {
     "sn": "Ausgewählte technische Projekte",
@@ -95,7 +95,8 @@
       "stack": "BM25 + bge-m3 Vektoren · Reciprocal Rank Fusion · Injection Guard · Quellenbelege",
       "fig": "Abb. 3 — Live: Fragen Sie das System zu meiner Arbeit",
       "kw": "nur Stichwortsuche",
-      "chunks": "indexierte Passagen aus meinem öffentlichen Profil und meinen Projektseiten, bge-m3-Vektoren"
+      "chunks": "indexierte Passagen aus meinem öffentlichen Profil und meinen Projektseiten, bge-m3-Vektoren",
+      "q": "Fragen"
     },
     "c": {
       "domain": "Embedded & Automotive",
@@ -127,7 +128,7 @@
       [
         "Messen statt behaupten.",
         "Jede Kennzahl auf dieser Website ist datiert und reproduzierbar. Die Retrieval-Evaluierung wird direkt gegen die Live-Website ausgeführt.",
-        "Recall@5 1.00 hybrid vs. 0.78 nur Stichwortsuche"
+        "Recall@5 {r} hybrid vs. {kw} nur Stichwortsuche"
       ],
       [
         "Ein Backup zählt erst nach erfolgreicher Wiederherstellung.",
@@ -242,5 +243,32 @@
       "guarded-agent-template": "Angewandte KI",
       "whatsapp-agent-kit": "Angewandte KI"
     }
+  },
+  "cine": {
+    "scroll": "Scrollen",
+    "chapters": [
+      [
+        "01 — Embedded & Fahrzeugnetzwerke",
+        "Es beginnt auf dem Bus.",
+        "Seit 2022 teste ich CAN-/CAN-FD-Controller nach ISO 16845-1 und debugge ihre Treiber: RX/TX-Pfade, Bus-Off-Handling, FD-Bit-Timing, Transmitter Delay Compensation.",
+        "ISO 16845-1",
+        "Konformitätstests bei C&S group GmbH"
+      ],
+      [
+        "02 — Linux & Infrastruktur",
+        "Dann muss es von selbst laufen.",
+        "Mein Raspberry-Pi-5-Labor betreibt 15 Container hinter Zero-Trust-Zugang, hält drei verschlüsselte Backup-Kopien und diagnostiziert seine eigenen Ausfälle.",
+        "Verfügbarkeit",
+        "letzte 30 Tage · 238.718 Checks"
+      ],
+      [
+        "03 — Angewandte KI",
+        "Und mit Quellen antworten.",
+        "Eine sprachübergreifende Retrieval-Pipeline beantwortet Fragen zu meiner Arbeit auf Englisch, Deutsch und Arabisch – mit einem Schutzfilter davor und Quellenangaben dahinter.",
+        "Recall@5",
+        "{n} Testfragen · nur Stichwortsuche {kw}"
+      ]
+    ],
+    "alt": "Eine gerenderte Automotive-Steuergeräteplatine mit CAN-FD-Mikrocontroller, Transceiver und Steckverbinder, ein Kabel zu einem Server und eine Antwortkarte."
   }
 }

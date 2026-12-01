@@ -113,7 +113,7 @@
   "blocked_rule": "Ausgelöste Regel",
   "again": "Eine echte Frage stellen",
   "another": "Weitere Frage stellen",
-  "eval_line": "Getestet mit 18 Faktenfragen auf Englisch, Deutsch und Arabisch. Die Kombination aus Stichwortsuche und bedeutungsbasierter Vektorsuche findet jedes Mal die richtige Quelle.",
+  "eval_line": "Getestet mit {n} Fragen auf Englisch, Deutsch und Arabisch. Stichwort- plus Vektorsuche bringt die richtige Quelle bei {p} % davon unter die ersten 5, Stichwortsuche allein bei {pk} %.",
   "eval_hybrid": "Hybrid (BM25 + Vektoren + RRF), hier live im Einsatz",
   "eval_kw": "Reine Stichwortsuche (BM25)",
   "eval_foot": "Recall@5 = die richtige Quelle ist unter den Top 5 · MRR = wie nah sie an Platz 1 landet · n = 18",
