@@ -4,7 +4,7 @@
   "nav_can": "CAN FD scope",
   "eyebrow": "Test engineer (ISO 16845-1) · Applied AI engineer · Wolfenbüttel, Germany",
   "headline": "I build AI systems with automotive-grade discipline.",
-  "sub": "Since 2022 I test and debug in-vehicle CAN / CAN FD networks at C&S group GmbH in Germany. At home I build and run AI and infrastructure systems on a 4 GB Raspberry Pi, engineered with strict cost caps, zero-trust access, human approval gates and measured accuracy.",
+  "sub": "Since 2022 I have been testing and debugging in-vehicle CAN / CAN FD networks at C&S group GmbH in Germany. At home I build and run AI and infrastructure systems on a 4 GB Raspberry Pi, engineered with strict cost caps, zero-trust access, human approval gates and measured accuracy.",
   "facts": [
    "Germany-based · open to Applied AI, AI infrastructure and intelligent embedded roles",
    "English (C1) · German (B2) · Arabic (native)",
@@ -28,7 +28,7 @@
     "diagnosis reports from about 14 real incidents in 40 days, written by my home LLM agent, with 0 commands run by the AI"
    ],
    [
-    "2022 – today",
+    "2022 – present",
     "ISO 16845-1 CAN / CAN FD conformance testing and MCU driver debugging at C&S group GmbH"
    ]
   ],

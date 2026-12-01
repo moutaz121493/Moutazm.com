@@ -34,7 +34,7 @@ export const ui = {
       proof: { h: "At a glance", since: "started testing CAN FD controllers", repos: "open-source repos", live: "systems running in my home" },
     },
     about: { h: "About", facts: { base: "Based in", langs: "Languages", since: "In automotive networks since", focus: "Focus" } },
-    work: { h: "Experience", present: "today" },
+    work: { h: "Experience", present: "Present" },
     projects: {
       h: "Projects",
       sub: "Things I built in my own time. Status is honest.",

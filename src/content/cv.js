@@ -48,7 +48,7 @@ export default {
     },
     "body": [
       {
-        "en": "I studied communications and electronics engineering and moved into the world of in-vehicle networks: CAN, CAN FD and the controllers and drivers underneath them. Since 2022 I test, debug and bring up these networks at a specialised test house in Germany.",
+        "en": "I studied communications and electronics engineering and moved into the world of in-vehicle networks: CAN, CAN FD and the controllers and drivers underneath them. Since 2022 I have been testing, debugging and bringing up these networks at a specialised test house in Germany.",
         "de": "Ich habe Nachrichtentechnik und Elektronik studiert und bin in die Welt der Fahrzeugnetzwerke gewechselt: CAN, CAN FD und die Controller und Treiber darunter. Seit 2022 teste, debugge und bringe ich diese Netzwerke bei einem spezialisierten Prüfhaus in Deutschland in Betrieb.",
         "ar": "درست هندسة الاتصالات والإلكترونيات، ثم انتقلت إلى عالم شبكات السيارات: CAN و CAN FD والمتحكمات والتعريفات التي تعمل تحتها. منذ 2022 أختبر هذه الشبكات وأصلح أعطالها وأشغّلها في مختبر اختبار متخصص في ألمانيا."
       },
@@ -120,7 +120,7 @@ export default {
         "ar": "ماجستير تقانات الويب"
       },
       "when": {
-        "en": "expected Jul/Aug 2027",
+        "en": "Expected Jul/Aug 2027",
         "de": "voraussichtlich Jul./Aug. 2027",
         "ar": "التخرج المتوقع تموز/آب 2027"
       },
