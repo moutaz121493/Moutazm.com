@@ -3,6 +3,7 @@
 // Only text that is already public on moutazm.com goes in here.
 import { ui, experience, education, languages, certifications, skills, now, LINKS, path } from "../content/site.js";
 import { projects } from "../content/projects.js";
+import { IG } from "../content/ig.js";
 
 const ok = (s) => s && !String(s).includes("TODO(user)");
 const L = (o, l) => (o && typeof o === "object" ? o[l] ?? o.en : o);
@@ -30,6 +31,8 @@ export function buildCorpus() {
     for (const p of projects) {
       const c = p[l], url = path(l, `/projects/${p.slug}/`), st = t.projects.status[p.status] || p.status;
       add(l, `${p.slug}:summary`, c.title, url, `${c.title} (${st}). ${c.tagline} ${c.problem || ""} ${(p.tags || []).join(", ")}${p.repo ? ". Code: " + p.repo : ""}`);
+      const pl = IG[l]?.plain?.[p.slug];
+      if (pl) add(l, `${p.slug}:plain`, c.title, url, `${c.title}: ${pl.problem} ${pl.does} ${pl.matters} ${pl.bullets.map(([h, d]) => `${h}: ${d}`).join(" ")}`);
       if (c.decisions) add(l, `${p.slug}:decisions`, `${c.title} · ${t.projects.decisions}`, url, `${c.title}: ${flat(c.decisions)}`);
       if (c.learned) add(l, `${p.slug}:learned`, `${c.title} · ${t.projects.learned}`, url, `${c.title}: ${flat(c.learned)}`);
       if (c.evidence) add(l, `${p.slug}:evidence`, `${c.title} · ${t.projects.evidence}`, url,
