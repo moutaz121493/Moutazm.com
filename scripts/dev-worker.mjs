@@ -8,7 +8,9 @@ import worker from "../worker/index.js";
 
 const DIST = new URL("../dist/", import.meta.url).pathname;
 const ACCOUNT = "896be24271a8ee2ce2b0069f3746c2ef";
-const token = fs.readFileSync(`${os.homedir()}/.config/cloudflare/api.env`, "utf8").match(/CF_API_TOKEN=(.*)/)[1].trim();
+// prefers the AI-only token (~/.config/cloudflare/ai.env, CF_AI_TOKEN); falls back to the general token
+const envFile = (f) => { try { return fs.readFileSync(`${os.homedir()}/.config/cloudflare/${f}`, "utf8"); } catch { return ""; } };
+const token = (envFile("ai.env").match(/CF_AI_TOKEN=(.*)/) || envFile("api.env").match(/CF_API_TOKEN=(.*)/))[1].trim();
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".pdf": "application/pdf", ".txt": "text/plain" };
 
 const ASSETS = { async fetch(req) {
