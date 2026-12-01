@@ -1,11 +1,15 @@
 ---
+// Project page, two altitudes: "In plain words" (anyone, top ~450 px) then "For engineers" (tools, architecture,
+// decisions, measured evidence, limits, code). Plain layer copy: src/content/ig/<lang>.json (Gemini 4 Carbon spec).
 import Base from "../../../layouts/Base.astro";
 import Flow from "../../../components/Flow.astro";
 import CanTiming from "../../../components/CanTiming.astro";
 import CanFrame from "../../../components/CanFrame.astro";
+import CanScope from "../../../components/CanScope.astro";
 import AiSystemVisual from "../../../components/AiSystemVisual.astro";
 import { LANGS, ui, path } from "../../../content/site.js";
 import { projects } from "../../../content/projects.js";
+import { IG } from "../../../content/ig.js";
 
 export function getStaticPaths() {
   return LANGS.flatMap((l) =>
@@ -15,147 +19,182 @@ export function getStaticPaths() {
 const { lang, p, i } = Astro.props;
 const t = ui[lang].projects;
 const c = p[lang];
+const pl = IG[lang].plain[p.slug];
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const next = projects[(i + 1) % projects.length];
 const prev = projects[(i - 1 + projects.length) % projects.length];
+const tools = [].concat(p.tool || []);
 const A = {
-  en: { ask: "Ask about this project", q: (x) => `Tell me about your project "${x}": what problem does it solve and how did you build it?`, of: "Project", prev: "Previous", next: "Next" },
-  de: { ask: "Frag zu diesem Projekt", q: (x) => `Erzähl mir von deinem Projekt „${x}“: welches Problem löst es und wie hast du es gebaut?`, of: "Projekt", prev: "Zurück", next: "Weiter" },
-  ar: { ask: "اسأل عن هذا المشروع", q: (x) => `حدّثني عن مشروعك «${x}»: ما المشكلة التي يحلّها وكيف بنيته؟`, of: "مشروع", prev: "السابق", next: "التالي" },
+  en: { all: "All systems", l1: "In plain words", l2: "For engineers", prob: "The problem", does: "What it does", why: "Why it matters", ana: "Everyday analogy", glance: "At a glance",
+        arch: "Architecture", ask: "Ask about this project", q: (x) => `What problem does "${x}" solve, and how is it built?`, code: "Code", prev: "Previous", next: "Next", demo: "Live protocol instrument" },
+  de: { all: "Alle Systeme", l1: "Einfach erklärt", l2: "Für Ingenieure", prob: "Das Problem", does: "Was es tut", why: "Warum es wichtig ist", ana: "Ein Vergleich aus dem Alltag", glance: "Auf einen Blick",
+        arch: "Architektur", ask: "Fragen zu diesem Projekt", q: (x) => `Welches Problem löst „${x}“, und wie ist es gebaut?`, code: "Code", prev: "Zurück", next: "Weiter", demo: "Live-Protokollinstrument" },
+  ar: { all: "كل الأنظمة", l1: "بكلمات بسيطة", l2: "للمهندسين", prob: "المشكلة", does: "ماذا يفعل", why: "لماذا يهم", ana: "تشبيه من الحياة اليومية", glance: "باختصار",
+        arch: "البنية", ask: "اسأل عن هذا المشروع", q: (x) => `ما المشكلة التي يحلّها «${x}»، وكيف بُني؟`, code: "الكود", prev: "السابق", next: "التالي", demo: "أداة بروتوكول حيّة" },
 }[lang];
-const num = (n) => String(n + 1).padStart(2, "0");
+const askHref = base + path(lang, "/") + "?ask=" + encodeURIComponent(A.q(c.title)) + "#ask";
 ---
 <Base lang={lang} route={`/projects/${p.slug}`} title={`${c.title} · Moutaz Mohammad`} description={c.tagline}>
-  <article class="wrap proj">
-    <a class="back" href={base + path(lang, "/") + "#projects"}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>{t.back}</a>
-    <header class="head">
+  <article class="proj">
+    <header class="wrap head">
+      <a class="crumb" href={base + path(lang, "/") + "#systems"}><span class="flip" aria-hidden="true">←</span> {A.all}</a>
       <div class="meta">
         <span class:list={["status", p.status]}><i></i>{t.status[p.status]}</span>
-        <span class="mono count">{A.of} {num(i)} / {num(projects.length - 1)}</span>
+        <span class="chips">{p.tags.map((x) => <span class="chip">{x}</span>)}</span>
       </div>
       <h1>{c.title}</h1>
       <p class="tagline">{c.tagline}</p>
-      <div class="chips">{p.tags.map((x) => <span class="chip">{x}</span>)}</div>
-      <div class="acts">
-        <button class="btn primary" type="button" data-ask={A.q(c.title)}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l.9-5.4A8 8 0 1 1 21 12z"/></svg>{A.ask}</button>
-        {p.repo && <a class="btn" href={p.repo} rel="noopener" target="_blank">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.4-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>GitHub</a>}
-      </div>
     </header>
 
-    {[].concat(p.tool || []).includes("can-timing") && <CanTiming lang={lang} />}
-    {[].concat(p.tool || []).includes("can-frame") && <CanFrame lang={lang} />}
-    {[].concat(p.tool || []).includes("ai-visual") && <AiSystemVisual slug={p.slug} lang={lang} />}
-
-    <section class="part">
-      <h2 class="label">{t.problem}</h2>
-      <p class="big">{c.problem}</p>
-    </section>
-
-    {![].concat(p.tool || []).includes("ai-visual") && (
-      <section class="part">
-        <h2 class="label">{t.architecture}</h2>
-        <Flow steps={p.flow} />
-      </section>
-    )}
-
-    {c.evidence && (
-      <section class="part ev">
-        <div class="ev-head"><h2 class="label">{t.evidence}</h2><span class="ev-asof mono">{c.evidence.asof}</span></div>
-        <dl class="ev-stats">
-          {c.evidence.stats.map(([n, l]) => <div class="ev-stat"><dt class="mono">{n}</dt><dd>{l}</dd></div>)}
-        </dl>
-        {c.evidence.incident && (
-          <div class="ev-inc">
-            <h3>{c.evidence.incident.h}</h3>
-            <ol class="ev-steps">
-              {c.evidence.incident.steps.map(([k, v], i) => <li><span class="mono ev-k">0{i + 1} · {k}</span><p>{v}</p></li>)}
-            </ol>
-          </div>
-        )}
-        <h3 class="ev-lh">{t.limits}</h3>
-        <ul class="list learned">{c.evidence.limits.map((d) => <li>{d}</li>)}</ul>
-      </section>
-    )}
-
-    <div class="two">
-      <section class="part">
-        <h2 class="label">{t.decisions}</h2>
-        <ol class="list">{c.decisions.map((d) => <li>{d}</li>)}</ol>
-      </section>
-      <section class="part">
-        <h2 class="label">{t.learned}</h2>
-        <ul class="list learned">{c.learned.map((d) => <li>{d}</li>)}</ul>
-        <h2 class="label repo-h">{t.repo}</h2>
-        {p.repo ? <a class="btn" href={p.repo} rel="noopener" target="_blank">GitHub</a> : <p class="soon mono">{t.repoSoon}</p>}
-      </section>
-    </div>
-
-    <nav class="pager" aria-label={t.back}>
-      <a class="pg prev" href={base + path(lang, `/projects/${prev.slug}`)} rel="prev">
-        <span class="label">{lang === "ar" ? "→" : "←"} {A.prev}</span><b>{prev[lang].title}</b><small>{prev[lang].tagline}</small>
-      </a>
-      <a class="pg next" href={base + path(lang, `/projects/${next.slug}`)} rel="next">
-        <span class="label">{A.next} {lang === "ar" ? "←" : "→"}</span><b>{next[lang].title}</b><small>{next[lang].tagline}</small>
-      </a>
+    <nav class="altbar" aria-label={c.title}>
+      <div class="wrap altin">
+        <a href="#plain" class="alt"><span class="mono">01</span> {A.l1}</a>
+        <a href="#engineers" class="alt"><span class="mono">02</span> {A.l2} <span aria-hidden="true">↓</span></a>
+        <span class="altend">
+          <a class="btn ghost" href={askHref}>{A.ask}</a>
+          {p.repo && <a class="btn" href={p.repo} rel="noopener" target="_blank">GitHub ↗</a>}
+        </span>
+      </div>
     </nav>
+
+    {pl && (
+      <section class="wrap plain" id="plain">
+        <div class="prose">
+          <div><h2 class="lbl">{A.prob}</h2><p>{pl.problem}</p></div>
+          <div><h2 class="lbl">{A.does}</h2><p>{pl.does}</p></div>
+          <div><h2 class="lbl">{A.why}</h2><p>{pl.matters}</p></div>
+        </div>
+        <aside class="aside">
+          <div class="analogy"><h2 class="lbl">{A.ana}</h2><p>{pl.analogy}</p></div>
+          <div class="glance"><h2 class="lbl">{A.glance}</h2>
+            <ul>{pl.bullets.map(([h, d]) => <li><b>{h}</b><span>{d}</span></li>)}</ul>
+          </div>
+        </aside>
+      </section>
+    )}
+
+    <div class="seam" id="engineers"><div class="wrap"><span class="mono">02</span> {A.l2}</div></div>
+
+    <div class="wrap eng">
+      {tools.includes("can-timing") && <CanTiming lang={lang} />}
+      {tools.includes("can-frame") && <CanFrame lang={lang} />}
+      {p.slug === "can-tools" && <section class="part"><h2 class="lbl">{A.demo}</h2><CanScope lang={lang} compact /></section>}
+      {tools.includes("ai-visual") && <AiSystemVisual slug={p.slug} lang={lang} />}
+
+      {!tools.includes("ai-visual") && p.flow && (
+        <section class="part"><h2 class="lbl">{A.arch}</h2><Flow steps={p.flow} /></section>
+      )}
+
+      <section class="part">
+        <h2 class="lbl">{t.decisions}</h2>
+        <ol class="ledger decisions">{c.decisions.map((d, k) => <li><span class="mono n">{String(k + 1).padStart(2, "0")}</span><p>{d}</p></li>)}</ol>
+      </section>
+
+      {c.evidence && (
+        <section class="part ev">
+          <div class="ev-head"><h2 class="lbl">{t.evidence}</h2><span class="ev-asof mono">{c.evidence.asof}</span></div>
+          <dl class="ledger ev-stats">
+            {c.evidence.stats.map(([n, l]) => <div class="ev-stat"><dt class="mono">{n}</dt><dd>{l}</dd></div>)}
+          </dl>
+          {c.evidence.incident && (
+            <div class="ev-inc">
+              <h3>{c.evidence.incident.h}</h3>
+              <ol class="ev-steps">
+                {c.evidence.incident.steps.map(([k, v], n) => <li><span class="mono ev-k">0{n + 1} · {k}</span><p>{v}</p></li>)}
+              </ol>
+            </div>
+          )}
+        </section>
+      )}
+
+      <div class="two">
+        {c.evidence && (
+          <section class="box sub"><h2 class="lbl">{t.limits}</h2><ul>{c.evidence.limits.map((d) => <li>{d}</li>)}</ul></section>
+        )}
+        <section class="box"><h2 class="lbl">{t.learned}</h2><ul>{c.learned.map((d) => <li>{d}</li>)}</ul></section>
+      </div>
+
+      <section class="part codes">
+        <h2 class="lbl">{A.code}</h2>
+        {p.repo ? <a class="btn" href={p.repo} rel="noopener" target="_blank">GitHub ↗</a> : <p class="soon">{t.repoSoon}</p>}
+      </section>
+
+      <nav class="pager" aria-label={A.all}>
+        <a class="pg" href={base + path(lang, `/projects/${prev.slug}`)} rel="prev"><span class="lbl"><span class="flip" aria-hidden="true">←</span> {A.prev}</span><b>{prev[lang].title}</b></a>
+        <a class="pg nx" href={base + path(lang, `/projects/${next.slug}`)} rel="next"><span class="lbl">{A.next} <span class="flip" aria-hidden="true">→</span></span><b>{next[lang].title}</b></a>
+      </nav>
+    </div>
   </article>
 </Base>
 
 <style>
-  .proj { padding-block: 40px 90px; display: grid; gap: 44px; }
-  .back { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); text-decoration: none; font-size: 14px; width: max-content; min-height: 44px; }
-  .back:hover { color: var(--fg); }
-  .back svg { width: 18px; height: 18px; }
-  :root[dir="rtl"] .back svg { transform: scaleX(-1); }
-  .head { display: grid; gap: 16px; max-width: 860px; }
-  h1 { font-size: clamp(36px, 6vw, 64px); font-weight: 700; hyphens: auto; overflow-wrap: break-word; }
-  .head { min-width: 0; }
-  .tagline { font-size: clamp(18px, 2vw, 22px); color: var(--muted); }
-  .part { display: grid; gap: 16px; }
-  .part > .label { margin: 0; }
-  .big { font-size: clamp(18px, 2vw, 21px); max-width: 860px; }
-  .two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 44px; }
-  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
-  .list { margin: 0; padding-inline-start: 22px; display: grid; gap: 14px; }
-  .list li::marker { color: var(--accent); font-family: var(--f-mono); }
-  .learned { color: var(--muted); }
-  .repo-h { margin-top: 18px !important; }
+  .proj { padding-bottom: 80px; }
+  .head { display: grid; gap: 14px; padding-block: 40px 28px; }
+  .crumb { font-size: 13.5px; color: var(--fg-muted); text-decoration: none; display: inline-flex; gap: 6px; width: max-content; }
+  .crumb:hover { color: var(--fg-primary); }
+  .meta { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+  h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -.03em; hyphens: auto; overflow-wrap: break-word; }
+  :root[lang="ar"] h1 { line-height: 1.3; letter-spacing: 0; }
+  .tagline { font-size: 18px; line-height: 1.55; color: var(--fg-secondary); max-width: 68ch; }
+  .altbar { position: sticky; top: 56px; z-index: 10; background: var(--bg-canvas); border-block: 1px solid var(--border-hairline); }
+  .altin { display: flex; align-items: center; gap: 4px; min-height: 48px; overflow-x: auto; scrollbar-width: none; }
+  .alt { font-size: 14px; font-weight: 500; color: var(--fg-secondary); text-decoration: none; padding: 6px 10px; border-radius: var(--r-sm); white-space: nowrap; }
+  .alt .mono { font-size: 12px; color: var(--fg-muted); margin-inline-end: 4px; }
+  .alt:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+  .altend { margin-inline-start: auto; display: flex; gap: 6px; }
+  .altend .btn { height: 32px; font-size: 13.5px; }
+  @media (max-width: 760px) { .altbar { top: 52px; } .altend .btn.ghost { display: none; } }
+
+  .plain { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; padding-block: 48px; scroll-margin-top: 120px; }
+  .lbl { font: 500 13px/1.4 var(--f-body); color: var(--fg-muted); margin: 0 0 8px; letter-spacing: 0; }
+  .prose { display: grid; gap: 28px; align-content: start; }
+  .prose p { font-size: 17px; line-height: 1.65; color: var(--fg-primary); max-width: 62ch; }
+  .aside { display: grid; gap: 16px; align-content: start; }
+  .analogy { background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: var(--r-md); padding: 20px; }
+  .analogy p { font-size: 15.5px; line-height: 1.6; }
+  .glance { border: 1px solid var(--border-hairline); border-radius: var(--r-md); padding: 20px; background: var(--bg-surface); }
+  .glance ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .glance li { display: grid; gap: 3px; padding-inline-start: 18px; position: relative; font-size: 14.5px; line-height: 1.5; }
+  .glance li::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; width: 6px; height: 6px; border-radius: 1px; background: var(--accent-primary); }
+  .glance b { font-weight: 600; } .glance span { color: var(--fg-secondary); }
+  @media (max-width: 900px) { .plain { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 32px; } }
+
+  .seam { border-top: 1px solid var(--border-strong); scroll-margin-top: 104px; }
+  .seam .wrap { padding-top: 14px; font-size: 13px; color: var(--fg-muted); }
+  .eng { display: grid; gap: 48px; padding-top: 32px; }
+  .part { display: grid; gap: 12px; min-width: 0; }
+  .decisions { list-style: none; margin: 0; padding: 0; }
+  .decisions li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 16px 20px; }
+  .decisions .n { font-size: 12px; color: var(--fg-muted); padding-top: 3px; }
+  .decisions p { font-size: 15px; line-height: 1.6; }
   .ev-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .ev-head .label { margin: 0; }
-  .ev-asof { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
-  .ev-stats { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .ev-head .lbl { margin: 0; }
+  .ev-asof { font-size: 12px; color: var(--fg-muted); }
+  .ev-stats { margin: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ev-stat { display: grid; gap: 6px; padding: 18px 20px; align-content: start; }
+  .ev-stat dt { font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; direction: ltr; unicode-bidi: isolate; text-align: start; }
+  :root[dir="rtl"] .ev-stat dt { text-align: right; }
+  .ev-stat dd { margin: 0; font-size: 13.5px; line-height: 1.48; color: var(--fg-secondary); }
   @media (max-width: 860px) { .ev-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .ev-stat { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 16px 16px 14px; display: grid; gap: 6px; align-content: start; }
-  .ev-stat dt { font-size: clamp(24px, 2.6vw, 32px); font-weight: 500; color: var(--fg); line-height: 1.05; unicode-bidi: isolate; }
-  :root[dir="rtl"] .ev-stat dt { direction: ltr; text-align: right; }
-  .ev-stat dd { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
-  .ev-inc { border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); border-radius: 14px; background: var(--card); padding: 20px 22px; display: grid; gap: 14px; max-width: 980px; }
-  .ev-inc h3, .ev-lh { margin: 0; font-size: 17px; font-weight: 600; }
-  .ev-lh { margin-top: 6px; }
+  .ev-inc { border: 1px solid var(--border-hairline); border-inline-start: 2px solid var(--accent-primary); border-radius: var(--r-md); padding: 20px 22px; display: grid; gap: 14px; background: var(--bg-surface); }
+  .ev-inc h3 { font-size: 16px; }
   .ev-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .ev-steps li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: baseline; }
-  @media (max-width: 620px) { .ev-steps li { grid-template-columns: 1fr; gap: 4px; } }
-  .ev-k { font-size: 12px; color: var(--accent); letter-spacing: .05em; text-transform: uppercase; }
-  :root[lang="ar"] .ev-k { text-transform: none; font-family: var(--f-body); font-size: 13px; }
-  .ev-steps p { margin: 0; }
-  .ev, .ev-inc, .ev-steps li > * { min-width: 0; }
-  .ev p, .ev li, .ev dd { overflow-wrap: anywhere; }
-  .soon { color: var(--muted); font-size: 14px; }
-  .meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .count { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
-  h1 { background: linear-gradient(180deg, var(--fg) 55%, color-mix(in srgb, var(--fg) 70%, var(--accent))); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
-  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-  .acts .btn { cursor: pointer; }
-  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .pg { display: grid; gap: 4px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; background: var(--panel); transition: border-color .2s, transform .3s var(--spring); min-width: 0; }
-  .pg.next { text-align: end; }
-  .pg:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .pg .label { color: var(--accent); }
-  .pg b { font: 600 19px/1.25 var(--f-display); }
-  .pg small { color: var(--muted); font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  :root[data-theme="light"] .pg { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
-  @media (max-width: 640px) { .pager { grid-template-columns: 1fr; } .pg.next { text-align: start; } }
+  .ev-steps li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 14px; align-items: baseline; }
+  .ev-k { font-size: 12px; color: var(--accent-primary); }
+  :root[lang="ar"] .ev-k { font-family: var(--f-body); font-size: 13px; }
+  .ev-steps p { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+  @media (max-width: 620px) { .ev-steps li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .two:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .box { border: 1px solid var(--border-hairline); border-radius: var(--r-md); padding: 22px 24px; background: var(--bg-surface); }
+  .box.sub { background: var(--bg-subtle); }
+  .box ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 10px; font-size: 15px; line-height: 1.6; color: var(--fg-secondary); }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .codes .btn { justify-self: start; }
+  .codes .soon { font-size: 14px; color: var(--fg-secondary); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 32px; border-top: 1px solid var(--border-hairline); }
+  .pg { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--border-hairline); border-radius: var(--r-md); text-decoration: none; transition: border-color .12s var(--ease); }
+  .pg:hover { border-color: var(--border-strong); }
+  .pg .lbl { margin: 0; } .pg.nx { text-align: end; }
+  @media (max-width: 560px) { .pager { grid-template-columns: minmax(0, 1fr); } .pg.nx { text-align: start; } }
 </style>

@@ -27,7 +27,7 @@ export const path = (lang, p = "/") => {
 
 export const ui = {
   en: {
-    nav: { about: "About", work: "Experience", projects: "Projects", d3: "3D", now: "Now", skills: "Skills", contact: "Contact", cv: "CV" },
+    nav: { about: "About", work: "Experience", projects: "Projects", can: "CAN FD scope", d3: "3D", now: "Now", skills: "Skills", contact: "Contact", cv: "CV" },
     hero: {
       cta: { cv: "View CV", projects: "Projects", contact: "Contact" },
       lab: "the workbench", local: "Local time",
@@ -80,7 +80,7 @@ export const ui = {
     skip: "Skip to content",
   },
   de: {
-    nav: { about: "Über mich", work: "Erfahrung", projects: "Projekte", d3: "3D", now: "Aktuell", skills: "Skills", contact: "Kontakt", cv: "Lebenslauf" },
+    nav: { about: "Über mich", work: "Erfahrung", projects: "Projekte", can: "CAN-FD-Scope", d3: "3D", now: "Aktuell", skills: "Skills", contact: "Kontakt", cv: "Lebenslauf" },
     hero: {
       cta: { cv: "Lebenslauf", projects: "Projekte", contact: "Kontakt" },
       lab: "die Werkbank", local: "Ortszeit",
@@ -133,7 +133,7 @@ export const ui = {
     skip: "Zum Inhalt springen",
   },
   ar: {
-    nav: { about: "عنّي", work: "الخبرة", projects: "المشاريع", d3: "3D", now: "الآن", skills: "المهارات", contact: "تواصل", cv: "السيرة الذاتية" },
+    nav: { about: "عنّي", work: "الخبرة", projects: "المشاريع", can: "راسم CAN FD", d3: "3D", now: "الآن", skills: "المهارات", contact: "تواصل", cv: "السيرة الذاتية" },
     hero: {
       cta: { cv: "السيرة الذاتية", projects: "المشاريع", contact: "تواصل" },
       lab: "طاولة العمل", local: "التوقيت المحلي",
