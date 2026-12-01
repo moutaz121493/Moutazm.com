@@ -16,8 +16,8 @@
   "copied": "Copied",
   "proof": [
    [
-    "99.95%",
-    "30-day uptime across 12,567 checks on my self-hosted Raspberry Pi 5 lab"
+    "99.99%",
+    "30-day uptime across 238,718 checks on my self-hosted Raspberry Pi 5 lab"
    ],
    [
     "1.00 / 0.94",
@@ -127,7 +127,7 @@
   "moutaz-home": {
    "problem": "Storing passwords, personal documents, and household budgets across a dozen cloud subscriptions spreads private data everywhere—while running a home server poorly can expose your home network to the internet or fail silently without warning.",
    "does": "A single Raspberry Pi 5 in my apartment runs 15 private household services, blocks ads and trackers across all my devices, backs itself up encrypted to three separate locations, and automatically tests restoring its own backups once a month.",
-   "matters": "Anyone can start a home server in an afternoon; keeping it running at 99.95% uptime on 4 GB of memory without open network ports or untested backups requires real infrastructure discipline.",
+   "matters": "Anyone can start a home server in an afternoon; keeping it running at 99.99% uptime on 4 GB of memory without open network ports or untested backups requires real infrastructure discipline.",
    "analogy": "Instead of renting storage lockers in twelve different buildings—or leaving your front door unlocked—it is like keeping a fireproof safe at home that automatically mails locked copies to two off-site vaults and tests the spare key every month to prove the lock still opens.",
    "bullets": [
     [

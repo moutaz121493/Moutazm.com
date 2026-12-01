@@ -16,8 +16,8 @@
   "copied": "Kopiert",
   "proof": [
    [
-    "99,95 %",
-    "30-Tage-Verfügbarkeit über 12.567 Prüfungen in meinem selbst gehosteten Raspberry Pi 5 Lab"
+    "99,99 %",
+    "30-Tage-Verfügbarkeit über 238.718 Prüfungen in meinem selbst gehosteten Raspberry Pi 5 Lab"
    ],
    [
     "1,00 / 0,94",
@@ -127,7 +127,7 @@
   "moutaz-home": {
    "problem": "Passwörter, persönliche Dokumente und Haushaltsbudgets über ein Dutzend Cloud-Abos zu verteilen, verstreut private Daten überall – während ein unsauber betriebener Heimserver das eigene Heimnetz nach außen exponieren oder stillschweigend ohne Vorwarnung ausfallen kann.",
    "does": "Ein einzelner Raspberry Pi 5 in meiner Wohnung betreibt 15 private Haushaltsdienste, blockiert Werbung und Tracker auf all meinen Geräten, sichert sich verschlüsselt an drei getrennten Speicherorten und testet einmal im Monat automatisch die Wiederherstellung seiner eigenen Backups.",
-   "matters": "Einen Heimserver an einem Nachmittag zu starten schafft jeder; ihn mit 99,95 % Verfügbarkeit auf 4 GB Arbeitsspeicher ohne offene Netzwerk-Ports oder ungetestete Backups im Betrieb zu halten, erfordert echte Infrastruktur-Disziplin.",
+   "matters": "Einen Heimserver an einem Nachmittag zu starten schafft jeder; ihn mit 99,99 % Verfügbarkeit auf 4 GB Arbeitsspeicher ohne offene Netzwerk-Ports oder ungetestete Backups im Betrieb zu halten, erfordert echte Infrastruktur-Disziplin.",
    "analogy": "Statt Schließfächer in zwölf verschiedenen Gebäuden zu mieten – oder die eigene Haustür unverschlossen zu lassen – gleicht es einem feuerfesten Tresor zu Hause, der automatisch verschlossene Kopien an zwei externe Tresorräume verschickt und jeden Monat den Ersatzschlüssel testet, um zu beweisen, dass sich das Schloss noch öffnen lässt.",
    "bullets": [
     [

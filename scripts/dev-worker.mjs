@@ -34,4 +34,4 @@ http.createServer(async (req, res) => {
   res.writeHead(r.status, Object.fromEntries(r.headers));
   if (r.body) for await (const c of r.body) res.write(c);
   res.end();
-}).listen(+process.argv[2] || 8787, "127.0.0.1", () => console.log("dev worker on", +process.argv[2] || 8787));
+}).listen(+process.argv[2] || 8787, process.env.HOST || "127.0.0.1", () => console.log("dev worker on", process.env.HOST || "127.0.0.1", +process.argv[2] || 8787));

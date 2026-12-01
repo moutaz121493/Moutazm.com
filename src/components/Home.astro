@@ -1,6 +1,8 @@
 ---
 // Home (Instrument Grade): hero + Ask → measured proof → systems → CAN FD instrument → experience → contact.
-import Hero from "./Hero.astro";
+import SignalHero from "./SignalHero.astro";
+import Ask from "./Ask.astro";
+import Proof from "./Proof.astro";
 import CanScope from "./CanScope.astro";
 import { ui, path, experience, education, skills, languages, certifications, LINKS } from "../content/site.js";
 import { projects } from "../content/projects.js";
@@ -14,23 +16,22 @@ const P = (slug) => projects.find((p) => p.slug === slug);
 const tierA = ["diag-agent", "home-rag", "paperless-ai", "moutaz-home"].map(P);
 const tierB = ["guarded-agent-template", "whatsapp-agent-kit", "pi-n8n-ai-stack", "can-tools"].map(P);
 const nLive = projects.filter((p) => p.status === "live").length;
+const AS = {"en": ["Ask the AI I built", "A real retrieval pipeline on Cloudflare Workers AI, answering only from this site. Watch a recorded run, then ask your own question."], "de": ["Fragen Sie die KI, die ich gebaut habe", "Eine echte Retrieval-Pipeline auf Cloudflare Workers AI, die nur aus dieser Website antwortet. Sehen Sie einen aufgezeichneten Lauf an und stellen Sie dann Ihre eigene Frage."], "ar": ["اسأل الذكاء الاصطناعي الذي بنيته", "خط استرجاع حقيقي يعمل على Cloudflare Workers AI ويجيب من هذا الموقع فقط. شاهد تشغيلاً مسجّلاً، ثم اطرح سؤالك."]};
 const proofLine = (p) => {
   const ev = p[lang].evidence;
   return ev ? ev.stats.slice(0, 2).map(([n, l]) => `${n} ${l}`).join(" · ") : (p.tags || []).slice(0, 4).join(" · ");
 };
 ---
-<Hero lang={lang} />
+<SignalHero lang={lang} />
 
-<section class="proof" aria-label={H.proof_asof}>
-  <div class="wrap">
-    <div class="ledger proof-grid">
-      {H.proof.map(([n, c]) => (
-        <div class="cell"><b class="mono">{n}</b><span>{c}</span></div>
-      ))}
-    </div>
-    <p class="asof">{H.proof_asof}</p>
+<section class="block asksec">
+  <div class="wrap askwrap">
+    <div class="sec-head center"><h2 class="big2">{AS[lang][0]}</h2><p class="sub">{AS[lang][1]}</p></div>
+    <Ask lang={lang} replay />
   </div>
 </section>
+
+<Proof lang={lang} />
 
 <section class="block" id="systems">
   <div class="wrap">
@@ -126,7 +127,12 @@ const proofLine = (p) => {
 </section>
 
 <style>
-  .proof { padding-bottom: clamp(40px, 6vw, 64px); }
+  .asksec { border-top: 0; padding-top: 0; }
+  .askwrap { display: grid; justify-items: center; gap: 4px; }
+  .askwrap > :global(.ask) { width: min(860px, 100%); }
+  .sec-head.center { text-align: center; justify-items: center; margin-inline: auto; }
+  .big2 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.03em; line-height: 1.15; }
+  .proof-old { padding-bottom: clamp(40px, 6vw, 64px); }
   .proof-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .proof .cell { display: grid; gap: 6px; padding: 20px 22px; align-content: start; }
   .proof b { font-size: 24px; font-weight: 600; letter-spacing: -.02em; direction: ltr; unicode-bidi: isolate; text-align: start; }

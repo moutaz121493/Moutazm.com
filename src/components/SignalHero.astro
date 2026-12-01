@@ -1,0 +1,70 @@
+---
+// Hero A "Decoded from the wire": the H1 arrives as real ISO CAN FD frames and is decoded live at the probe.
+import { IG } from "../content/ig.js";
+import { path, LINKS } from "../content/site.js";
+const { lang } = Astro.props;
+const H = IG[lang].home;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const chars = [...H.headline];
+const cap = { en: "This headline arrived as real ISO CAN FD frames, bit-stuffed and CRC-checked, and was decoded at the probe. Drag to change the data rate.",
+  de: "Diese Überschrift kam als echte ISO-CAN-FD-Frames an, mit Bit-Stuffing und CRC-Prüfung, und wurde an der Sonde dekodiert. Ziehen Sie, um die Datenrate zu ändern.",
+  ar: "وصل هذا العنوان كإطارات ISO CAN FD حقيقية، مع حشو البتات وفحص CRC، وفُكّ ترميزه عند المسبار. اسحب لتغيير معدل البيانات." }[lang];
+const rateL = { en: "Data phase", de: "Datenphase", ar: "طور البيانات" }[lang];
+---
+<section class="sh" data-signal-hero>
+  <div class="wrap top">
+    <p class="eyebrow e"><span class="led" aria-hidden="true"></span>{H.eyebrow}</p>
+    <h1 aria-label={H.headline}>{chars.map((c) => <span class="ch" data-c={c} aria-hidden="true">{c}</span>)}</h1>
+  </div>
+  <div class="scope"><canvas aria-hidden="true"></canvas></div>
+  <div class="wrap under">
+    <p class="cap">{cap}</p>
+    <div class="ctl mono">
+      <label>{rateL} <input type="range" min="1" max="8" step="1" value="2" aria-label={rateL} /> <b data-rate>2 Mbit/s</b></label>
+      <span class="stat" data-stat></span>
+    </div>
+  </div>
+  <div class="wrap pitch">
+    <p class="lead">{H.sub}</p>
+    <div class="side">
+      <ul class="facts">{H.facts.map((f) => <li>{f}</li>)}</ul>
+      <div class="ctas">
+        <a class="btn primary" href={base + path(lang, "/cv")}>{H.cta_cv}</a>
+        <a class="btn" href="#systems">{H.cta_systems} <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { signalHero } from "../scripts/signalhero.js";
+  document.querySelectorAll("[data-signal-hero]").forEach((r) => signalHero(r));
+</script>
+
+<style>
+  .sh { padding-top: clamp(28px, 5vw, 64px); }
+  .e { display: flex; align-items: center; gap: 8px; color: var(--fg-secondary); font-family: var(--f-body); font-size: 13.5px; margin-bottom: 18px; }
+  h1 { font-size: clamp(40px, 7.4vw, 104px); line-height: .98; letter-spacing: -.045em; font-weight: 600; max-width: 13ch; }
+  :root[lang="ar"] h1 { line-height: 1.25; letter-spacing: 0; max-width: 16ch; }
+  :root[lang="de"] h1 { max-width: 16ch; hyphens: manual; }
+  .ch { opacity: .12; transition: opacity .18s var(--ease), color .6s var(--ease); }
+  .ch.on { opacity: 1; color: var(--accent-primary); }
+  :global(.done) .ch.on { color: var(--fg-primary); }
+  .scope { margin-top: clamp(20px, 3vw, 36px); border-block: 1px solid var(--border-hairline); background: color-mix(in srgb, var(--bg-subtle) 55%, transparent); }
+  .scope canvas { display: block; width: 100%; height: clamp(150px, 16vw, 210px); }
+  .under { display: flex; justify-content: space-between; align-items: center; gap: 12px 32px; flex-wrap: wrap; padding-block: 12px 0; }
+  .cap { font-size: 13px; color: var(--fg-muted); max-width: 70ch; }
+  .ctl { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--fg-secondary); flex-wrap: wrap; }
+  .ctl label { display: inline-flex; align-items: center; gap: 8px; }
+  .ctl input { accent-color: var(--accent-primary); width: 120px; }
+  .ctl b { font-weight: 500; color: var(--fg-primary); min-width: 64px; }
+  .stat { color: var(--fg-muted); direction: ltr; unicode-bidi: isolate; }
+  .pitch { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px; padding-block: clamp(32px, 5vw, 56px); }
+  .lead { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.6; color: var(--fg-secondary); }
+  .side { display: grid; gap: 20px; align-content: start; }
+  .facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-hairline); }
+  .facts li { font-size: 13.5px; padding: 9px 0; border-bottom: 1px solid var(--border-hairline); }
+  .ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+  @media (max-width: 900px) { .pitch { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+  @media (prefers-reduced-motion: reduce) { .ch { opacity: 1; } }
+</style>
