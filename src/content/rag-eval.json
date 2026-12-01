@@ -1,5 +1,5 @@
 {
- "measured": "2026-11-30",
+ "measured": "2026-12-01",
  "endpoint": "https://moutazm.com/api/ask",
  "vectors": true,
  "all": {
@@ -22,7 +22,7 @@
   "recall5": 1,
   "mrr": 1
  },
- "embedMsMedian": 92,
+ "embedMsMedian": 107,
  "retrieveMsMedian": 0,
  "rows": [
   {
@@ -32,11 +32,11 @@
    "top": [
     "job0",
     "diag-agent:summary",
-    "about",
+    "diag-agent:plain",
     "skills1",
     "moutaz-home:evidence"
    ],
-   "embedMs": 154,
+   "embedMs": 130,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -51,7 +51,7 @@
     "about",
     "home-rag:learned"
    ],
-   "embedMs": 165,
+   "embedMs": 115,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -60,13 +60,13 @@
    "q": "How do you know your backups actually work?",
    "rank": 1,
    "top": [
+    "moutaz-home:plain",
     "moutaz-home:evidence",
     "moutaz-home:decisions",
     "skills2",
-    "about",
-    "moutaz-home:learned"
+    "about"
    ],
-   "embedMs": 92,
+   "embedMs": 74,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -76,12 +76,12 @@
    "rank": 1,
    "top": [
     "paperless-ai:summary",
+    "paperless-ai:plain",
     "paperless-ai:decisions",
     "paperless-ai:learned",
-    "diag-agent:evidence",
-    "skills3"
+    "home-rag:plain"
    ],
-   "embedMs": 99,
+   "embedMs": 107,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -90,13 +90,13 @@
    "q": "What happens when one of your services goes down at night?",
    "rank": 1,
    "top": [
+    "diag-agent:plain",
     "diag-agent:summary",
+    "moutaz-home:plain",
     "moutaz-home:decisions",
-    "moutaz-home:evidence",
-    "moutaz-home:learned",
-    "can-tools:learned"
+    "moutaz-home:evidence"
    ],
-   "embedMs": 75,
+   "embedMs": 162,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -106,12 +106,12 @@
    "rank": 1,
    "top": [
     "can-tools:summary",
+    "can-tools:plain",
     "job0",
     "skills0",
-    "can-tools:learned",
-    "can-tools:decisions"
+    "can-tools:learned"
    ],
-   "embedMs": 88,
+   "embedMs": 99,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -121,12 +121,12 @@
    "rank": 1,
    "top": [
     "languages",
+    "home-rag:plain",
+    "guarded-agent-template:plain",
     "now",
-    "home-rag:summary",
-    "about",
-    "home-rag:decisions"
+    "home-rag:summary"
    ],
-   "embedMs": 103,
+   "embedMs": 75,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -137,11 +137,11 @@
    "top": [
     "home-rag:learned",
     "home-rag:summary",
+    "home-rag:plain",
     "edu0",
-    "now",
-    "home-rag:decisions"
+    "now"
    ],
-   "embedMs": 95,
+   "embedMs": 107,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -151,12 +151,12 @@
    "rank": 1,
    "top": [
     "guarded-agent-template:learned",
-    "guarded-agent-template:decisions",
     "guarded-agent-template:summary",
-    "whatsapp-agent-kit:summary",
-    "paperless-ai:decisions"
+    "guarded-agent-template:decisions",
+    "guarded-agent-template:plain",
+    "whatsapp-agent-kit:summary"
    ],
-   "embedMs": 92,
+   "embedMs": 124,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -166,10 +166,10 @@
    "rank": 1,
    "top": [
     "contact",
+    "home-rag:plain",
     "about",
     "moutaz-home:summary",
-    "now",
-    "home-rag:summary"
+    "moutaz-home:plain"
    ],
    "embedMs": 91,
    "retrieveMs": 0,
@@ -182,11 +182,11 @@
    "top": [
     "whatsapp-agent-kit:summary",
     "whatsapp-agent-kit:learned",
+    "whatsapp-agent-kit:plain",
     "whatsapp-agent-kit:decisions",
-    "guarded-agent-template:summary",
-    "guarded-agent-template:decisions"
+    "guarded-agent-template:summary"
    ],
-   "embedMs": 71,
+   "embedMs": 116,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -201,7 +201,7 @@
     "languages",
     "whatsapp-agent-kit:decisions"
    ],
-   "embedMs": 70,
+   "embedMs": 150,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -213,10 +213,10 @@
     "about",
     "skills0",
     "job0",
-    "now",
-    "contact"
+    "can-tools:plain",
+    "now"
    ],
-   "embedMs": 380,
+   "embedMs": 89,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -227,11 +227,11 @@
    "top": [
     "diag-agent:summary",
     "diag-agent:decisions",
+    "diag-agent:plain",
     "diag-agent:learned",
-    "diag-agent:evidence",
-    "moutaz-home:summary"
+    "diag-agent:evidence"
    ],
-   "embedMs": 96,
+   "embedMs": 88,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -242,11 +242,11 @@
    "top": [
     "skills1",
     "job0",
+    "can-tools:plain",
     "can-tools:summary",
-    "can-tools:learned",
-    "about"
+    "can-tools:learned"
    ],
-   "embedMs": 79,
+   "embedMs": 65,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -256,12 +256,12 @@
    "rank": 1,
    "top": [
     "pi-n8n-ai-stack:summary",
+    "pi-n8n-ai-stack:plain",
     "pi-n8n-ai-stack:learned",
     "pi-n8n-ai-stack:decisions",
-    "skills3",
-    "now"
+    "skills3"
    ],
-   "embedMs": 89,
+   "embedMs": 116,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -272,11 +272,11 @@
    "top": [
     "contact",
     "whatsapp-agent-kit:summary",
-    "diag-agent:summary",
-    "home-rag:decisions",
-    "home-rag:summary"
+    "whatsapp-agent-kit:plain",
+    "home-rag:plain",
+    "diag-agent:summary"
    ],
-   "embedMs": 103,
+   "embedMs": 98,
    "retrieveMs": 0,
    "vectors": true
   },
@@ -288,10 +288,10 @@
     "home-rag:learned",
     "home-rag:summary",
     "edu0",
-    "home-rag:decisions",
-    "now"
+    "home-rag:plain",
+    "home-rag:decisions"
    ],
-   "embedMs": 83,
+   "embedMs": 120,
    "retrieveMs": 0,
    "vectors": true
   }
