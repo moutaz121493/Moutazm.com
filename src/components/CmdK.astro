@@ -278,6 +278,7 @@ const groups = [
     }
 
     function openCmdk() {
+      document.querySelector("header.site")?.classList.remove("open");
       if (dlg!.open) { dlg!.close(); return; }
       input.value = "";
       filter();
@@ -375,8 +376,8 @@ const groups = [
   .ck-esc { font-size: 10.5px; padding: 3px 7px; border-radius: var(--r-xs); border: 1px solid var(--border-hairline); background: var(--bg-subtle); color: var(--fg-secondary); cursor: pointer; }
   .ck-esc:hover { color: var(--fg-primary); border-color: var(--border-strong); }
 
-  .ck-list { overflow-y: auto; padding: 8px; display: grid; gap: 8px; align-content: start; }
-  .ck-group { display: grid; gap: 2px; }
+  .ck-list { overflow-y: auto; overflow-x: hidden; padding: 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+  .ck-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
   .ck-group[hidden], .ck-item[hidden], .ck-empty[hidden] { display: none; }
   .ck-gh { font-size: 10.5px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px 4px; }
   :global(:root[lang="ar"]) .ck-gh { font-family: var(--f-body); font-size: 12px; letter-spacing: 0; }
@@ -396,5 +397,6 @@ const groups = [
   .ck-empty { padding: 24px 12px; text-align: center; font-size: 13.5px; color: var(--fg-muted); }
 
   .ck-foot { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--border-hairline); background: var(--bg-canvas); font-size: 11px; color: var(--fg-muted); }
+  @media (max-width: 760px) { .ck-in { font-size: 16px; } }
   @media (max-width: 560px) { .ck-clock { display: none; } .ck-foot span:last-child { display: none; } }
 </style>

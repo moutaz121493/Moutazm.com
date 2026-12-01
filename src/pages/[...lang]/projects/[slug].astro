@@ -28,7 +28,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const next = projects[(i + 1) % projects.length];
 const prev = projects[(i - 1 + projects.length) % projects.length];
 const tools = [].concat(p.tool || []);
-const AI_SLUGS = new Set(["home-rag", "diag-agent", "paperless-ai", "guarded-agent-template", "whatsapp-agent-kit", "pi-n8n-ai-stack"]);
+const AI_SLUGS = new Set(["home-rag", "diag-agent", "paperless-ai", "guarded-agent-template", "whatsapp-agent-kit", "pi-n8n-ai-stack", "can-tools"]);
 const hasAi3d = AI_SLUGS.has(p.slug);
 const ev = c.evidence;
 const Q = { en: (x) => `What problem does "${x}" solve, and how is it built?`, de: (x) => `Welches Problem löst „${x}“, und wie ist es gebaut?`, ar: (x) => `ما المشكلة التي يحلّها «${x}»، وكيف بُني؟` }[lang];

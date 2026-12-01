@@ -1,5 +1,5 @@
 # 0002 — Cinematic 3D hero: the ECU board
-Date: 2026-12-01 · Status: accepted, live since 2026-12-01
+Date: 2026-12-01 · Status: superseded by 0005-zero-lag-kinetic3d-and-mobile.md (2026-12-01)
 
 ## Context
 Owner asked for a "very professional, iPhone-like, cinematic" view with 3D, and chose the automotive ECU board as the

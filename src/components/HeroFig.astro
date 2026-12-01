@@ -198,9 +198,15 @@ const UI = {
       return (clientX - r.left) / r.width;
     }
 
-    let raf = 0, lastX: number | null = null;
+    let raf = 0, lastX: number | null = null, pDown = false, startX = 0, startY = 0;
+    body?.addEventListener("pointerdown", (e) => {
+      pDown = true; startX = e.clientX; startY = e.clientY;
+    }, { passive: true });
     body?.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch") {
+        if (!pDown) return;
+        if (Math.abs(e.clientY - startY) > Math.abs(e.clientX - startX) * 1.2) return;
+      }
       lastX = e.clientX;
       if (!raf) raf = requestAnimationFrame(() => {
         raf = 0;
@@ -209,8 +215,11 @@ const UI = {
           if (r !== null) setRatio(r);
         }
       });
-    });
-    body?.addEventListener("pointerleave", () => { lastX = null; clearScrub(); });
+    }, { passive: true });
+    const endTouch = () => { pDown = false; };
+    body?.addEventListener("pointerup", endTouch, { passive: true });
+    body?.addEventListener("pointercancel", endTouch, { passive: true });
+    body?.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") { lastX = null; clearScrub(); } });
     body?.addEventListener("click", (e) => {
       const r = ratioFromClientX((e as MouseEvent).clientX);
       if (r !== null) setRatio(r);
@@ -244,7 +253,7 @@ const UI = {
   .hf.scrub .hf-t-main { color: var(--accent-primary); }
   .hf-t-hint { font-family: var(--f-body); font-size: 11.5px; color: var(--fg-muted); }
 
-  .hf-body { position: relative; overflow: hidden; cursor: crosshair; outline: none; }
+  .hf-body { position: relative; overflow: hidden; cursor: crosshair; outline: none; touch-action: pan-y; }
   .hf-body:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-primary); }
   .hf-lane { display: grid; grid-template-columns: 150px minmax(0, 1fr) 132px; align-items: center; gap: 20px; padding: 18px 20px; }
   .hf-lane + .hf-lane { border-top: 1px dashed var(--border-hairline); }

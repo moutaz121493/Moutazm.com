@@ -253,39 +253,78 @@ const DATA: Record<string, Record<string, ProjCopy>> = {
       ],
     },
   },
+  "can-tools": {
+    en: {
+      faultTitle: "Single-bit flip rejected by CRC-17/21 & error frame",
+      faultDesc: "Corrupted bit on the twisted-pair differential bus triggers an active error flag and clean retransmission (1,000/1,000 faults caught).",
+      faultMetric: "1,000 / 1,000 faults caught",
+      stages: [
+        ["01 · M_CAN CONTROLLER", "Automotive MCU bit-timing & TDC setup", "Configures nominal (500 kbit/s) and FD data phase (2–8 Mbit/s) with integer-exact prescaler & TSEG splits.", "91 / 91 C99 CI"],
+        ["02 · TRANSCEIVER & 120Ω", "TXD/RXD converted to differential voltage", "Drives CAN_H (3.5V) and CAN_L (1.5V) dominant split across the 120 Ω terminated twisted pair.", "ΔV = 2.0 V"],
+        ["03 · TWISTED-PAIR BUS", "Dynamic + fixed bit stuffing & BRS switch", "Switches bit rate at the BRS sample point and inserts Gray-coded stuff count + CRC-17/21.", "ISO 11898-1"],
+        ["04 · CONFORMANCE PROBE", "Bit-exact verification against ISO 16845-1", "Verified across 1,000 seeded frames between two JS encoders and an independent Python reference.", "1,000 / 1,000"],
+      ],
+    },
+    de: {
+      faultTitle: "Einzelbitfehler durch CRC-17/21 & Error-Frame erkannt",
+      faultDesc: "Ein gekipptes Bit auf der verdrillten Zweidrahtleitung löst ein aktives Error-Flag und die Neuübertragung aus.",
+      faultMetric: "1.000 / 1.000 Fehler erkannt",
+      stages: [
+        ["01 · M_CAN-CONTROLLER", "Automotive-MCU Bit-Timing & TDC", "Konfiguriert Arbitrierungs- (500 kbit/s) und FD-Datenphase (2–8 Mbit/s) integer-exakt.", "91 / 91 C99-CI"],
+        ["02 · TRANSCEIVER & 120Ω", "Umsetzung auf Differenzspannung", "Treibt CAN_H (3,5 V) und CAN_L (1,5 V) über die mit 120 Ω terminierte Zweidrahtleitung.", "ΔV = 2,0 V"],
+        ["03 · ZWEIDRAHT-BUS", "Dynamisches/festes Stuffing & BRS", "Schaltet am BRS-Sample-Point die Bitrate um und schützt den Frame per CRC-17/21.", "ISO 11898-1"],
+        ["04 · KONFORMITÄTS-PROBE", "Bitgenauer Abgleich nach ISO 16845-1", "Geprüft über 1.000 Frames zwischen zwei JS-Encodern und einer separaten Python-Referenz.", "1.000 / 1.000"],
+      ],
+    },
+    ar: {
+      faultTitle: "كشف خطأ البت الواحد عبر CRC وإطار الخطأ",
+      faultDesc: "انقلاب بت واحد على الزوج المجدول يطلق علم خطأ نشط وإعادة إرسال فورية (كشف 1,000 من 1,000 خطأ).",
+      faultMetric: "كشف 1,000 / 1,000 خطأ",
+      stages: [
+        ["01 · متحكم M_CAN", "ضبط توقيت البتات وتعويض التأخير TDC", "تهيئة مرحلة التحكيم (500 kbit/s) ومرحلة بيانات FD بدقة الأعداد الصحيحة.", "91 / 91 فحص C99"],
+        ["02 · المرسل والمقاومة 120Ω", "تحويل الإشارة إلى جهد تفاضلي", "توليد فرق جهد 2.0V بين CAN_H (3.5V) و CAN_L (1.5V) عبر خط منتهٍ بمقاومة 120Ω.", "ΔV = 2.0 V"],
+        ["03 · الزوج المجدول", "حشو البتات وتبديل السرعة BRS", "تبديل سرعة النقل عند نقطة العيّنة وحماية الإطار عبر CRC-17/21.", "ISO 11898-1"],
+        ["04 · مسبار المطابقة", "تحقق بتّاً ببت وفق ISO 16845-1", "مقارنة متطابقة عبر 1,000 إطار عشوائي بين مُرمّزين في المتصفح ومُرمّز Python مستقل.", "1,000 / 1,000"],
+      ],
+    },
+  },
+};
+
+const KIND_MAP: Record<string, string> = {
+  "home-rag": "rag",
+  "diag-agent": "ops",
+  "pi-n8n-ai-stack": "ops",
+  "paperless-ai": "doc",
+  "guarded-agent-template": "agent",
+  "whatsapp-agent-kit": "agent",
+  "can-tools": "ecu",
 };
 
 const P = DATA[slug]?.[lang] || DATA[slug]?.en || DATA["home-rag"].en;
+const sceneKind = KIND_MAP[slug] || "rag";
 ---
-<figure class="fig aic" data-aic data-slug={slug} data-stages={JSON.stringify(P)} data-ui={JSON.stringify(UI)}>
+<figure class="fig aic gl-on" data-aic data-kind={sceneKind} data-stages={JSON.stringify(P)} data-ui={JSON.stringify(UI)}>
   <figcaption class="aic-top">
     <span>{UI.fig}</span>
     <span class="aic-hint">{UI.orbit}</span>
   </figcaption>
 
-  <div class="aic-stage">
-    <img
-      class="aic-poster"
-      src={`${base}/ai-cine/${slug}.webp`}
-      alt={P.stages[0][1]}
-      width="1200"
-      height="675"
-      loading="lazy"
-      decoding="async"
-    />
-    <canvas class="aic-gl" aria-hidden="true"></canvas>
-    <div class="aic-scrim" aria-hidden="true"></div>
+  <div class="aic-view">
+    <div class="aic-stage">
+      <canvas class="aic-gl" aria-hidden="true"></canvas>
+      <div class="aic-scrim" aria-hidden="true"></div>
 
-    <!-- Top HUD: Fault/Guardrail Simulation Switch + Auto-Cruise -->
-    <div class="aic-hud-top">
-      <button type="button" class="aic-sw" role="switch" aria-checked="false" data-aic-fault>
-        <span class="sw-track" aria-hidden="true"><span class="sw-thumb"></span></span>
-        <span class="sw-lbl"><i aria-hidden="true"></i><span data-sw-txt>{UI.faultOff}</span></span>
-      </button>
-      <button type="button" class="aic-auto mono on" data-aic-auto aria-pressed="true">{UI.autoOn}</button>
+      <!-- Top HUD: Fault/Guardrail Simulation Switch + Auto-Cruise -->
+      <div class="aic-hud-top">
+        <button type="button" class="aic-sw" role="switch" aria-checked="false" data-aic-fault>
+          <span class="sw-track" aria-hidden="true"><span class="sw-thumb"></span></span>
+          <span class="sw-lbl"><i aria-hidden="true"></i><span data-sw-txt>{UI.faultOff}</span></span>
+        </button>
+        <button type="button" class="aic-auto mono on" data-aic-auto aria-pressed="true">{UI.autoOn}</button>
+      </div>
     </div>
 
-    <!-- Overlay Stage Readout Card -->
+    <!-- Stage Readout Card (overlay on desktop, clean dedicated deck below canvas on phones) -->
     <div class="aic-caption" aria-live="polite">
       <div class="aic-kicker mono">
         <span data-aic-code>{P.stages[0][0]}</span>
@@ -314,13 +353,12 @@ const P = DATA[slug]?.[lang] || DATA[slug]?.en || DATA["home-rag"].en;
 </figure>
 
 <script>
-  import type { AiSlug } from "../scripts/ai3d.ts";
+  import { mountKinetic3d, type SceneKind } from "../scripts/kinetic3d.ts";
 
   document.querySelectorAll<HTMLElement>("[data-aic]").forEach((root) => {
-    const slug = (root.dataset.slug || "home-rag") as AiSlug;
+    const kind = (root.dataset.kind || "rag") as SceneKind;
     const P = JSON.parse(root.dataset.stages || "{}");
     const UI = JSON.parse(root.dataset.ui || "{}");
-    const stage = root.querySelector<HTMLElement>(".aic-stage")!;
     const canvas = root.querySelector<HTMLCanvasElement>("canvas.aic-gl")!;
     const tabs = [...root.querySelectorAll<HTMLButtonElement>(".aic-tab")];
     const faultBtn = root.querySelector<HTMLButtonElement>("[data-aic-fault]");
@@ -397,45 +435,20 @@ const P = DATA[slug]?.[lang] || DATA[slug]?.en || DATA["home-rag"].en;
 
     syncUi();
 
-    // Load Three.js scene on capable desktops when near viewport (or immediately in #ai-poster=<slug> export mode)
-    const forcePoster = location.hash.startsWith("#ai-poster=");
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-    const canGl =
-      forcePoster ||
-      (matchMedia("(pointer: fine) and (min-width: 900px)").matches &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-        !nav.connection?.saveData &&
-        (nav.deviceMemory ?? 8) >= 4 &&
-        !!document.createElement("canvas").getContext("webgl2"));
-
-    let booted = false;
-    const boot = async () => {
-      if (booted) return;
-      booted = true;
-      await document.fonts.load('500 28px "IBM Plex Mono"').catch(() => {});
-      const { initAi3d } = await import("../scripts/ai3d.ts");
-      initAi3d({
-        canvas,
-        stage,
-        slug,
-        getChapter: () => ch,
-        getFault: () => fault,
-        onReady: () => root.classList.add("gl-on"),
-      });
-    };
-
-    if (forcePoster) {
-      boot();
-    } else {
-      const io = new IntersectionObserver(
-        ([e]) => {
-          inView = e.isIntersecting;
-          if (e.isIntersecting && canGl) boot();
-        },
-        { rootMargin: "280px" },
-      );
-      io.observe(root);
-    }
+    // Runs natively at 60/120 fps on both phone and desktop browsers (< 6 kB engine, pauses off-screen)
+    const io = new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+      },
+      { rootMargin: "120px" },
+    );
+    io.observe(root);
+    mountKinetic3d({
+      canvas,
+      kind,
+      getChapter: () => ch,
+      getFault: () => fault,
+    });
   });
 </script>
 
@@ -460,18 +473,16 @@ const P = DATA[slug]?.[lang] || DATA[slug]?.en || DATA["home-rag"].en;
   }
   .aic-hint { font-family: var(--f-body); font-size: 11.5px; color: #7e8b9d; letter-spacing: 0; }
 
+  .aic-view { position: relative; }
   .aic-stage {
     position: relative;
     height: clamp(320px, 44vw, 460px);
     overflow: hidden;
     background: radial-gradient(110% 90% at 62% 38%, #0e1726 0%, #070b12 58%, #05070b 100%);
   }
-  .aic-poster, .aic-gl, .aic-scrim { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .aic-poster { object-fit: cover; transition: opacity .6s var(--ease); }
-  .aic.gl-on .aic-poster { opacity: 0; pointer-events: none; }
-  .aic-gl { opacity: 0; transition: opacity .7s var(--ease); cursor: grab; }
+  .aic-gl, .aic-scrim { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .aic-gl { cursor: grab; touch-action: pan-y; }
   .aic-gl:active { cursor: grabbing; }
-  .aic.gl-on .aic-gl { opacity: 1; }
   .aic-scrim {
     pointer-events: none;
     background:
@@ -535,9 +546,16 @@ const P = DATA[slug]?.[lang] || DATA[slug]?.en || DATA["home-rag"].en;
     .aic-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .aic-stage { height: 340px; }
   }
+  @media (max-width: 680px) {
+    .aic-stage { height: 248px; }
+    .aic-scrim { background: linear-gradient(180deg, rgba(5, 7, 11, .55) 0%, rgba(5, 7, 11, 0) 32%); }
+    .aic-caption {
+      position: static; max-width: none; padding: 14px 16px 16px;
+      background: #080c14; border-top: 1px solid #1b2330; pointer-events: auto;
+    }
+  }
   @media (max-width: 480px) {
     .aic-tabs { grid-template-columns: minmax(0, 1fr); }
-    .aic-stage { height: 360px; }
   }
   @media (pointer: coarse) {
     .aic-sw, .aic-auto, .aic-tab { min-height: 44px; }
