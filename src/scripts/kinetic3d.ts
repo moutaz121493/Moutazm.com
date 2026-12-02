@@ -55,16 +55,22 @@ export function mountKinetic3d(opts: KineticOpts) {
   if (!ctx) return;
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let w = 1, h = 1, dpr = 1;
+  let w = 1, h = 1, dpr = 1, ready = false;
 
   function resize() {
     const r = cv.getBoundingClientRect();
     w = Math.max(1, Math.round(r.width));
     h = Math.max(1, Math.round(r.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
-    if (reduce) drawFrame(0.016);
+    const nw = Math.round(w * dpr);
+    const nh = Math.round(h * dpr);
+    if (cv.width !== nw || cv.height !== nh) {
+      cv.width = nw;
+      cv.height = nh;
+      if (ready) drawFrame(0.016);
+    } else if (ready && reduce) {
+      drawFrame(0.016);
+    }
   }
 
   // Camera presets [yaw, pitch, zoom]
@@ -184,8 +190,16 @@ export function mountKinetic3d(opts: KineticOpts) {
     return { x: x1, y: y2, z: z2, sx: w * 0.5 + x1 * scale, sy: h * 0.5 + yOff - y2 * scale, depth, scale };
   }
 
+  // Exact horizontal Separating-Plane (BSP) depth bias: prevents wide baseplates/lids from ever clipping components across 360° yaw
+  function bspBelow(ySplit: number, mag = 28): number {
+    return CAM_DIST * sp > ySplit ? mag : -mag;
+  }
+  function bspAbove(ySplit: number, mag = 12): number {
+    return CAM_DIST * sp > ySplit ? -mag : mag;
+  }
+
   // Push a lit 3D polygon with exact perspective back-face culling & Lambertian/rim shading
-  function pushFace(verts: V3[], baseRgb: RGB, alpha = 1, edgeCol?: string, doubleSided = false) {
+  function pushFace(verts: V3[], baseRgb: RGB, alpha = 1, edgeCol?: string, doubleSided = false, zBias = 0) {
     const cPts = verts.map((v) => project(v[0], v[1], v[2]));
     const p0 = cPts[0], p1 = cPts[1], p2 = cPts[2];
     const cross2d = (p1.sx - p0.sx) * (p2.sy - p0.sy) - (p1.sy - p0.sy) * (p2.sx - p0.sx);
@@ -214,7 +228,7 @@ export function mountKinetic3d(opts: KineticOpts) {
     const stroke = edgeCol || `rgba(${Math.min(255, r + 38)},${Math.min(255, g + 44)},${Math.min(255, b + 54)},${(0.45 * alpha).toFixed(2)})`;
     queue.push({
       k: "poly",
-      z: zAvg,
+      z: zAvg + zBias,
       pts: cPts.map((p) => [p.sx, p.sy]),
       fill,
       stroke,
@@ -223,16 +237,16 @@ export function mountKinetic3d(opts: KineticOpts) {
   }
 
   // Solid 6-face 3D box (CCW outward winding on all 6 faces — mathematically watertight at 360°!)
-  function addBox(cx: number, cy0: number, cz: number, bw: number, bh: number, bd: number, rgb: RGB, edgeCol?: string, alpha = 1) {
+  function addBox(cx: number, cy0: number, cz: number, bw: number, bh: number, bd: number, rgb: RGB, edgeCol?: string, alpha = 1, zBias = 0) {
     const x0 = cx - bw * 0.5, x1 = cx + bw * 0.5;
     const y0 = cy0 - bh * 0.5, y1 = cy0 + bh * 0.5;
     const z0 = cz - bd * 0.5, z1 = cz + bd * 0.5;
-    pushFace([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], rgb, alpha, edgeCol); // +Z front
-    pushFace([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], rgb, alpha, edgeCol); // -Z back
-    pushFace([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], rgb, alpha, edgeCol); // +X right
-    pushFace([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], rgb, alpha, edgeCol); // -X left
-    pushFace([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], rgb, alpha, edgeCol); // +Y top
-    pushFace([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], rgb, alpha, edgeCol); // -Y bottom
+    pushFace([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], rgb, alpha, edgeCol, false, zBias); // +Z front
+    pushFace([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], rgb, alpha, edgeCol, false, zBias); // -Z back
+    pushFace([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], rgb, alpha, edgeCol, false, zBias); // +X right
+    pushFace([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], rgb, alpha, edgeCol, false, zBias); // -X left
+    pushFace([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], rgb, alpha, edgeCol, false, zBias); // +Y top
+    pushFace([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], rgb, alpha, edgeCol, false, zBias); // -Y bottom
   }
 
   // Solid 8-face 3D Octahedron crystal (rotates around Y by spin)
@@ -275,10 +289,10 @@ export function mountKinetic3d(opts: KineticOpts) {
     }
   }
 
-  function addSeg(a: V3, b: V3, col: string, lw = 1.2) {
+  function addSeg(a: V3, b: V3, col: string, lw = 1.2, zBias = 0) {
     const pa = project(a[0], a[1], a[2]);
     const pb = project(b[0], b[1], b[2]);
-    queue.push({ k: "seg", z: (pa.depth + pb.depth) * 0.5, x0: pa.sx, y0: pa.sy, x1: pb.sx, y1: pb.sy, col, lw });
+    queue.push({ k: "seg", z: (pa.depth + pb.depth) * 0.5 + zBias, x0: pa.sx, y0: pa.sy, x1: pb.sx, y1: pb.sy, col, lw });
   }
 
   function addOrb(p: V3, rPx: number, col: string, glow = true) {
@@ -307,7 +321,7 @@ export function mountKinetic3d(opts: KineticOpts) {
     const q = project(p[0], p[1], p[2]);
     ctx!.font = '500 10px "IBM Plex Mono", ui-monospace, monospace';
     const tw = ctx!.measureText(text).width + 12;
-    const minY = w < 520 ? 84 : 52;
+    const minY = 22;
     const bx = Math.max(10 + tw / 2, Math.min(w - 10 - tw / 2, q.sx));
     let by = Math.max(minY, Math.min(h - 26, q.sy));
     for (const prev of placedTags) {
@@ -339,7 +353,7 @@ export function mountKinetic3d(opts: KineticOpts) {
   }
 
   // Rounded-corner horizontal 3D smoked-glass / halo sheet (user-ref-05.jpg signature!)
-  function addRoundedSheet(y: number, sw: number, sd: number, rad: number, rgb: RGB, alpha: number, rimCol: string, rimLw = 1.25) {
+  function addRoundedSheet(y: number, sw: number, sd: number, rad: number, rgb: RGB, alpha: number, rimCol: string, rimLw = 1.25, zBias = 0, ox = 0, oz = 0) {
     const hw = sw * 0.5, hd = sd * 0.5, r = Math.min(rad, hw * 0.4, hd * 0.4);
     const corners: [number, number, number][] = [
       [hw - r, hd - r, 0],
@@ -351,15 +365,15 @@ export function mountKinetic3d(opts: KineticOpts) {
     for (const [cx, cz, a0] of corners) {
       for (let s = 0; s <= 4; s++) {
         const a = a0 + (s / 4) * (Math.PI * 0.5);
-        verts.push([cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]);
+        verts.push([ox + cx + Math.cos(a) * r, y, oz + cz + Math.sin(a) * r]);
       }
     }
     if (alpha > 0.01) {
-      pushFace(verts, rgb, alpha, rimCol, true);
+      pushFace(verts, rgb, alpha, rimCol, true, zBias);
     }
     for (let i = 0; i < verts.length; i++) {
       const nxt = verts[(i + 1) % verts.length];
-      addSeg(verts[i], nxt, rimCol, rimLw);
+      addSeg(verts[i], nxt, rimCol, rimLw, zBias);
     }
   }
 
@@ -488,64 +502,7 @@ export function mountKinetic3d(opts: KineticOpts) {
     };
   }
 
-  /* ---------- 2. ECU (can-tools ONLY): Shaded 3D Automotive PCB + QFP-64 MCU + Twisted Pair ---------- */
-  function buildEcu(t: number, fault: boolean, ex: number, spd: number) {
-    addFloorShadow(3.0, 2.2, -0.95 - ex * 0.3);
-    const yBoard = -0.32 - ex * 0.38;
-    const yChip = -0.06 + ex * 0.42;
-
-    // 4-Layer Matte Automotive Evaluation PCB Substrate
-    addBox(-0.72, yBoard, 0, 3.6, 0.18, 2.4, [16, 46, 36], "rgba(95,211,154,0.45)");
-    if (ex > 0.1) {
-      // Inner copper ground plane revealed during Explode 3D!
-      addBox(-0.72, (yBoard + yChip) * 0.5 - 0.06, 0, 3.4, 0.04, 2.2, [68, 52, 24], "rgba(242,184,75,0.45)", 0.85);
-    }
-
-    // U1: Bosch M_CAN Automotive QFP Microcontroller + Metallic Gull-Wing Leads
-    addBox(-1.52, yChip, -0.05, 1.24, 0.24, 1.24, [28, 35, 48], "rgba(186,202,224,0.55)");
-    addBox(-1.52, yChip + 0.14 + ex * 0.25, -0.05, 0.62, 0.05, 0.62, [52, 78, 118], C_ACC);
-    for (let i = -4; i <= 4; i++) {
-      const o = i * 0.12;
-      addSeg([-1.52 + o, yChip - 0.08, -0.68], [-1.52 + o, yBoard + 0.1, -0.82], "#cbd5e1", 1.2);
-      addSeg([-1.52 + o, yChip - 0.08, 0.58], [-1.52 + o, yBoard + 0.1, 0.72], "#cbd5e1", 1.2);
-      addSeg([-2.15, yChip - 0.08, -0.05 + o], [-2.29, yBoard + 0.1, -0.05 + o], "#cbd5e1", 1.2);
-    }
-
-    // U2: CAN FD Transceiver + 120 Ohm Termination Block
-    addBox(0.18, yChip - 0.04, 0.08, 0.68, 0.18, 0.52, [32, 42, 58], "rgba(131,181,255,0.55)");
-    addBox(0.84, yChip - 0.06, 0.08, 0.24, 0.14, 0.42, [84, 62, 28], C_WARN);
-    addSeg([-0.88, yBoard + 0.11, 0.02], [-0.18, yBoard + 0.11, 0.02], C_WARN, 1.8);
-    addSeg([-0.88, yBoard + 0.11, 0.14], [-0.18, yBoard + 0.11, 0.14], C_ACC, 1.8);
-
-    // True 3D Depth-Sorted Double-Helix Twisted-Pair Bus (CAN_H amber + CAN_L ice-blue)
-    const segs = 46;
-    let pH0: V3 | null = null, pL0: V3 | null = null;
-    for (let i = 0; i <= segs; i++) {
-      const u = i / segs;
-      const x = 1.0 + u * 2.35;
-      const ang = u * Math.PI * 5 - t * 2.4 * spd;
-      const rad = fault && u > 0.38 && u < 0.66 ? 0.38 : 0.23;
-      const pH: V3 = [x, -0.08 + Math.sin(ang) * rad, 0.08 + Math.cos(ang) * rad];
-      const pL: V3 = [x, -0.08 - Math.sin(ang) * rad, 0.08 - Math.cos(ang) * rad];
-      if (pH0 && pL0) {
-        addSeg(pH0, pH, fault && u > 0.4 ? C_FAULT : C_WARN, 2.2);
-        addSeg(pL0, pL, fault && u > 0.4 ? C_FAULT : C_ACC, 2.2);
-      }
-      pH0 = pH; pL0 = pL;
-    }
-
-    for (let k = 0; k < 4; k++) {
-      const u = (t * 0.48 * spd + k * 0.25) % 1;
-      addOrb([1.0 + u * 2.35, -0.08, 0.08], 4.2, fault && k === 1 ? C_FAULT : C_OK, true);
-    }
-
-    return () => {
-      drawTag([-1.52, yChip + 0.48 + ex * 0.25, -0.05], "U1 · BOSCH M_CAN", C_ACC);
-      drawTag([2.35, 0.46, 0.08], fault ? "✕ CRC-21 FAULT DETECTED" : "CAN_H / CAN_L · BRS FD", fault ? C_FAULT : C_OK);
-    };
-  }
-
-  // Helper: 12-edge 3D wireframe bounding box (for coordinate tensor spaces & optical frames)
+  // Helper: 12-edge 3D wireframe structural frame
   function addWireBox(cx: number, cy0: number, cz: number, bw: number, bh: number, bd: number, col: string, lw = 1) {
     const x0 = cx - bw * 0.5, x1 = cx + bw * 0.5;
     const y0 = cy0 - bh * 0.5, y1 = cy0 + bh * 0.5;
@@ -562,373 +519,419 @@ export function mountKinetic3d(opts: KineticOpts) {
     for (const [a, b] of edges) addSeg(c[a], c[b], col, lw);
   }
 
-  /* ---------- 3. RAG (home-rag): Grounded 5-Stage Hybrid Retrieval & Citation Optical Bench ---------- */
-  function buildRag(t: number, fault: boolean, ex: number, ch: number, ragFocus: "hyb" | "kw" = "hyb") {
-    const spX = 1 + ex * 0.22;
-    const yRail = -0.92 - ex * 0.18;
-    const vecMuted = fault || ragFocus === "kw";
-    addFloorShadow(3.5, 2.1, yRail - 0.18);
+  /* ---------- 2. ECU (04 · CAN FD ONLY): Grounded 4-Layer Automotive PCB + Seated QFP-64 + Differential Bus ---------- */
+  function buildEcu(t: number, fault: boolean, ex: number, spd: number) {
+    const yDeck = -0.44;
+    const bHalo = bspBelow(yDeck - 0.08, 34);
+    const bDeck = bspBelow(yDeck + 0.08, 28);
+    addFloorShadow(3.3, 2.3, yDeck - 0.36);
 
-    // 0. Grounded Anodized 3D Optical Bench Baseboard (anchors every stage — zero aimless floating!)
-    addBox(0, yRail, 0, 5.7 * spX, 0.12, 1.92, [16, 23, 35], "rgba(131,181,255,0.28)");
-    // Etched longitudinal bus rails along the optical bench surface
-    addSeg([-2.65 * spX, yRail + 0.07, 0.36], [2.65 * spX, yRail + 0.07, 0.36], fault ? "rgba(255,107,107,0.22)" : vecMuted ? "rgba(148,166,190,0.12)" : "rgba(95,211,154,0.25)", 1.1);
-    addSeg([-2.65 * spX, yRail + 0.07, -0.36], [2.65 * spX, yRail + 0.07, -0.36], fault ? "rgba(255,107,107,0.22)" : "rgba(131,181,255,0.25)", 1.1);
+    // Copper-rimmed halo + 4-layer matte dark-emerald/obsidian automotive PCB (BSP-separated below components!)
+    addRoundedSheet(yDeck - 0.12, 3.86, 2.48, 0.22, [38, 28, 12], 0.10, fault ? C_FAULT : "rgba(255,176,66,0.52)", 1.9, bHalo, -0.18, 0);
+    addBox(-0.18, yDeck, 0, 3.76, 0.16, 2.38, [14, 34, 28], "rgba(85,214,194,0.48)", 1, bDeck);
 
-    // STAGE 1 (x = -2.45 -> -1.72): 3-Language Query Ingress (AR / DE / EN) + Pre-LLM Guardrail Airlock
-    const xIn = -2.48 * spX;
-    const xGate = -1.72 * spX;
-    addBox(xIn, yRail + 0.14, 0, 0.46, 0.16, 0.92, [24, 34, 50], "rgba(148,166,190,0.38)");
-    const langCols = [C_WARN, C_ACC, "#e2e8f0"]; // AR (amber), DE (blue), EN (ice-white)
-    for (let li = 0; li < 3; li++) {
-      const ly = 0.26 - li * 0.26;
-      const activeLane = Math.floor(t * 1.2) % 3 === li;
-      addBox(xIn, ly, (li - 1) * 0.22, 0.36, 0.14, 0.18, activeLane ? [44, 62, 88] : [24, 32, 46], langCols[li]);
-      addSeg([xIn + 0.18, ly, (li - 1) * 0.22], [xGate - 0.06, ly * 0.55, 0], fault ? "rgba(255,107,107,0.55)" : langCols[li], activeLane ? 1.6 : 1.0);
+    // 4 Milled Brass Corner Mounting Standoffs
+    [[-1.84, -1.02], [1.48, -1.02], [1.48, 1.02], [-1.84, 1.02]].forEach(([sx, sz]) => {
+      addBox(sx, yDeck + 0.11, sz, 0.14, 0.06, 0.14, [78, 64, 34], C_WARN);
+    });
+
+    // U1: Bosch M_CAN QFP-64 Microcontroller SEATED firmly on the PCB (zero floating stilts!)
+    const xMcu = -0.92, zMcu = -0.04, yPkg = yDeck + 0.16;
+    addBox(xMcu, yPkg, zMcu, 1.16, 0.16, 1.16, [24, 30, 40], "rgba(190,206,228,0.55)");
+    // Realistic short SMD gull-wing leads on all 4 sides seated onto PCB pads
+    for (let i = -4; i <= 4; i++) {
+      const o = i * 0.11;
+      addSeg([xMcu + o, yPkg - 0.04, zMcu - 0.59], [xMcu + o, yDeck + 0.09, zMcu - 0.70], "#cbd5e1", 1.25);
+      addSeg([xMcu + o, yPkg - 0.04, zMcu + 0.59], [xMcu + o, yDeck + 0.09, zMcu + 0.70], "#cbd5e1", 1.25);
+      addSeg([xMcu - 0.59, yPkg - 0.04, zMcu + o], [xMcu - 0.70, yDeck + 0.09, zMcu + o], "#cbd5e1", 1.25);
+      addSeg([xMcu + 0.59, yPkg - 0.04, zMcu + o], [xMcu + 0.70, yDeck + 0.09, zMcu + o], "#cbd5e1", 1.25);
+    }
+    // Explode smoothly lifts ONLY the laser-etched silicon die & heatspreader lid directly over U1!
+    const yDie = yPkg + 0.12 + ex * 0.36;
+    if (ex > 0.06) {
+      addRoundedSheet(yPkg + 0.10 + ex * 0.18, 0.92, 0.92, 0.08, [20, 48, 64], 0.36, C_OK, 1.1, 0, xMcu, zMcu);
+    }
+    addBox(xMcu, yDie, zMcu, 0.64, 0.06, 0.64, [54, 72, 98], C_ACC, 1, bspAbove(yPkg + 0.09, 6));
+
+    // 40 MHz Quartz Crystal + U2 CAN FD Transceiver + 120 Ohm Termination + Edge Connector Shroud
+    addBox(-0.92, yDeck + 0.14, 0.86, 0.44, 0.12, 0.24, [68, 76, 90], "rgba(220,232,248,0.6)"); // 40 MHz XTAL
+    addBox(0.36, yDeck + 0.15, -0.04, 0.62, 0.14, 0.52, [26, 36, 50], C_OK); // U2 Transceiver
+    addBox(1.02, yDeck + 0.14, -0.04, 0.22, 0.12, 0.38, [78, 56, 26], C_WARN); // 120 Ohm Term
+    addBox(1.52, yDeck + 0.19, -0.04, 0.32, 0.22, 0.76, [34, 42, 54], "rgba(190,206,228,0.52)"); // Bus Header
+
+    // Etched TXD / RXD PCB traces between MCU, Transceiver & Bus Shroud
+    addSeg([xMcu + 0.68, yDeck + 0.10, -0.14], [0.04, yDeck + 0.10, -0.14], C_WARN, 1.7);
+    addSeg([xMcu + 0.68, yDeck + 0.10, 0.06], [0.04, yDeck + 0.10, 0.06], C_ACC, 1.7);
+    addSeg([0.68, yDeck + 0.10, -0.14], [1.36, yDeck + 0.10, -0.14], C_WARN, 1.9);
+    addSeg([0.68, yDeck + 0.10, 0.06], [1.36, yDeck + 0.10, 0.06], C_ACC, 1.9);
+
+    // Precision Grounded Differential Bus Extension + Digital BRS Bit Pulses (zero cartoon corkscrew!)
+    const xBus0 = 1.74, xBus1 = 2.70, yBus = yDeck + 0.18;
+    addRoundedSheet(yDeck - 0.02, 1.04, 0.90, 0.12, [12, 18, 26], 0.52, "rgba(122,182,255,0.34)", 1.1, bDeck, 2.24, -0.04);
+    const steps = 28;
+    let prevH: V3 | null = null, prevL: V3 | null = null;
+    for (let s = 0; s <= steps; s++) {
+      const u = s / steps;
+      const bx = xBus0 + u * (xBus1 - xBus0);
+      const bitHigh = Math.sin(u * 18 - t * 5.5 * spd) > 0;
+      const amp = bitHigh ? 0.11 : 0.02;
+      const isErr = fault && u > 0.42 && u < 0.68;
+      const curH: V3 = [bx, yBus + (isErr ? 0.22 : amp), -0.18];
+      const curL: V3 = [bx, yBus - (isErr ? 0.22 : amp), 0.10];
+      if (prevH && prevL) {
+        addSeg(prevH, curH, isErr ? C_FAULT : C_WARN, 2.1);
+        addSeg(prevL, curL, isErr ? C_FAULT : C_ACC, 2.1);
+      }
+      prevH = curH; prevL = curL;
+    }
+    for (let p = 0; p < 3; p++) {
+      const u = (t * 0.55 * spd + p / 3) % 1;
+      addOrb([xBus0 + u * (xBus1 - xBus0), yBus, -0.04], 3.8, fault && p === 1 ? C_FAULT : C_OK, true);
     }
 
-    // Milled 3D Pre-LLM Security Portal Frame + Translucent Sieve Screen
-    const gateRgb: RGB = fault ? [112, 28, 34] : ch === 0 ? [36, 74, 118] : [26, 52, 86];
-    const gateEdge = fault ? C_FAULT : ch === 0 ? C_OK : C_ACC;
-    // Left/Right portal pillars + top lintel grounded into the optical rail
-    addBox(xGate, -0.18, -0.58, 0.12, 1.36, 0.12, [28, 38, 56], gateEdge);
-    addBox(xGate, -0.18, 0.58, 0.12, 1.36, 0.12, [28, 38, 56], gateEdge);
-    addBox(xGate, 0.54, 0, 0.14, 0.10, 1.28, [34, 48, 70], gateEdge);
-    // Translucent optical filter screen inside the portal
-    addBox(xGate, -0.16, 0, 0.05, 1.24, 1.04, gateRgb, gateEdge, fault ? 0.78 : 0.42);
+    return () => {
+      drawTag([xMcu, yDie + 0.40, zMcu], "U1 · BOSCH M_CAN (ISO 16845-1)", C_ACC);
+      drawTag([2.16, yBus + 0.50, -0.04], fault ? "✕ ERROR FRAME · CRC REJECTED" : "CAN_H / CAN_L · 2–8 Mbps BRS", fault ? C_FAULT : C_OK);
+    };
+  }
+
+  /* ---------- 3. RAG (02 · Hybrid RAG): Symmetrical Dual-Lane Optical Bench on Milled Chassis ---------- */
+  function buildRag(t: number, fault: boolean, ex: number, ch: number, ragFocus: "hyb" | "kw" = "hyb") {
+    const yDeck = -0.68;
+    const bHalo = bspBelow(yDeck - 0.08, 34);
+    const bDeck = bspBelow(yDeck + 0.07, 28);
+    const bPad = bspBelow(yDeck + 0.15, 14);
+    const vecMuted = fault || ragFocus === "kw";
+    addFloorShadow(3.6, 2.4, yDeck - 0.32);
+
+    // Unified Milled Obsidian Optical Chassis Deck + Signal-Teal Halo Rim
+    addRoundedSheet(yDeck - 0.12, 4.68, 2.64, 0.24, [14, 42, 40], 0.10, fault ? C_FAULT : "rgba(85,214,194,0.48)", 1.8, bHalo);
+    addBox(0, yDeck, 0, 4.56, 0.14, 2.52, [13, 18, 26], "rgba(159,176,199,0.34)", 1, bDeck);
+
+    // STAGE 01 (x = -1.56): Grounded 3-Locale Receiver + Milled Security Gate Arch
+    const xGate = -1.56;
+    [-0.42, 0, 0.42].forEach((lz, li) => {
+      const col = li === 0 ? C_WARN : li === 1 ? C_ACC : C_OK;
+      addBox(-2.02, yDeck + 0.15, lz, 0.34, 0.14, 0.26, [24, 34, 48], col);
+      addSeg([-1.84, yDeck + 0.17, lz], [xGate - 0.08, yDeck + 0.24, lz * 0.5], fault ? C_FAULT : col, 1.5);
+    });
+    const gEdge = fault ? C_FAULT : ch === 0 ? C_OK : C_ACC;
+    addBox(xGate, yDeck + 0.52, -0.62, 0.14, 0.90, 0.14, [24, 34, 48], gEdge);
+    addBox(xGate, yDeck + 0.52, 0.62, 0.14, 0.90, 0.14, [24, 34, 48], gEdge);
+    addBox(xGate, yDeck + 1.02, 0, 0.16, 0.12, 1.38, [30, 42, 60], gEdge, 1, bspAbove(yDeck + 0.96, 8));
+    addWireBox(xGate, yDeck + 0.52, 0, 0.06, 0.80, 1.10, gEdge, 1.2);
 
     if (fault) {
-      // Adversarial injection orbs slam into xGate and deflect backward (0 tokens downstream!)
-      for (let k = 0; k < 5; k++) {
-        const u = (t * 1.1 + k * 0.2) % 1;
-        const bx = u < 0.65 ? xIn + (u / 0.65) * (xGate - xIn - 0.08) : xGate - 0.08 - ((u - 0.65) / 0.35) * 0.55;
-        const spreadY = u >= 0.65 ? Math.sin(k * 2.1) * ((u - 0.65) * 1.8) : (k - 2) * 0.12;
-        const spreadZ = u >= 0.65 ? Math.cos(k * 2.1) * ((u - 0.65) * 1.4) : 0;
-        addOrb([bx, spreadY, spreadZ], 4.2, C_FAULT, true);
+      for (let k = 0; k < 4; k++) {
+        const u = (t * 1.1 + k * 0.25) % 1;
+        const bx = xGate - 0.10 - u * 0.45;
+        addOrb([bx, yDeck + 0.42 + (k - 1.5) * 0.18, (k - 1.5) * 0.18], 4.0, C_FAULT, true);
       }
     }
 
-    // STAGE 2A — UPPER HIGHWAY (x = -0.30, y = +0.50): Open-Frame 3D bge-m3 Tensor Cube (1024-d)
-    const xRet = -0.30;
-    const yVec = 0.48 + ex * 0.36;
-    const zVec = 0.08 + ex * 0.14;
-    addWireBox(xRet, yVec, zVec, 1.18, 0.74, 0.90, vecMuted ? "rgba(148,166,190,0.16)" : ch === 1 ? "rgba(95,211,154,0.68)" : "rgba(131,181,255,0.42)", 1.1);
-    // Internal 3D X/Y/Z tensor coordinate crosshair inside the cube
-    addSeg([xRet - 0.52, yVec, zVec], [xRet + 0.52, yVec, zVec], "rgba(131,181,255,0.16)", 0.8);
-    addSeg([xRet, yVec - 0.32, zVec], [xRet, yVec + 0.32, zVec], "rgba(131,181,255,0.16)", 0.8);
-    addSeg([xRet, yVec, zVec - 0.38], [xRet, yVec, zVec + 0.38], "rgba(131,181,255,0.16)", 0.8);
-
-    // Embedded query point + 14 passage vectors inside the Tensor Cube (cross-lingual proximity)
-    const qVec: V3 = [xRet - 0.24, yVec + Math.sin(t * 1.3) * 0.10, zVec + 0.10];
-    if (!vecMuted) addOrb(qVec, 4.4, C_WARN, true);
-    for (let i = 0; i < 14; i++) {
-      const p = fibPts[i * 2];
-      const vx = xRet + p[0] * 0.44;
-      const vy = yVec + p[1] * 0.26;
-      const vz = zVec + p[2] * 0.32;
-      const isHit = !vecMuted && i < 3;
-      if (isHit) addSeg(qVec, [vx, vy, vz], "rgba(95,211,154,0.82)", 1.45);
-      addOrb([vx, vy, vz], isHit ? 4.0 : 2.1, isHit ? C_OK : vecMuted ? "rgba(148,166,190,0.18)" : "rgba(148,182,230,0.56)", isHit);
+    // STAGE 02 (x = -0.32): Symmetrical Grounded Parallel Lanes (Back = bge-m3 Tensor Array, Front = BM25 Blades)
+    const xMid = -0.32, zVec = -0.56, zBm = 0.56;
+    // Lane 2A (Back): 3x3 Milled Crystal Pillar Matrix on Recessed Socket (bge-m3 1024-d)
+    addBox(xMid, yDeck + 0.10, zVec, 1.18, 0.06, 0.88, [18, 28, 38], vecMuted ? "rgba(148,166,190,0.2)" : C_OK, 1, bPad);
+    for (let r = -1; r <= 1; r++) {
+      for (let c = -1; c <= 1; c++) {
+        const hWave = vecMuted ? 0.14 : 0.28 + 0.24 * (0.5 + 0.5 * Math.sin(t * 2.2 + r * 1.4 + c * 1.1));
+        const topHit = !vecMuted && r === 0 && c >= 0;
+        addBox(
+          xMid + c * 0.30,
+          yDeck + 0.15 + hWave * 0.5,
+          zVec + r * 0.22,
+          0.18, hWave, 0.16,
+          vecMuted ? [22, 26, 34] : topHit ? [32, 98, 92] : [22, 58, 64],
+          vecMuted ? "rgba(148,166,190,0.18)" : topHit ? "#8ff7e8" : C_OK,
+        );
+      }
+    }
+    if (ex > 0.08 && !vecMuted) {
+      addRoundedSheet(yDeck + 0.82 + ex * 0.24, 1.16, 0.86, 0.10, [18, 52, 54], 0.35, C_OK, 1.2, bspAbove(yDeck + 0.76, 8), xMid, zVec);
     }
 
-    // STAGE 2B — LOWER HIGHWAY (x = -0.30, y = -0.82): Grounded 3D BM25 Inverted-Index Histogram (100% unobstructed below cube!)
-    const zBm = -0.10 - ex * 0.14;
-    const yBmBase = yRail + 0.10 - ex * 0.12;
-    addBox(xRet, yBmBase, zBm, 1.38, 0.08, 0.62, [20, 30, 46], fault ? "rgba(148,166,190,0.22)" : "rgba(131,181,255,0.52)");
-    const bmHeights = [0.26, 0.62, 0.34, 0.72, 0.40, 0.56, 0.24];
+    // Lane 2B (Front): 7 Grounded Anodized BM25 Lexical Equalizer Blades
+    addBox(xMid, yDeck + 0.10, zBm, 1.18, 0.06, 0.76, [18, 26, 40], fault ? "rgba(148,166,190,0.2)" : C_ACC, 1, bPad);
+    const bmH = [0.22, 0.48, 0.30, 0.58, 0.34, 0.44, 0.24];
     for (let i = 0; i < 7; i++) {
-      const wave = fault ? 0.3 : 0.84 + 0.16 * Math.sin(t * 2.1 + i * 1.1);
-      const bh = bmHeights[i] * wave;
-      const topLex = !fault && (i === 1 || i === 3 || i === 5);
+      const bh = bmH[i] * (fault ? 0.28 : 0.85 + 0.15 * Math.sin(t * 2.0 + i));
+      const hi = !fault && (i === 1 || i === 3);
       addBox(
-        xRet - 0.54 + i * 0.18,
-        yBmBase + 0.04 + bh * 0.5,
+        xMid - 0.45 + i * 0.15,
+        yDeck + 0.15 + bh * 0.5,
         zBm,
-        0.13, bh, 0.32,
-        fault ? [26, 30, 38] : topLex ? [46, 94, 158] : [26, 42, 66],
-        topLex ? C_ACC : "rgba(131,181,255,0.3)",
+        0.10, bh, 0.36,
+        fault ? [24, 28, 36] : hi ? [42, 86, 148] : [24, 40, 64],
+        hi ? C_ACC : "rgba(122,182,255,0.32)",
       );
     }
 
-    // STAGE 3 (x = +1.12): Reciprocal Rank Fusion (RRF k=60) Pedestal + Dual-Input Combiner Prism
-    const xRrf = 1.12 * spX;
-    const yRrf = -0.04;
-    // Pedestal anchoring RRF core to the bench
-    addBox(xRet + (xRrf - xRet), (yRail + yRrf - 0.42) * 0.5, 0, 0.16, Math.max(0.18, yRrf - 0.42 - yRail), 0.16, [24, 36, 52], "rgba(131,181,255,0.34)");
-    addOctahedron(xRrf, yRrf, 0, 0.38, 0.46, t * 0.55, fault ? [30, 34, 44] : ragFocus === "kw" ? [32, 62, 108] : [30, 82, 74], fault ? "rgba(148,166,190,0.3)" : ragFocus === "kw" ? C_ACC : C_OK, 0.95);
-    addRing([xRrf, yRrf, 0], [1, 0.18, 0.12], 0.58, fault ? "rgba(148,166,190,0.22)" : C_ACC, 1.7, 38);
+    // STAGE 03 (x = +0.96): Grounded RRF k=60 Fusion Core Pedestal + Spinning Octahedron
+    const xRrf = 0.96, yRrf = yDeck + 0.56 + ex * 0.18;
+    addBox(xRrf, yDeck + 0.11, 0, 0.68, 0.08, 0.68, [20, 28, 42], C_ACC, 1, bPad);
+    addOctahedron(xRrf, yRrf, 0, 0.34, 0.40, t * 0.55, fault ? [28, 32, 42] : [28, 88, 84], fault ? "rgba(148,166,190,0.3)" : C_OK, 0.96);
+    addRing([xRrf, yRrf, 0], [0.15, 1, 0.15], 0.56, fault ? "rgba(148,166,190,0.2)" : C_ACC, 1.5, 36);
 
-    // Physical 3D Optical Waveguides: Gate -> Split (Vector + BM25) -> Converge into RRF -> Synthesis!
-    const wVecCol = vecMuted ? "rgba(148,166,190,0.12)" : "rgba(95,211,154,0.58)";
-    const wBmCol = fault ? "rgba(148,166,190,0.14)" : "rgba(131,181,255,0.62)";
-    // Fork from Guardrail Gate into Upper Tensor Cube & Lower BM25 Rack
-    addSeg([xGate + 0.06, 0.05, 0], [xRet - 0.57, yVec, zVec], wVecCol, 1.5);
-    addSeg([xGate + 0.06, -0.18, 0], [xRet - 0.68, yBmBase + 0.28, zBm], wBmCol, 1.5);
-    // Converge from Upper Tensor Cube & Lower BM25 Rack into RRF Prism
-    addSeg([xRet + 0.57, yVec, zVec], [xRrf - 0.32, yRrf + 0.12, 0.08], wVecCol, 1.65);
-    addSeg([xRet + 0.68, yBmBase + 0.34, zBm], [xRrf - 0.32, yRrf - 0.12, -0.08], wBmCol, 1.65);
+    // STAGE 04 (x = +1.88): Grounded 3-Card Cited Synthesis Stack ([1][2] Verified Output)
+    const xOut = 1.88;
+    addBox(xOut, yDeck + 0.11, 0, 0.56, 0.08, 1.12, [20, 28, 42], "rgba(159,176,199,0.35)", 1, bPad);
+    for (let ci = 0; ci < 3; ci++) {
+      const cyOut = yDeck + 0.30 + ci * (0.24 + ex * 0.08);
+      const pulseC = !fault && ci < 2;
+      addBox(
+        xOut, cyOut, 0,
+        0.34, 0.16, 0.92,
+        fault ? [22, 26, 34] : pulseC ? [24, 52, 58] : [24, 36, 52],
+        fault ? "rgba(148,166,190,0.28)" : ci === 2 ? C_OK : C_ACC,
+      );
+    }
 
-    // STAGE 4 (x = +2.36): Cited Answer Dock — Ranked Source Chunks [1][2] Tethered to Grounded Output Slab
-    const xOut = 2.36 * spX;
-    addBox(xOut, yRail + 0.12, 0, 0.96, 0.12, 1.24, [22, 32, 48], "rgba(131,181,255,0.34)");
+    // Clean Etched Deck Waveguides + Travelling Photons
+    const cVec = vecMuted ? "rgba(148,166,190,0.14)" : C_OK;
+    const cBm = fault ? "rgba(148,166,190,0.14)" : C_ACC;
+    addSeg([xGate + 0.08, yDeck + 0.22, -0.25], [xMid - 0.58, yDeck + 0.22, zVec], cVec, 1.6);
+    addSeg([xGate + 0.08, yDeck + 0.22, 0.25], [xMid - 0.58, yDeck + 0.22, zBm], cBm, 1.6);
+    addSeg([xMid + 0.58, yDeck + 0.24, zVec], [xRrf - 0.28, yRrf - 0.10, -0.14], cVec, 1.6);
+    addSeg([xMid + 0.58, yDeck + 0.24, zBm], [xRrf - 0.28, yRrf - 0.10, 0.14], cBm, 1.6);
+    addSeg([xRrf + 0.30, yRrf, 0], [xOut - 0.18, yDeck + 0.54, 0], fault ? "rgba(148,166,190,0.14)" : C_OK, 1.8);
 
-    // Two retrieved source document tablets ([1] & [2]) docked behind/beside the synthesized answer plate
-    const s1Y = 0.34 + ex * 0.22, s2Y = -0.26 - ex * 0.12;
-    addBox(xOut - 0.22, s1Y, -0.28, 0.68, 0.36, 0.08, vecMuted ? [24, 28, 36] : [24, 62, 56], vecMuted ? undefined : C_OK);
-    addBox(xOut - 0.22, s2Y, -0.28, 0.68, 0.36, 0.08, fault ? [24, 28, 36] : [26, 52, 82], fault ? undefined : C_ACC);
-
-    // Foreground Grounded Answer Slab with etched text-line bars + citation links back to [1] & [2]
-    const ansX = xOut + 0.22 + ex * 0.18;
-    addBox(ansX, 0.06, 0.26, 0.86, 0.72, 0.10, fault ? [22, 26, 34] : [28, 46, 70], fault ? "rgba(148,166,190,0.28)" : "#e2e8f0");
     if (!fault) {
-      // Etched cited text lines on the Answer Slab + direct green/blue citation tethers from Source [1] & [2]
-      if (!vecMuted) addSeg([ansX - 0.28, 0.22, 0.33], [ansX + 0.26, 0.22, 0.33], C_OK, 2.2);
-      addSeg([ansX - 0.28, 0.06, 0.33], [ansX + 0.22, 0.06, 0.33], C_ACC, 2.0);
-      addSeg([ansX - 0.28, -0.10, 0.33], [ansX + 0.16, -0.10, 0.33], "rgba(226,232,240,0.65)", 1.6);
-      // Visible citation tethers proving every answer claim traces to [1] & [2]!
-      if (!vecMuted) addSeg([xOut - 0.18, s1Y, -0.22], [ansX - 0.24, 0.22, 0.22], "rgba(95,211,154,0.75)", 1.4);
-      addSeg([xOut - 0.18, s2Y, -0.22], [ansX - 0.24, 0.06, 0.22], "rgba(131,181,255,0.75)", 1.4);
-      // RRF -> Source [1] & [2] delivery beams
-      if (!vecMuted) addSeg([xRrf + 0.34, yRrf + 0.06, 0], [xOut - 0.52, s1Y, -0.26], "rgba(95,211,154,0.72)", 1.6);
-      addSeg([xRrf + 0.34, yRrf - 0.06, 0], [xOut - 0.52, s2Y, -0.26], "rgba(131,181,255,0.68)", 1.5);
-
-      // Animated travelling packets through the active retrieval highway(s)!
-      for (let p = 0; p < 3; p++) {
-        const u = (t * 0.42 + p / 3) % 1;
-        if (u < 0.33) {
-          const f = u / 0.33;
-          if (!vecMuted) addOrb([xGate + (xRet - xGate) * f, 0.05 + (yVec - 0.05) * f, zVec * f], 3.8, C_OK, true);
-          addOrb([xGate + (xRet - xGate) * f, -0.18 + (yBmBase + 0.28 + 0.18) * f, zBm * f], 3.5, C_ACC, true);
-        } else if (u < 0.68) {
-          const f = (u - 0.33) / 0.35;
-          if (!vecMuted) addOrb([xRet + (xRrf - xRet) * f, yVec + (yRrf - yVec) * f, zVec * (1 - f)], 3.9, C_OK, true);
-          addOrb([xRet + (xRrf - xRet) * f, yBmBase + 0.32 + (yRrf - yBmBase - 0.32) * f, zBm * (1 - f)], 3.6, C_ACC, true);
+      for (let p = 0; p < 2; p++) {
+        const u = (t * 0.45 + p * 0.5) % 1;
+        if (u < 0.5) {
+          const f = u * 2;
+          if (!vecMuted) addOrb([xGate + (xRrf - xGate) * f, yDeck + 0.32, zVec * Math.sin(f * Math.PI)], 3.8, C_OK, true);
+          addOrb([xGate + (xRrf - xGate) * f, yDeck + 0.32, zBm * Math.sin(f * Math.PI)], 3.6, C_ACC, true);
         } else {
-          const f = (u - 0.68) / 0.32;
-          addOrb([xRrf + (ansX - xRrf) * f, yRrf + (0.14 - yRrf) * f, 0.24 * f], 4.2, ragFocus === "kw" ? C_ACC : C_OK, true);
+          const f = (u - 0.5) * 2;
+          addOrb([xRrf + (xOut - xRrf) * f, yRrf, 0], 4.2, ragFocus === "kw" ? C_ACC : C_OK, true);
         }
       }
     }
 
     return () => {
       if (fault) {
-        drawTag([xGate, 1.05, 0], "12/12 INJECTION BLOCKED · 0 TOKENS", C_FAULT, [xGate, 0.54, 0]);
-        if (w >= 540) drawTag([xRrf, 0.82, 0], "VECTOR & LLM BUS SEALED", "rgba(168,181,200,0.78)", [xRrf, 0.38, 0]);
-      } else if (w < 540) {
-        if (ch === 0) drawTag([xGate, 1.02, 0], "01 · AR/DE/EN + 12/12 GUARD", C_WARN, [xGate, 0.54, 0]);
-        else if (ch === 1) {
-          drawTag([xRet, yVec + 0.68, zVec], ragFocus === "kw" ? "02A · VECTOR OFF" : "02A · bge-m3 TENSOR", ragFocus === "kw" ? "rgba(148,166,190,0.65)" : C_OK, [xRet, yVec + 0.36, zVec]);
-          drawTag([xRet, yRail - 0.36, zBm], "02B · BM25 LEXICAL", C_ACC, [xRet, yBmBase, zBm]);
-        } else if (ch === 2) drawTag([xRrf, 0.92, 0], ragFocus === "kw" ? "03 · BM25 RANK (0.83)" : "03 · RRF FUSION (0.95)", C_ACC, [xRrf, 0.44, 0]);
-        else drawTag([ansX, 0.88, 0.26], ragFocus === "kw" ? "04 · CITED · R@5 0.83" : "04 · CITED [1][2] · MRR 0.91", ragFocus === "kw" ? C_ACC : C_OK, [ansX, 0.42, 0.26]);
+        drawTag([xGate, yDeck + 1.42, 0], "12/12 INJECTION BLOCKED · 0 TOKENS", C_FAULT);
       } else {
-        drawTag([xGate - 0.2, 1.06, 0], "01 · AR/DE/EN + GUARD", C_WARN, [xGate, 0.54, 0]);
-        drawTag([xRet, yVec + 0.68, zVec], ragFocus === "kw" ? "02A · VECTOR MUTED" : "02A · bge-m3 TENSOR", ragFocus === "kw" ? "rgba(148,166,190,0.68)" : C_OK, [xRet, yVec + 0.37, zVec]);
-        drawTag([xRet, yRail - 0.38, zBm], "02B · BM25 LEXICAL", C_ACC, [xRet, yBmBase, zBm]);
-        drawTag([xRrf, 0.94, 0], ragFocus === "kw" ? "03 · BM25 ONLY" : "03 · RRF k=60", C_ACC, [xRrf, 0.44, 0]);
-        drawTag([ansX, 0.88, 0.26], ragFocus === "kw" ? "04 · R@5 0.83" : "04 · CITED [1][2] · 0.95", ragFocus === "kw" ? C_ACC : C_OK, [ansX, 0.42, 0.26]);
+        drawTag([xGate, yDeck + 1.38, 0], "01 · AR/DE/EN GUARD", C_WARN);
+        drawTag([xMid, yDeck + 1.18 + ex * 0.2, zVec], ragFocus === "kw" ? "02 · BM25 LEXICAL ONLY" : "02 · bge-m3 + BM25 PARALLEL", ragFocus === "kw" ? C_ACC : C_OK);
+        drawTag([xRrf + 0.45, yRrf + 0.68, 0], ragFocus === "kw" ? "03 · R@5 0.83" : "03 · RRF k=60 · 0.95 R@5", C_OK);
       }
     };
   }
 
-  /* ---------- 4. INFRA (moutaz-home): Shaded 15-Blade Server Rack + WireGuard Tunnel + 3-2-1 Vaults ---------- */
+  /* ---------- 4. INFRA (03 · Linux Lab): Enclosed Oxide-Style 15-Blade Server Rack + Gateway + 3-2-1 Vault ---------- */
   function buildInfra(t: number, fault: boolean, ex: number) {
-    addFloorShadow(3.2, 2.0, -1.2);
-    const spread = 1 + ex * 0.35;
+    const yDeck = -0.76;
+    const bHalo = bspBelow(yDeck - 0.08, 34);
+    const bDeck = bspBelow(yDeck + 0.07, 28);
+    const bPad = bspBelow(yDeck + 0.16, 14);
+    addFloorShadow(3.6, 2.4, yDeck - 0.32);
 
-    // Left: Double Zero-Trust Tunnel Rings (0 open WAN ports)
-    addRing([-2.25 * spread, 0.05, 0], [1, 0.12, 0.18], 0.84, fault ? C_FAULT : C_ACC, 1.8, 42);
-    addRing([-1.85 * spread, 0.05, 0], [1, -0.18, -0.12], 0.60, C_OK, 1.3, 36);
+    // Unified Milled Obsidian Lab Floor Plate + Ice-Blue Neon Perimeter Rim
+    addRoundedSheet(yDeck - 0.12, 4.52, 2.58, 0.24, [14, 28, 52], 0.10, fault ? C_WARN : "rgba(100,168,255,0.48)", 1.8, bHalo);
+    addBox(0, yDeck, 0, 4.40, 0.14, 2.46, [13, 18, 26], "rgba(159,176,199,0.34)", 1, bDeck);
 
-    // Center: 3x5 = 15 Solid Anodized Compute Blades (Explode pulls individual blades forward/back!)
+    // LEFT (-1.62): Grounded Zero-Trust Tunnel Firewall Monolith (0 WAN Ports)
+    const xGw = -1.62;
+    addBox(xGw, yDeck + 0.54, 0, 0.44, 0.90, 1.08, [18, 26, 38], C_ACC);
+    addRing([xGw - 0.26, yDeck + 0.54, 0], [1, 0, 0], 0.42, C_OK, 1.7, 32);
+    addRing([xGw - 0.26, yDeck + 0.54, 0], [1, 0, 0], 0.26, C_ACC, 1.3, 24);
+
+    // CENTER (0): Enclosed Anodized 15-Blade Server Rack Cabinet (NEVER scatters into flying cubes!)
+    addBox(0, yDeck + 0.11, 0, 1.96, 0.08, 1.18, [20, 28, 40], "rgba(164,181,206,0.42)", 1, bPad); // Rack Plinth
+    addWireBox(0, yDeck + 0.78, 0, 1.94, 1.24, 1.14, "rgba(148,168,196,0.38)", 1.25); // Structural Rack Frame
+    // Crisp wireframe rack shelf rails between the 3 vertical bays (zero wide-polygon clipping!)
+    addWireBox(0, yDeck + 0.56, 0, 1.90, 0.02, 1.08, "rgba(122,182,255,0.28)", 1.0);
+    addWireBox(0, yDeck + 0.98, 0, 1.90, 0.02, 1.08, "rgba(122,182,255,0.28)", 1.0);
+    // Top Milled Anodized Rack Roof Lid (smoothly lifts +0.32 on Explode, BSP-separated above sleds!)
+    const yRoof = yDeck + 1.42 + ex * 0.32;
+    addBox(0, yRoof, 0, 1.98, 0.08, 1.18, [24, 34, 48], C_ACC, 1, bspAbove(yDeck + 1.36, 12));
+
+    // 3 Shelves x 5 Precision Vertical Hot-Swap Compute Sleds Seated Inside the Rack
     for (let r = 0; r < 3; r++) {
+      const sy = yDeck + 0.34 + r * 0.42;
       for (let c = 0; c < 5; c++) {
         const idx = r * 5 + c;
-        const zPull = ex * ((idx % 3) - 1) * 0.42;
+        const sx = -0.68 + c * 0.34;
+        // On Explode, slide ONLY center flagship sled (#7) smoothly forward on rails!
+        const sz = ex * (idx === 7 ? 0.34 : 0);
         const capped = fault && idx === 12;
-        const hot = Math.sin(t * 2.0 + idx * 0.7) > 0.48;
+        const pulse = Math.sin(t * 2.1 + idx * 0.8) > 0.45;
         addBox(
-          -0.76 + c * 0.38,
-          -0.48 + r * 0.48 + ex * (r - 1) * 0.16,
-          zPull,
-          0.30, 0.36, 0.56,
-          capped ? [96, 32, 36] : hot ? [26, 68, 56] : [26, 36, 52],
-          capped ? C_FAULT : hot ? C_OK : "rgba(131,181,255,0.34)",
+          sx, sy, sz,
+          0.26, 0.32, 0.86,
+          capped ? [92, 30, 34] : pulse ? [22, 62, 58] : [22, 30, 44],
+          capped ? C_FAULT : pulse ? C_OK : "rgba(148,168,196,0.30)",
         );
+        // Front status LED bar on each server sled
+        addSeg([sx - 0.07, sy + 0.08, sz + 0.44], [sx + 0.07, sy + 0.08, sz + 0.44], capped ? C_FAULT : C_OK, 2.0);
       }
     }
 
-    // Right: 3 Solid Encrypted Restic Storage Monoliths (NVMe, HDD, Offsite)
-    [0.54, 0, -0.54].forEach((vy, vi) => {
-      const pulse = !fault && Math.floor(t * 1.4) % 3 === vi;
-      const yPos = vy * (1 + ex * 0.35);
-      addBox(
-        2.18 * spread, yPos, 0,
-        0.88, 0.36, 0.68,
-        pulse ? [28, 72, 58] : [24, 34, 50],
-        pulse ? C_OK : "rgba(131,181,255,0.42)",
-      );
-      addSeg([1.05, yPos * 0.6, 0], [1.72 * spread, yPos, 0], pulse ? C_OK : "rgba(131,181,255,0.25)", 1.3);
-    });
+    // RIGHT (+1.62): Unified 3-2-1 Encrypted Restic Storage Tower (NVMe, HDD, Cloud)
+    const xVault = 1.62;
+    addBox(xVault, yDeck + 0.11, 0, 0.88, 0.08, 1.04, [20, 28, 40], "rgba(164,181,206,0.38)", 1, bPad);
+    for (let vi = 0; vi < 3; vi++) {
+      const vy = yDeck + 0.34 + vi * 0.38 + ex * vi * 0.08;
+      const activeV = !fault && Math.floor(t * 1.4) % 3 === vi;
+      addBox(xVault, vy, 0, 0.80, 0.28, 0.92, activeV ? [24, 68, 60] : [20, 28, 40], activeV ? C_OK : "rgba(122,182,255,0.36)");
+      addOrb([xVault + 0.26, vy, 0.48], 2.8, C_OK, activeV);
+    }
+
+    // Grounded Deck Data Buses + Travelling Encrypted Packets
+    addSeg([xGw + 0.22, yDeck + 0.20, 0], [-0.98, yDeck + 0.20, 0], C_ACC, 1.8);
+    addSeg([0.98, yDeck + 0.20, 0], [xVault - 0.42, yDeck + 0.20, 0], C_OK, 1.8);
+    const uIn = (t * 0.65) % 1;
+    addOrb([xGw + 0.22 + uIn * (-0.98 - (xGw + 0.22)), yDeck + 0.22, 0], 3.8, C_ACC, true);
+    if (!fault) {
+      addOrb([0.98 + uIn * (xVault - 0.42 - 0.98), yDeck + 0.22, 0], 3.8, C_OK, true);
+    }
 
     return () => {
-      drawTag([-2.05 * spread, 1.12, 0], "0 WAN PORTS · TAILSCALE", C_ACC);
-      drawTag([0, 1.18 + ex * 0.2, 0], fault ? "SWAP CAP · 14/15 ISOLATED" : "15 CONTAINERS · 2.2 GB FREE", fault ? C_WARN : C_OK);
-      drawTag([2.18 * spread, 1.08 + ex * 0.2, 0], "3-2-1 RESTIC · 3/3 OK", C_OK);
+      drawTag([xGw, yDeck + 1.24, 0], "0 WAN PORTS · TAILSCALE", C_ACC);
+      drawTag([0, yRoof + 0.30, 0], fault ? "SWAP CAP · 14/15 ISOLATED" : "15 BLADES · 2.2 GB FREE", fault ? C_WARN : C_OK);
+      drawTag([xVault, yDeck + 1.48 + ex * 0.16, 0], "3-2-1 RESTIC · 3/3 OK", C_OK);
     };
   }
 
-  /* ---------- 5. OPS (diag-agent): Warm-Amber Frosted AI Containment Cube + 4 Isometric Zones (user-ref-03.jpg!) ---------- */
+  /* ---------- 5. OPS (01 · Containment): Grounded Milled AI Containment Vault + Physical Lockdown Gates ---------- */
   function buildOps(t: number, fault: boolean, ex: number) {
-    addFloorShadow(3.5, 2.5, -1.15);
-    const spread = 1 + ex * 0.22;
+    const yDeck = -0.74;
+    const bHalo = bspBelow(yDeck - 0.08, 34);
+    const bDeck = bspBelow(yDeck + 0.07, 28);
+    const bPad = bspBelow(yDeck + 0.22, 14);
     const AMBER = "#ffb042";
     const AMBER_HI = "#ffd78a";
+    addFloorShadow(3.6, 2.5, yDeck - 0.32);
 
-    // CENTER (0, 0.12, 0): Stepped Matte-Black Monolith Pedestal + Warm-Amber Frosted Containment Cube!
-    const yCube = 0.16 + ex * 0.18;
-    addBox(0, -0.82, 0, 1.72, 0.15, 1.72, [14, 14, 16], "rgba(255,176,66,0.28)");
-    addBox(0, -0.66, 0, 1.38, 0.15, 1.38, [18, 17, 19], "rgba(255,176,66,0.48)");
+    // Unified Milled Obsidian Containment Deck + Warm-Amber Perimeter Halo
+    addRoundedSheet(yDeck - 0.12, 4.48, 2.72, 0.24, [48, 28, 10], 0.10, fault ? C_FAULT : "rgba(255,176,66,0.52)", 1.9, bHalo);
+    addBox(0, yDeck, 0, 4.36, 0.14, 2.60, [13, 16, 22], "rgba(255,186,92,0.34)", 1, bDeck);
 
-    // Inner 3D 10-Ray Glowing Golden Starburst inside the Frosted Cube!
-    const spin = t * 0.42;
-    for (let r = 0; r < 5; r++) {
-      const a = spin + (r * Math.PI) / 5;
-      const tilt = r % 2 === 0 ? 0.35 : -0.35;
-      const dx = Math.cos(a) * 0.38;
-      const dy = Math.sin(a * 1.5) * 0.34 + tilt * 0.2;
-      const dz = Math.sin(a) * 0.38;
-      addSeg([-dx, yCube - dy, -dz], [dx, yCube + dy, dz], AMBER_HI, 3.2);
-    }
-    addOrb([0, yCube, 0], 9.5, AMBER, true);
-    // Frosted Warm-Amber Glass Containment Cube
-    addBox(0, yCube, 0, 1.12, 1.24, 1.12, [96, 56, 18], fault ? C_FAULT : AMBER_HI, 0.38);
+    // CENTER (0, 0): Stepped Titanium Pedestal + 12-Strut Faraday Containment Cage + Solid Golden AI Core
+    addBox(0, yDeck + 0.13, 0, 1.48, 0.12, 1.48, [18, 20, 26], "rgba(255,176,66,0.40)", 1, bPad);
+    addBox(0, yDeck + 0.26, 0, 1.16, 0.10, 1.16, [24, 24, 30], AMBER, 1, bspBelow(yDeck + 0.32, 8));
+    const yCore = yDeck + 0.88 + ex * 0.18;
+    // Watertight solid golden-amber AI reasoning crystal + occluded gimbal rings + crisp structural cage (zero face-sort glitches!)
+    addOctahedron(0, yCore, 0, 0.38, 0.46, t * 0.55, fault ? [96, 32, 34] : [118, 72, 20], AMBER_HI, 0.98);
+    addRing([0, yCore, 0], [Math.cos(t * 0.4), 0.55, Math.sin(t * 0.4)], 0.56, AMBER, 1.5, 36);
+    addWireBox(0, yDeck + 0.88, 0, 1.06, 1.06, 1.06, fault ? C_FAULT : AMBER_HI, 1.6);
+    // Explode smoothly lifts a smoked-amber containment crown shield above the cage
+    const yCrown = yDeck + 1.44 + ex * 0.28;
+    addRoundedSheet(yCrown, 1.16, 1.16, 0.12, [58, 34, 12], 0.42, AMBER_HI, 1.4, bspAbove(yDeck + 1.40, 10));
 
-    // ZONE 1 (Top-Right): 4 Matte-Black Server Rack Towers + Glowing Amber [!] Warning Triangle
-    const rxBase = 1.95 * spread, rzBase = -0.88 * spread;
-    addBox(rxBase, -0.78, rzBase, 1.72, 0.14, 0.92, [16, 16, 18], "rgba(255,176,66,0.22)");
-    for (let k = 0; k < 4; k++) {
-      const kx = rxBase - 0.56 + k * 0.38;
-      addBox(kx, -0.05, rzBase, 0.31, 1.32, 0.62, [20, 20, 24], "rgba(255,255,255,0.12)");
-      for (let led = 0; led < 4; led++) {
-        addOrb([kx - 0.07, 0.36 - led * 0.24, rzBase + 0.33], 2.0, AMBER, false);
-      }
-    }
-    // Glowing Neon-Amber Warning Triangle in front of the Server Racks
-    const tx = rxBase - 0.15, ty = -0.52, tz = rzBase + 0.54;
-    addSeg([tx - 0.24, ty, tz], [tx + 0.24, ty, tz], AMBER, 2.2);
-    addSeg([tx - 0.24, ty, tz], [tx, ty + 0.42, tz], AMBER, 2.2);
-    addSeg([tx + 0.24, ty, tz], [tx, ty + 0.42, tz], AMBER, 2.2);
-    addOrb([tx, ty + 0.16, tz], 3.2, AMBER_HI, true);
+    // WEST TERMINAL (-1.78, 0): Read-Only Collector + Host Secret Redaction Slit
+    addBox(-1.78, yDeck + 0.32, 0, 0.52, 0.46, 0.84, [20, 26, 36], "rgba(159,176,199,0.42)");
+    addBox(-1.12, yDeck + 0.48, 0, 0.08, 0.76, 0.92, [20, 56, 68], C_ACC); // Optical Redaction Slit
+    addSeg([-1.52, yDeck + 0.26, 0], [-0.58, yDeck + 0.26, 0], C_OK, 1.8);
+    const uIn = (t * 0.55) % 1;
+    const xPkt = -1.52 + uIn * 0.94;
+    addOrb([xPkt, yDeck + 0.28, 0], 3.8, xPkt < -1.12 ? AMBER : C_OK, true);
 
-    // ZONE 2 (Top-Left): Dark Voxel Cloud + Falling Amber Telemetry Threads
-    const cxCloud = -2.05 * spread, czCloud = -0.68 * spread;
-    addBox(cxCloud, 0.58, czCloud, 1.25, 0.48, 0.42, [22, 22, 26], "rgba(255,176,66,0.25)");
-    addBox(cxCloud - 0.12, 0.88, czCloud, 0.72, 0.36, 0.38, [26, 25, 30], "rgba(255,176,66,0.22)");
-    for (let d = 0; d < 5; d++) {
-      const dx = cxCloud - 0.44 + d * 0.22;
-      const dropU = (t * 0.55 + d * 0.21) % 1;
-      addSeg([dx, 0.32, czCloud + 0.12], [dx, -0.58, czCloud + 0.12], "rgba(255,176,66,0.24)", 1.0);
-      addOrb([dx, 0.32 - dropU * 0.88, czCloud + 0.12], 2.5, AMBER, true);
-    }
-
-    // ZONE 3 (Bottom-Left): Fractured Magma-Lit Secret / Credential Vault Monolith
-    const vx = -1.95 * spread, vz = 0.82 * spread;
-    addBox(vx, -0.68, vz, 1.28, 0.32, 1.12, [20, 18, 18], "rgba(255,140,42,0.38)");
-    addOrb([vx, -0.46, vz], 5.5, "#ff8822", true);
-    for (let b = 0; b < 4; b++) {
-      addBox(vx - 0.3 + (b % 2) * 0.6, -0.42, vz - 0.24 + Math.floor(b / 2) * 0.48, 0.48, 0.24, 0.42, [26, 23, 22], "rgba(255,176,66,0.30)");
-    }
-
-    // ZONE 4 (Bottom-Right): Human Operator Pedestals (Read-Only Report Recipients)
-    const ox = 1.85 * spread, oz = 0.86 * spread;
-    for (let p = 0; p < 4; p++) {
-      const px = ox - 0.34 + (p % 2) * 0.68;
-      const pz = oz - 0.28 + Math.floor(p / 2) * 0.56;
-      addBox(px, -0.76, pz, 0.44, 0.10, 0.44, [18, 20, 24], "rgba(85,214,194,0.35)");
-      addBox(px, -0.56, pz, 0.24, 0.26, 0.18, [32, 36, 42], "rgba(164,181,206,0.3)");
-      addOrb([px, -0.32, pz], 4.2, "#9fb0c7", false);
-    }
-
-    // 4 RADIATING TRACES WITH CIRCULAR (X) BARRIER RINGS vs (OK) OPERATOR REPORT!
-    const links: { to: V3; blocked: boolean }[] = [
-      { to: [rxBase - 0.55, -0.52, rzBase + 0.25], blocked: true },
-      { to: [cxCloud + 0.48, -0.45, czCloud + 0.2], blocked: true },
-      { to: [vx + 0.52, -0.52, vz - 0.22], blocked: true },
-      { to: [ox - 0.42, -0.68, oz - 0.28], blocked: false },
+    // NORTH-EAST & EAST TERMINALS: Server Rack & Docker Socket Protected by Grounded Physical Lockdown Barriers!
+    const lockedPads: { pos: V3; gate: V3 }[] = [
+      { pos: [1.66, yDeck + 0.50, -0.68], gate: [0.96, yDeck + 0.34, -0.40] }, // SSH / Server Rack
+      { pos: [1.66, yDeck + 0.34, 0.02], gate: [0.98, yDeck + 0.34, 0.02] },   // docker.sock
     ];
-
-    links.forEach(({ to, blocked }, li) => {
-      const st: V3 = [to[0] > 0 ? 0.58 : -0.58, -0.58, to[2] > 0 ? 0.52 : -0.52];
-      const mid: V3 = [(st[0] + to[0]) * 0.52, -0.56, (st[2] + to[2]) * 0.52];
-      if (blocked) {
-        addSeg(st, mid, AMBER, 2.0);
-        addSeg(mid, to, "rgba(255,176,66,0.22)", 1.1);
-        addRing(mid, [0, 0.65, 0.75], 0.20, AMBER, 1.9, 24);
-        addSeg([mid[0] - 0.09, mid[1] + 0.03, mid[2] - 0.09], [mid[0] + 0.09, mid[1] + 0.03, mid[2] + 0.09], AMBER_HI, 1.9);
-        addSeg([mid[0] - 0.09, mid[1] + 0.03, mid[2] + 0.09], [mid[0] + 0.09, mid[1] + 0.03, mid[2] - 0.09], AMBER_HI, 1.9);
-      } else {
-        addSeg(st, to, C_OK, 2.1);
-        const u = (t * 0.55 + li * 0.2) % 1;
-        addOrb([st[0] + (to[0] - st[0]) * u, st[1] + (to[1] - st[1]) * u, st[2] + (to[2] - st[2]) * u], 4.0, C_OK, true);
-      }
+    lockedPads.forEach(({ pos, gate }, idx) => {
+      addBox(pos[0], pos[1], pos[2], 0.58, idx === 0 ? 0.82 : 0.48, 0.48, [20, 24, 32], "rgba(159,176,199,0.34)");
+      addSeg([0.58, yDeck + 0.24, idx === 0 ? -0.22 : 0.02], [gate[0], yDeck + 0.24, gate[2]], C_FAULT, 2.0);
+      addSeg([gate[0], yDeck + 0.24, gate[2]], [pos[0] - 0.30, yDeck + 0.24, pos[2]], "rgba(159,176,199,0.16)", 1.1);
+      addBox(gate[0], gate[1], gate[2], 0.10, 0.42, 0.34, [86, 22, 28], C_FAULT);
+      addOrb([gate[0], gate[1] + 0.26, gate[2]], 3.2, C_FAULT, true);
     });
 
+    // SOUTH-EAST TERMINAL (1.52, +0.76): Allowed Operator JSON Report Console
+    const xOp = 1.52, zOp = 0.76;
+    addBox(xOp, yDeck + 0.32, zOp, 0.72, 0.44, 0.52, [18, 48, 48], C_OK);
+    addSeg([0.58, yDeck + 0.24, 0.28], [xOp - 0.36, yDeck + 0.24, zOp], C_OK, 2.1);
+    const uOk = (t * 0.6) % 1;
+    addOrb([0.58 + uOk * (xOp - 0.36 - 0.58), yDeck + 0.26, 0.28 + uOk * (zOp - 0.28)], 4.0, C_OK, true);
+
     return () => {
-      drawTag([0, yCube + 0.86, 0], "AI CONTAINMENT CUBE · 0 EXEC", AMBER_HI, [0, yCube + 0.62, 0]);
-      drawTag([rxBase, 0.84, rzBase], "✕ SSH & DOCKER SEALED", AMBER);
-      drawTag([vx, -0.05, vz], "✕ SECRETS REDACTED", AMBER);
-      drawTag([ox, -0.02, oz], "✓ OPERATOR JSON REPORT", C_OK);
+      drawTag([-1.12, yDeck + 1.08, 0], "SECRET SIEVE", C_ACC);
+      drawTag([0, yCrown + 0.34, 0], "AI CONTAINMENT · 0 TOOLS", AMBER_HI);
+      drawTag([1.56, yDeck + 1.18, -0.42], "✕ SSH & DOCKER SEALED", C_FAULT);
+      drawTag([xOp, yDeck + 0.78, zOp], "✓ JSON REPORT ONLY", C_OK);
     };
   }
 
-  /* ---------- 6. DOC (paperless-ai): Shaded A4 Plates + Laser Curtain -> Hex Schema -> JSON Stack ---------- */
+  /* ---------- 6. DOC (paperless-ai): Grounded OCR Scanner Deck -> Zero-Tool Schema Crystal -> Typed JSON Stack ---------- */
   function buildDoc(t: number, fault: boolean, ex: number) {
-    addFloorShadow(3.0, 1.9, -1.2);
+    const yDeck = -0.74;
+    const bHalo = bspBelow(yDeck - 0.08, 34);
+    const bDeck = bspBelow(yDeck + 0.07, 28);
+    addFloorShadow(3.5, 2.3, yDeck - 0.32);
+
+    addRoundedSheet(yDeck - 0.12, 4.46, 2.42, 0.22, [16, 34, 52], 0.10, fault ? C_FAULT : "rgba(122,182,255,0.48)", 1.8, bHalo);
+    addBox(0, yDeck, 0, 4.34, 0.14, 2.30, [13, 18, 26], "rgba(159,176,199,0.34)", 1, bDeck);
+
+    // Left (-1.62): 3 Standing German A4 Mail Plates + Optical OCR Scan Beam
     for (let i = 2; i >= 0; i--) {
       addBox(
-        -2.05 + i * (0.24 + ex * 0.22), -0.05 + i * 0.1, -0.22 + i * 0.24,
-        0.95, 1.38, 0.06,
+        -1.76 + i * (0.18 + ex * 0.14), yDeck + 0.64, -0.18 + i * 0.18,
+        0.78, 1.06, 0.06,
         i === 0 ? [34, 50, 74] : [22, 30, 44],
-        i === 0 ? C_ACC : undefined,
+        i === 0 ? C_ACC : "rgba(148,168,196,0.3)",
       );
     }
-    const scanY = -0.62 + ((Math.sin(t * 2.2) + 1) * 0.5) * 1.24;
-    addSeg([-2.58, scanY, -0.15], [-1.48, scanY, 0.05], fault ? C_FAULT : C_WARN, 2.6);
+    const scanY = yDeck + 0.18 + ((Math.sin(t * 2.2) + 1) * 0.5) * 0.92;
+    addSeg([-2.22, scanY, -0.14], [-1.28, scanY, 0.04], fault ? C_FAULT : C_WARN, 2.4);
 
-    addOctahedron(0.05, 0.05, 0, 0.52, 0.62, -t * 0.4, fault ? [88, 34, 38] : [28, 68, 62], fault ? C_FAULT : C_OK);
-    addRing([0.05, 0.05, 0], [0.2, 1, 0.3], 0.86, C_ACC, 1.4, 38);
+    // Center (0): Pedestal + Zero-Tool JSON Schema Crystal + SQLite $20 Cap Ring
+    addBox(0, yDeck + 0.13, 0, 0.96, 0.10, 0.96, [20, 28, 42], C_ACC, 1, bspBelow(yDeck + 0.19, 12));
+    addOctahedron(0, yDeck + 0.72 + ex * 0.16, 0, 0.44, 0.52, -t * 0.45, fault ? [88, 34, 38] : [28, 72, 66], fault ? C_FAULT : C_OK, 0.96);
+    addRing([0, yDeck + 0.72 + ex * 0.16, 0], [0.2, 1, 0.25], 0.74, C_ACC, 1.5, 38);
 
+    // Right (+1.56): 4 Grounded Typed JSON Metadata Trays
     for (let idx = 0; idx < 4; idx++) {
-      const by = (0.66 - idx * 0.44) * (1 + ex * 0.28);
+      const by = yDeck + 0.24 + idx * (0.28 + ex * 0.08);
       const pulse = !fault && Math.floor(t * 1.6) % 4 === idx;
-      addBox(2.15, by, 0, 1.32, 0.26, 0.44, pulse ? [32, 74, 62] : [24, 36, 54], pulse ? C_OK : "rgba(131,181,255,0.42)");
+      addBox(1.56, by, 0, 0.94, 0.18, 0.68, pulse ? [32, 74, 62] : [24, 36, 54], pulse ? C_OK : "rgba(131,181,255,0.40)");
     }
 
+    addSeg([-1.28, yDeck + 0.22, 0], [-0.48, yDeck + 0.22, 0], fault ? C_FAULT : C_ACC, 1.7);
+    addSeg([0.48, yDeck + 0.22, 0], [1.08, yDeck + 0.22, 0], fault ? "rgba(148,166,190,0.18)" : C_OK, 1.7);
+
     return () => {
-      drawTag([0.05, 1.08, 0], fault ? "DATA QUARANTINE" : "JSON SCHEMA · $20 CAP", fault ? C_FAULT : C_ACC);
-      drawTag([2.15, 1.12 + ex * 0.2, 0], "TYPED METADATA", C_OK);
+      drawTag([0, yDeck + 1.54 + ex * 0.16, 0], fault ? "OCR QUARANTINED AS DATA" : "JSON SCHEMA · $20 CAP", fault ? C_FAULT : C_ACC);
+      drawTag([1.56, yDeck + 1.38 + ex * 0.24, 0], "TYPED METADATA · 0 OVERWRITES", C_OK);
     };
   }
 
-  /* ---------- 7. AGENT (guarded-agent): 3 True Occluded Orthogonal SO(3) Gyroscope Rings ---------- */
+  /* ---------- 7. AGENT (guarded-agent): Grounded Guardrail Vault + 3 Occluded SO(3) HITL Gimbal Rings ---------- */
   function buildAgent(t: number, fault: boolean, ex: number) {
-    addFloorShadow(2.8, 2.2, -1.35);
-    const rScale = 1 + ex * 0.24;
+    const yDeck = -0.82;
+    const bHalo = bspBelow(yDeck - 0.08, 34);
+    const bDeck = bspBelow(yDeck + 0.07, 28);
+    addFloorShadow(3.4, 2.4, yDeck - 0.32);
 
-    // Central shaded core crystal
-    addOctahedron(0, 0.05, 0, 0.44, 0.52, t * 0.6, fault ? [94, 36, 36] : [28, 74, 62], fault ? C_FAULT : C_OK);
+    addRoundedSheet(yDeck - 0.12, 4.18, 2.54, 0.24, [16, 40, 38], 0.10, fault ? C_FAULT : "rgba(85,214,194,0.48)", 1.8, bHalo);
+    addBox(0, yDeck, 0, 4.06, 0.14, 2.42, [13, 18, 26], "rgba(159,176,199,0.34)", 1, bDeck);
+    addBox(0, yDeck + 0.13, 0, 1.36, 0.10, 1.36, [20, 28, 40], C_OK, 1, bspBelow(yDeck + 0.19, 12));
 
-    // 3 true rigid SO(3) gimbal rings that pass cleanly IN FRONT OF and BEHIND the solid core!
-    addRing([0, 0.05, 0], [Math.cos(t * 0.35), 0.35, Math.sin(t * 0.35)], 1.62 * rScale, fault ? C_FAULT : C_ACC, 2.0, 48);
-    addRing([0, 0.05, 0], [0.25, Math.cos(t * 0.48), Math.sin(t * 0.48)], 1.22 * rScale, C_OK, 1.6, 42);
-    addRing([0, 0.05, 0], [Math.sin(t * 0.62), -0.4, Math.cos(t * 0.62)], 0.84 * rScale, C_WARN, 1.5, 36);
+    const rScale = 1 + ex * 0.18;
+    const yCore = yDeck + 1.02;
+
+    // Central shaded core crystal + 3 true rigid SO(3) gimbal rings passing cleanly behind & in front of the core!
+    addOctahedron(0, yCore, 0, 0.40, 0.48, t * 0.6, fault ? [94, 36, 36] : [28, 74, 62], fault ? C_FAULT : C_OK, 0.96);
+    addRing([0, yCore, 0], [Math.cos(t * 0.35), 0.35, Math.sin(t * 0.35)], 1.18 * rScale, fault ? C_FAULT : C_ACC, 2.0, 48);
+    addRing([0, yCore, 0], [0.25, Math.cos(t * 0.48), Math.sin(t * 0.48)], 0.92 * rScale, C_OK, 1.6, 42);
+    addRing([0, yCore, 0], [Math.sin(t * 0.62), -0.4, Math.cos(t * 0.62)], 0.68 * rScale, C_WARN, 1.5, 36);
+
+    // Left 1.9ms Pre-LLM Screen Gate + Right 202 HITL Approval Terminal on Deck
+    addBox(-1.58, yDeck + 0.38, 0, 0.22, 0.62, 0.82, fault ? [86, 24, 28] : [20, 44, 58], fault ? C_FAULT : C_ACC);
+    addBox(1.58, yDeck + 0.32, 0, 0.56, 0.48, 0.72, [20, 46, 44], C_WARN);
+    addSeg([-1.46, yDeck + 0.22, 0], [-0.68, yDeck + 0.22, 0], fault ? C_FAULT : C_ACC, 1.8);
+    addSeg([0.68, yDeck + 0.22, 0], [1.28, yDeck + 0.22, 0], fault ? "rgba(148,166,190,0.18)" : C_WARN, 1.8);
 
     const a = t * 1.7;
-    addOrb([Math.cos(a) * 0.84 * rScale, 0.05, Math.sin(a) * 0.84 * rScale], 4.6, C_WARN, true);
+    addOrb([Math.cos(a) * 0.68 * rScale, yCore, Math.sin(a) * 0.68 * rScale], 4.2, C_WARN, true);
 
     return () => {
-      drawTag([0, 1.92 * rScale, 0], fault ? "BLOCKED 1.9 ms · $0.0000" : "200 READ · 202 HITL GATE", fault ? C_FAULT : C_OK);
+      drawTag([0, yCore + 1.32 * rScale, 0], fault ? "BLOCKED 1.9 ms · $0.0000" : "200 READ · 202 HITL GATE", fault ? C_FAULT : C_OK);
     };
   }
 
@@ -967,7 +970,7 @@ export function mountKinetic3d(opts: KineticOpts) {
 
     cy = Math.cos(yaw); sy = Math.sin(yaw);
     cp = Math.cos(pitch); sp = Math.sin(pitch);
-    const fitW = w * (activeKind === "hero" ? 0.92 : 0.74);
+    const fitW = w * (activeKind === "hero" ? 0.92 : w < 520 ? 0.84 : 0.78);
     fov = Math.min(fitW, h * 1.35) * 0.95 * zoom;
 
     queue = [];
@@ -1048,6 +1051,8 @@ export function mountKinetic3d(opts: KineticOpts) {
   }
 
   resize();
+  ready = true;
+  drawFrame(0.016);
   new ResizeObserver(resize).observe(cv);
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
@@ -1059,6 +1064,9 @@ export function mountKinetic3d(opts: KineticOpts) {
   io.observe(cv);
 
   return {
-    redraw: () => drawFrame(0.016),
+    redraw: () => {
+      drawFrame(0.016);
+      if (visible) start();
+    },
   };
 }

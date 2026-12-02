@@ -21,15 +21,16 @@ const copy = {
     reel: "ENTER LAB",
     cvLive: "Interactive Blueprint CV",
     scroll: "SCROLL TO EXPLORE",
-    expOff: "Explode Stack",
-    expOn: "Assemble Stack",
+    expOff: "Explode 3D",
+    expOn: "Assemble",
     hint: "Drag 360° · Hover to breathe layers · Click any plane to jump",
+    hintSub: "Drag 360° · Double-click to reset · Click Explode 3D to inspect",
     modes: [
-      { kind: "hero", tag: "00 · Stack", title: "5-Layer Exploded Hardware & AI Glass Stack" },
-      { kind: "ops", tag: "01 · Containment", title: "AI Containment Cube & [✕] Execution Barriers" },
-      { kind: "rag", tag: "02 · Hybrid RAG", title: "Cross-Lingual bge-m3 + BM25 RRF Lattice" },
-      { kind: "infra", tag: "03 · Linux Lab", title: "15-Blade Zero-Trust Rack & 3-2-1 Vaults" },
-      { kind: "ecu", tag: "04 · CAN FD", title: "ISO 16845-1 Evaluation Board & Bus" },
+      { kind: "hero", idx: "00", label: "Stack", title: "5-Layer Exploded Hardware & Smoked-Glass Core" },
+      { kind: "ops", idx: "01", label: "Containment", title: "Grounded AI Containment Vault & Physical Lockdown Gates" },
+      { kind: "rag", idx: "02", label: "Hybrid RAG", title: "Dual-Lane bge-m3 + BM25 Optical Retrieval Bench" },
+      { kind: "infra", idx: "03", label: "Linux Lab", title: "Enclosed 15-Blade Zero-Trust Rack & 3-2-1 Restic Vault" },
+      { kind: "ecu", idx: "04", label: "CAN FD", title: "Grounded 4-Layer ISO 16845-1 Controller Board & Bus" },
     ],
     pillars: [
       { kick: "LAYER 01 · APPLIED AI", stat: evalHyb.all.recall5.toFixed(2), note: "Hybrid Recall@5 · 60 EN/DE/AR queries", href: "#console", kind: "rag" },
@@ -43,15 +44,16 @@ const copy = {
     reel: "LABOR ÖFFNEN",
     cvLive: "Interaktiver Blueprint-CV",
     scroll: "SCROLLEN ZUM ERKUNDEN",
-    expOff: "Schichten öffnen",
+    expOff: "3D-Explosion",
     expOn: "Kompakt",
     hint: "360° drehen · Maus trennt Schichten · Ebene anklicken",
+    hintSub: "360° drehen · Doppelklick Reset · 3D-Explosion zur Inspektion",
     modes: [
-      { kind: "hero", tag: "00 · Architektur", title: "5-Ebenen-Hardware- & Smoked-Glass-Kern" },
-      { kind: "ops", tag: "01 · KI-Isolation", title: "KI-Containment-Kubus & [✕]-Schutzringe" },
-      { kind: "rag", tag: "02 · Hybrid-RAG", title: "Mehrsprachiges bge-m3 + BM25 RRF-Gitter" },
-      { kind: "infra", tag: "03 · Homelab", title: "Zero-Trust-Linux-Rack & 3-2-1-Tresore" },
-      { kind: "ecu", tag: "04 · CAN FD", title: "ISO-16845-1-Controllerboard & Bus" },
+      { kind: "hero", idx: "00", label: "Architektur", title: "5-Ebenen-Hardware- & Smoked-Glass-Kern" },
+      { kind: "ops", idx: "01", label: "KI-Isolation", title: "KI-Containment-Tresor & physische Sperrgates" },
+      { kind: "rag", idx: "02", label: "Hybrid-RAG", title: "Zweispurige bge-m3 + BM25 Optik-Bank" },
+      { kind: "infra", idx: "03", label: "Homelab", title: "Geschlossenes 15-Blade-Rack & 3-2-1-Restic-Tresor" },
+      { kind: "ecu", idx: "04", label: "CAN FD", title: "4-Lagen ISO-16845-1-Controllerboard & Differenzbus" },
     ],
     pillars: [
       { kick: "EBENE 01 · APPLIED AI", stat: evalHyb.all.recall5.toLocaleString("de-DE", { minimumFractionDigits: 2 }), note: "Hybrid Recall@5 · 60 EN/DE/AR-Fragen", href: "#console", kind: "rag" },
@@ -65,15 +67,16 @@ const copy = {
     reel: "ادخل المختبر",
     cvLive: "السيرة التفاعلية الحية",
     scroll: "مرّر لاستكشاف الأنظمة",
-    expOff: "تفكيك الطبقات",
-    expOn: "تجميع الطبقات",
+    expOff: "تفكيك 3D",
+    expOn: "تجميع",
     hint: "تدوير 360° · مرّر لفصل الطبقات · اضغط على أي طبقة للانتقال",
+    hintSub: "تدوير 360° · نقر مزدوج لإعادة الضبط · تفكيك 3D للفحص",
     modes: [
-      { kind: "hero", tag: "00 · المعمارية", title: "معمارية العتاد والطبقات الزجاجية الخمس" },
-      { kind: "ops", tag: "01 · عزل الذكاء", title: "مكعب عزل الذكاء الاصطناعي وحواجز المنع [✕]" },
-      { kind: "rag", tag: "02 · بحث RAG", title: "شبكة الاسترجاع الهجين bge-m3 + BM25" },
-      { kind: "infra", tag: "03 · المختبر", title: "مصفوفة الخادم المنزلي وخزائن التشفير 3-2-1" },
-      { kind: "ecu", tag: "04 · ناقل CAN", title: "لوحة اختبار ISO 16845-1 وناقل CAN FD" },
+      { kind: "hero", idx: "00", label: "المعمارية", title: "معمارية العتاد والطبقات الزجاجية الخمس" },
+      { kind: "ops", idx: "01", label: "عزل الذكاء", title: "منصة عزل الذكاء الاصطناعي وبوابات الحظر الفيزيائية" },
+      { kind: "rag", idx: "02", label: "بحث RAG", title: "منصة الاسترجاع المتوازية bge-m3 + BM25" },
+      { kind: "infra", idx: "03", label: "المختبر", title: "خزانة الخادم ذات 15 شريحة وخزائن التشفير 3-2-1" },
+      { kind: "ecu", idx: "04", label: "ناقل CAN", title: "لوحة تحكم ISO 16845-1 رباعية الطبقات والناقل التفاضلي" },
     ],
     pillars: [
       { kick: "طبقة 01 · الذكاء الاصطناعي", stat: evalHyb.all.recall5.toFixed(2), note: "Recall@5 هجين · 60 سؤالاً بثلاث لغات", href: "#console", kind: "rag" },
@@ -83,7 +86,7 @@ const copy = {
   },
 }[lang];
 ---
-<section class="lusion-hero" id="top" aria-label={H.h1} data-hero-root data-exp-off={copy.expOff} data-exp-on={copy.expOn}>
+<section class="lusion-hero" id="top" aria-label={H.h1} data-hero-root data-exp-off={copy.expOff} data-exp-on={copy.expOn} data-hint-hero={copy.hint} data-hint-sub={copy.hintSub}>
   <!-- Ambient Volumetric Void Glow -->
   <div class="lh-glow" aria-hidden="true"></div>
 
@@ -120,12 +123,13 @@ const copy = {
           <button
             type="button"
             role="tab"
-            class:list={["lhe-btn mono", { on: idx === 0 }]}
+            class:list={["lhe-btn", { on: idx === 0 }]}
             data-h-kind={m.kind}
             data-h-title={m.title}
             aria-selected={idx === 0 ? "true" : "false"}
           >
-            {m.tag}
+            <b class="m-idx" dir="ltr">{m.idx}</b>
+            <span class="m-lbl">{m.label}</span>
           </button>
         ))}
       </div>
@@ -136,7 +140,7 @@ const copy = {
       <canvas class="hero-gl" data-hero-k3d aria-label="Interactive 3D exploded motherboard and smoked-glass architecture"></canvas>
       <div class="lhe-foot">
         <span class="vf-title mono" data-h-lbl>{copy.modes[0].title}</span>
-        <span class="vf-hint mono">{copy.hint}</span>
+        <span class="vf-hint mono" data-h-hint>{copy.hint}</span>
       </div>
     </div>
 
@@ -161,18 +165,34 @@ const copy = {
   document.querySelectorAll<HTMLElement>("[data-hero-root]").forEach((root) => {
     let activeKind: SceneKind = "hero";
     let exploded = true;
-    const expOff = root.dataset.expOff || "Explode Stack";
-    const expOn = root.dataset.expOn || "Assemble Stack";
+    const expOff = root.dataset.expOff || "Explode 3D";
+    const expOn = root.dataset.expOn || "Assemble";
+    const hintHero = root.dataset.hintHero || "";
+    const hintSub = root.dataset.hintSub || "";
 
     const canvas = root.querySelector<HTMLCanvasElement>("[data-hero-k3d]");
     const lblEl = root.querySelector<HTMLElement>("[data-h-lbl]");
+    const hintEl = root.querySelector<HTMLElement>("[data-h-hint]");
     const expBtn = root.querySelector<HTMLButtonElement>("[data-h-explode]");
     const modeBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-h-kind]")];
     const orb = root.querySelector<HTMLElement>("[data-mag-orb]");
     let k3d: { redraw: () => void } | undefined;
 
+    const syncExp = () => {
+      if (!expBtn) return;
+      expBtn.classList.toggle("on", exploded);
+      expBtn.setAttribute("aria-pressed", String(exploded));
+      expBtn.textContent = exploded ? expOn : expOff;
+    };
+
     const setKind = (k: SceneKind, customTitle?: string) => {
-      activeKind = k;
+      if (activeKind !== k) {
+        activeKind = k;
+        // 00 · Stack starts exploded by design; 01..04 hardware assemblies start firmly seated on their milled chassis!
+        exploded = k === "hero";
+        syncExp();
+      }
+      if (hintEl) hintEl.textContent = k === "hero" ? hintHero : hintSub;
       modeBtns.forEach((b) => {
         const on = b.dataset.hKind === k;
         b.classList.toggle("on", on);
@@ -206,9 +226,7 @@ const copy = {
 
     expBtn?.addEventListener("click", () => {
       exploded = !exploded;
-      expBtn.classList.toggle("on", exploded);
-      expBtn.setAttribute("aria-pressed", String(exploded));
-      expBtn.textContent = exploded ? expOn : expOff;
+      syncExp();
       k3d?.redraw();
     });
 
@@ -449,17 +467,36 @@ const copy = {
   .lhe-btn {
     all: unset;
     cursor: pointer;
-    padding: 6px 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px 5px 7px;
     border-radius: 999px;
-    font-size: 11px;
+    font-family: var(--f-body);
+    font-size: 12px;
+    font-weight: 500;
     color: #93a3ba;
-    transition: background .15s var(--ease), color .15s var(--ease);
+    transition: background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+  }
+  .lhe-btn .m-idx {
+    font-family: var(--f-body);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #7ab6ff;
+    line-height: 1.2;
   }
   .lhe-btn:hover { color: #ffffff; }
   .lhe-btn.on {
-    background: rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
-    font-weight: 500;
+  }
+  .lhe-btn.on .m-idx {
+    background: rgba(85, 214, 194, 0.22);
+    color: #55d6c2;
   }
   .lhe-exp {
     all: unset;
