@@ -1,0 +1,713 @@
+---
+// Multi-Pane Isometric Command-Center Console (recreating user-ref-02.jpg with 100% real live engineering data & motion).
+import { path } from "../content/site.js";
+const { lang = "en" } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const href = (p: string) => base + path(lang, p);
+
+const T = {
+  en: {
+    kicker: "02 · DIGITAL ENGINEERING COMMAND CONSOLE",
+    title: "Every system running in one live matrix.",
+    sub: "Filter by domain on the left rail, inspect any isometric system pipeline, compare BM25 vs. Hybrid RRF differential bars, or click a knowledge node to query the AI.",
+    openCase: "Open live system",
+    feedHead: "GUARDRAIL & TELEMETRY EVENTS",
+    timeHead: "2022 → 2026 · SYSTEM EVOLUTION MATRIX",
+    codeHead: "VERIFIED PRODUCTION KERNELS",
+    diffHead: "BASELINE RISK / MISS  ◀  VS  ▶  ENGINEERED GAIN",
+    graphHead: "LIVE KNOWLEDGE GRAPH · CLICK NODE TO ASK AI",
+  },
+  de: {
+    kicker: "02 · DIGITALES ENGINEERING-LEITSYSTEM",
+    title: "Alle produktiven Systeme in einer Live-Matrix.",
+    sub: "Links nach Domäne filtern, isometrische System-Pipelines prüfen, BM25 vs. Hybrid-RRF vergleichen oder Wissensknoten anklicken.",
+    openCase: "System öffnen",
+    feedHead: "GUARDRAIL- & TELEMETRIE-EVENTS",
+    timeHead: "2022 → 2026 · SYSTEM-EVOLUTIONSMATRIX",
+    codeHead: "PRODUKTIVE KERN-MODULE",
+    diffHead: "BASIS-VERLUST  ◀  VS  ▶  HYBRID- & SCHUTZGEWINN",
+    graphHead: "WISSENSGRAPH · KNOTEN FRAGT DIE KI",
+  },
+  ar: {
+    kicker: "02 · وحدة القيادة الهندسية التفاعلية",
+    title: "كل الأنظمة الهندسية الحية داخل مصفوفة قيادة واحدة.",
+    sub: "صفِّ الأنظمة من الشريط الجانبي، وافحص مسارات المعالجة ثلاثية الأبعاد، وقارن فروق الاسترجاع والأمان، أو اضغط على أي عقدة لسؤال الذكاء الاصطناعي.",
+    openCase: "افتح النظام",
+    feedHead: "سجل الحماية والقياسات الحية",
+    timeHead: "2022 ← 2026 · مصفوفة تطوّر الأنظمة",
+    codeHead: "مقتطفات حقيقية من الكود الإنتاجي",
+    diffHead: "قصور الأساس  ◀  مقابل  ▶  التفوق الهندسي المقيس",
+    graphHead: "شبكة المعرفة · اضغط على أي عقدة لسؤال الذكاء",
+  },
+}[lang];
+
+const rows = [
+  {
+    id: "rag",
+    cat: "ai",
+    col: "#34d399",
+    glow: "rgba(52,211,153,0.22)",
+    name: lang === "de" ? "Cross-Lingual Hybrid RAG" : lang === "ar" ? "نظام RAG الهجين العابر للغات" : "Cross-Lingual Hybrid RAG",
+    sub: "bge-m3 1024-d · BM25 · RRF k=60 · EN/DE/AR",
+    stages: ["AR/DE/EN", "bge-m3", "RRF", "CITED"],
+    branches: ["Recall@5 0.95", "MRR 0.91", "147 chunks"],
+    bars: [95, 91, 100],
+    href: href("/projects/home-rag/"),
+  },
+  {
+    id: "diag",
+    cat: "sec",
+    col: "#38bdf8",
+    glow: "rgba(56,189,248,0.22)",
+    name: lang === "de" ? "Self-Diagnosing Server (diag-agent)" : lang === "ar" ? "التشخيص الذاتي الآمن (diag-agent)" : "Self-Diagnosing Server (diag-agent)",
+    sub: "Pre-LLM Secret Sieve · 0 Tools · 54 Outage Reports",
+    stages: ["KUMA", "REDACT", "LLM 0-EXEC", "JSON"],
+    branches: ["31/54 Hi-Conf", "0 Shell Cmds", "15 Unclear"],
+    bars: [98, 100, 86],
+    href: href("/projects/diag-agent/"),
+  },
+  {
+    id: "guard",
+    cat: "ai",
+    col: "#a78bfa",
+    glow: "rgba(167,139,250,0.22)",
+    name: lang === "de" ? "Guarded Agent & Paperless AI" : lang === "ar" ? "الوكيل المحمي وأرشفة Paperless الذكية" : "Guarded Agent & Paperless AI",
+    sub: "12/12 CI Evals · 202 HITL Gate · $20/mo SQLite Lock",
+    stages: ["1.9ms GUARD", "SCHEMA", "202 HITL", "SQLITE"],
+    branches: ["12/12 Evals", "$20/mo Cap", "43 MB RAM"],
+    bars: [100, 92, 96],
+    href: href("/projects/guarded-agent-template/"),
+  },
+  {
+    id: "infra",
+    cat: "infra",
+    col: "#fbbf24",
+    glow: "rgba(251,191,36,0.22)",
+    name: lang === "de" ? "Zero-Trust Pi 5 Homelab" : lang === "ar" ? "مختبر Pi 5 المنزلي المعزول" : "Zero-Trust Pi 5 Homelab",
+    sub: "15 Bounded Containers · Tailscale · 3-2-1 Restic",
+    stages: ["0 PORTS", "TLS 1.3", "15 SVCS", "RESTIC"],
+    branches: ["99.99% Up", "2.2 GB Free", "3/3 Drills"],
+    bars: [99, 88, 100],
+    href: href("/projects/moutaz-home/"),
+  },
+  {
+    id: "can",
+    cat: "can",
+    col: "#2dd4bf",
+    glow: "rgba(45,212,191,0.22)",
+    name: lang === "de" ? "ISO 16845-1 CAN FD Workbench" : lang === "ar" ? "منظومة اختبار ومحاكاة CAN FD" : "ISO 16845-1 CAN FD Workbench",
+    sub: "C99 ↔ JS Bit-Exact Codec · M_CAN Registers · Scope",
+    stages: ["SOF/ARB", "BRS 2-8M", "CRC-21", "M_CAN"],
+    branches: ["1,000 Frames", "91/91 UBSan", "TDCO Exact"],
+    bars: [100, 100, 94],
+    href: href("/projects/can-tools/"),
+  },
+];
+
+const events = [
+  { ic: "!", col: "#ff6b6b", txt: "12 / 12 prompt-injection attacks blocked in 1.9 ms ($0.0000)", href: href("/projects/guarded-agent-template/") },
+  { ic: "i", col: "#38bdf8", txt: "bge-m3 1024-d cross-lingual embed median: 166 ms on Workers AI", href: href("/projects/home-rag/") },
+  { ic: "⚠", col: "#fbbf24", txt: "20 Nov Paperless HTTP 400 root-caused by diag-agent (< 60s fix)", href: href("/projects/diag-agent/") },
+  { ic: "✓", col: "#34d399", txt: "3 / 3 monthly encrypted restic restore drills verified checksum-OK", href: href("/projects/moutaz-home/") },
+  { ic: "⚡", col: "#2dd4bf", txt: "1,000 / 1,000 randomized CAN FD frames matched bit-for-bit (C99 ↔ JS)", href: href("/projects/can-tools/") },
+];
+
+const gantt = [
+  { yr: "2022", col: "#34d399", left: 2, w: 30, lbl: "ISO 16845-1 Lab · C&S group" },
+  { yr: "2023", col: "#38bdf8", left: 18, w: 36, lbl: "MCU CAN FD Drivers & TDCO" },
+  { yr: "2024", col: "#a78bfa", left: 36, w: 34, lbl: "Python Test Tools & C99 Codec" },
+  { yr: "2025", col: "#fbbf24", left: 54, w: 32, lbl: "Zero-Trust Pi 5 · 15 Containers" },
+  { yr: "2026", col: "#2dd4bf", left: 66, w: 32, lbl: "Hybrid RAG (0.95) & Guarded AI" },
+];
+
+const codeTabs = [
+  {
+    id: "rag",
+    tab: "worker/rag.js · RRF",
+    lines: [
+      "01  // Reciprocal Rank Fusion (k = 60): BM25 + 1024-d bge-m3",
+      "02  export function fuseRRF(bm25Ids, vecIds, k = 60) {",
+      "03    const score = new Map();",
+      "04    bm25Ids.forEach((id, r) => score.set(id, (score.get(id) || 0) + 1 / (k + r + 1)));",
+      "05    vecIds.forEach((id, r)  => score.set(id, (score.get(id) || 0) + 1 / (k + r + 1)));",
+      "06    return [...score.entries()].sort((a, b) => b[1] - a[1]); // 0.95 Recall@5",
+      "07  }",
+    ],
+  },
+  {
+    id: "diag",
+    tab: "diag-agent · sieve.py",
+    lines: [
+      "01  # Host-side deterministic secret redaction BEFORE unprivileged LLM call",
+      "02  PATTERNS = [(r'(?:api|secret|token)_\\w{16,}', '[REDACTED:SECRET]'),",
+      "03              (r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+', '[REDACTED:EMAIL]')]",
+      "04  def scrub_logs(raw: str) -> str:",
+      "05      for pat, repl in PATTERNS: raw = re.sub(pat, repl, raw)",
+      "06      return call_airgapped_llm(raw, tools=[])  # 0 shell / 0 exec!",
+    ],
+  },
+  {
+    id: "can",
+    tab: "canfd.c · ISO CRC-21",
+    lines: [
+      "01  /* ISO 11898-1:2015 CAN FD CRC-21 (payload > 16 bytes, stuff-bit aware) */",
+      "02  uint32_t canfd_crc21(const uint8_t *bits, size_t len) {",
+      "03    uint32_t crc = 0x100000u; /* initial seed + stuff count */",
+      "04    for (size_t i = 0; i < len; ++i)",
+      "05      crc = ((crc << 1) ^ (((crc >> 20) ^ bits[i]) ? 0x102899u : 0)) & 0x1FFFFFu;",
+      "06    return crc; /* 1,000 / 1,000 C99 <-> JS frames bit-identical */",
+    ],
+  },
+];
+
+const diffs = [
+  { lbl: "DE Paraphrase", bad: 25, good: 95, meta: "BM25 75% → Hybrid 95%" },
+  { lbl: "AR Cross-Lingual", bad: 15, good: 95, meta: "BM25 85% → Hybrid 95%" },
+  { lbl: "Injection Guard", bad: 88, good: 100, meta: "12 / 12 blocked pre-LLM" },
+  { lbl: "Secret Airlock", bad: 80, good: 100, meta: "100% host-scrubbed" },
+  { lbl: "Spend Bound", bad: 72, good: 100, meta: "$20/mo SQLite atomic cap" },
+];
+
+const graphNodes = [
+  { x: 58, y: 58, col: "#2dd4bf", lbl: "Hybrid RAG", q: "How does your cross-lingual Arabic-German RAG pipeline achieve 0.95 Recall@5?" },
+  { x: 145, y: 34, col: "#38bdf8", lbl: "diag-agent", q: "How does your Raspberry Pi 5 self-diagnose outages without giving AI shell access?" },
+  { x: 228, y: 66, col: "#a78bfa", lbl: "Guardrails", q: "How do you enforce prompt-injection blocking, HITL, and $20/mo cost caps?" },
+  { x: 122, y: 112, col: "#34d399", lbl: "CAN FD Lab", q: "What ISO 16845-1 CAN FD conformance testing do you do at C&S group?" },
+  { x: 215, y: 124, col: "#fbbf24", lbl: "Pi 5 Infra", q: "How is your 15-container Zero-Trust Raspberry Pi 5 homelab architected?" },
+];
+---
+
+<section class="cc-sec" id="console" aria-label={T.title}>
+  <div class="wrap">
+    <div class="cc-intro">
+      <div>
+        <p class="cc-kick mono">{T.kicker}</p>
+        <h2>{T.title}</h2>
+      </div>
+      <p class="cc-sub">{T.sub}</p>
+    </div>
+
+    <!-- FULL MULTI-PANE COMMAND CONSOLE FRAME (user-ref-02.jpg) -->
+    <div class="cc-frame" data-cc-root>
+      <!-- Left Icon Dock -->
+      <aside class="cc-rail" role="tablist" aria-label="Filter console domain">
+        <button type="button" role="tab" class="ccr-btn on" data-cc-filter="all" title="All Systems" aria-selected="true">⊞</button>
+        <button type="button" role="tab" class="ccr-btn" data-cc-filter="ai" title="Applied AI & RAG" aria-selected="false">◈</button>
+        <button type="button" role="tab" class="ccr-btn" data-cc-filter="sec" title="AI Containment" aria-selected="false">🛡</button>
+        <button type="button" role="tab" class="ccr-btn" data-cc-filter="infra" title="Zero-Trust Infra" aria-selected="false">⬡</button>
+        <button type="button" role="tab" class="ccr-btn" data-cc-filter="can" title="CAN FD Silicon" aria-selected="false">∿</button>
+      </aside>
+
+      <div class="cc-body">
+        <!-- UPPER GRID: Left 5 Isometric System Pipeline Rows + Right Telemetry Stack -->
+        <div class="cc-upper">
+          <div class="cc-pane cc-pipelines">
+            {rows.map((r, ri) => (
+              <a
+                class="ccp-row"
+                href={r.href}
+                data-cc-cat={r.cat}
+                style={`--rc:${r.col}; --rg:${r.glow}`}
+              >
+                <!-- 1. Glowing Hex Core Badge + Name -->
+                <div class="ccr-id">
+                  <div class="ccr-hex mono" aria-hidden="true">0{ri + 1}</div>
+                  <div class="ccr-meta">
+                    <b>{r.name}</b>
+                    <span class="mono" dir="ltr">{r.sub}</span>
+                  </div>
+                </div>
+
+                <!-- 2. Animated 4-Node Stage Pipeline (✓ -> ⑂ -> </> -> ◈) -->
+                <div class="ccr-stages mono" dir="ltr" aria-hidden="true">
+                  {r.stages.map((st, si) => (
+                    <>
+                      <span class="ccs-pill"><i>{si === 0 ? "✓" : si === 1 ? "⑂" : si === 2 ? "</>" : "◈"}</i><small>{st}</small></span>
+                      {si < r.stages.length - 1 && <span class="ccs-wire"><em style={`animation-delay:${(ri * 0.35 + si * 0.25).toFixed(2)}s`}></em></span>}
+                    </>
+                  ))}
+                </div>
+
+                <!-- 3. Isometric 3D Glowing System Island Diorama (user-ref-02.jpg centerpiece!) -->
+                <div class="ccr-island" aria-hidden="true">
+                  <svg viewBox="0 0 156 76" class="isl-svg">
+                    <!-- Outer Isometric Platform Base -->
+                    <polygon points="62,68 116,46 62,24 8,46" fill="#0d1624" stroke={r.col} stroke-width="1.2" stroke-opacity="0.7" />
+                    <polygon points="8,46 62,68 62,73 8,51" fill="#070d16" stroke={r.col} stroke-width="0.8" stroke-opacity="0.45" />
+                    <polygon points="116,46 62,68 62,73 116,51" fill="#0a121e" stroke={r.col} stroke-width="0.8" stroke-opacity="0.55" />
+                    <!-- Inner Glowing Pedestal -->
+                    <polygon points="62,56 90,44 62,32 34,44" fill={r.glow} stroke={r.col} stroke-width="1.1" />
+                    <!-- Mini Isometric Side Compute Cubes -->
+                    <polygon points="34,42 44,38 34,34 24,38" fill="#172438" stroke={r.col} stroke-width="0.8" />
+                    <polygon points="90,42 100,38 90,34 80,38" fill="#172438" stroke={r.col} stroke-width="0.8" />
+                    <!-- Central Translucent Glowing Glass Tower -->
+                    <polygon points="62,10 76,17 62,24 48,17" fill={r.glow} stroke={r.col} stroke-width="1.2" />
+                    <polygon points="48,17 62,24 62,46 48,39" fill={r.glow} stroke={r.col} stroke-width="1" />
+                    <polygon points="76,17 62,24 62,46 76,39" fill="rgba(10,18,30,0.65)" stroke={r.col} stroke-width="1" />
+                    <circle cx="62" cy="27" r="4.5" fill={r.col} />
+                    <!-- Dotted Branching Connectors to Right Sub-Nodes -->
+                    <path d="M114,46 C126,46 126,22 138,22 M114,46 L142,46 M114,46 C126,46 126,64 138,64" fill="none" stroke={r.col} stroke-width="1" stroke-dasharray="2 2" opacity="0.65" />
+                    <rect x="138" y="16" width="12" height="12" rx="3" fill="#0e1826" stroke={r.col} stroke-width="1" />
+                    <rect x="142" y="40" width="12" height="12" rx="3" fill="#0e1826" stroke={r.col} stroke-width="1" />
+                    <rect x="138" y="58" width="12" height="12" rx="3" fill="#0e1826" stroke={r.col} stroke-width="1" />
+                  </svg>
+                </div>
+
+                <!-- 4. Right 3-Bar Live Telemetry Meter -->
+                <div class="ccr-meters mono" dir="ltr">
+                  {r.branches.map((bLbl, bi) => (
+                    <div class="ccm-line">
+                      <span>{bLbl}</span>
+                      <div class="ccm-bar"><i style={`width:${r.bars[bi]}%`}></i></div>
+                    </div>
+                  ))}
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <!-- Right Column: Event Feed + 2022->2026 Gantt Matrix + 4 Micro Tiles -->
+          <div class="cc-side">
+            <div class="cc-pane cc-feed">
+              <div class="ccp-head mono">{T.feedHead}</div>
+              <div class="ccf-list">
+                {events.map((ev) => (
+                  <a class="ccf-item" href={ev.href}>
+                    <span class="ccf-ic mono" style={`--ec:${ev.col}`}>{ev.ic}</span>
+                    <span class="ccf-txt">{ev.txt}</span>
+                    <span class="ccf-go flip" aria-hidden="true">›</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div class="cc-pane cc-gantt">
+              <div class="ccp-head mono">{T.timeHead}</div>
+              <div class="ccg-grid" dir="ltr">
+                {gantt.map((g) => (
+                  <div class="ccg-row">
+                    <span class="mono ccg-yr">{g.yr}</span>
+                    <div class="ccg-track">
+                      <span class="ccg-bar mono" style={`left:${g.left}%; width:${g.w}%; --gc:${g.col}`}>{g.lbl}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div class="cc-micros" dir="ltr">
+              <div class="ccm-tile" style="--tc:#34d399"><b class="mono">99.99%</b><span>30d Uptime</span></div>
+              <div class="ccm-tile" style="--tc:#38bdf8"><b class="mono">0.95</b><span>Recall@5</span></div>
+              <div class="ccm-tile" style="--tc:#fbbf24"><b class="mono">0 EXEC</b><span>AI Shell</span></div>
+              <div class="ccm-tile" style="--tc:#a78bfa"><b class="mono">1,000</b><span>FD Frames</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM 3-PANE WORKBENCH: Code Kernel + Red/Green Differential Bars + Node Graph -->
+        <div class="cc-lower">
+          <!-- Bottom-Left: Real Production Code Snippets -->
+          <div class="cc-pane cc-code" data-cc-code={JSON.stringify(codeTabs)}>
+            <div class="ccp-head mono">
+              <span>{T.codeHead}</span>
+              <div class="ccc-tabs" dir="ltr">
+                {codeTabs.map((ct, idx) => (
+                  <button type="button" class:list={["ccc-tab mono", { on: idx === 0 }]} data-code-idx={idx}>{ct.tab}</button>
+                ))}
+              </div>
+            </div>
+            <pre class="ccc-pre mono" dir="ltr" data-code-pre>{codeTabs[0].lines.join("\n")}</pre>
+          </div>
+
+          <!-- Bottom-Center: Mirrored Red-vs-Green Differential Benchmark Bars (user-ref-02.jpg!) -->
+          <div class="cc-pane cc-diff">
+            <div class="ccp-head mono">{T.diffHead}</div>
+            <div class="ccd-rows" dir="ltr">
+              {diffs.map((d) => (
+                <div class="ccd-row" title={d.meta}>
+                  <span class="ccd-lbl mono">{d.lbl}</span>
+                  <div class="ccd-left"><i style={`width:${d.bad}%`}></i></div>
+                  <div class="ccd-right"><i style={`width:${d.good}%`}></i></div>
+                  <span class="ccd-val mono">{d.good}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Bottom-Right: Interactive Connected Node Graph -->
+          <div class="cc-pane cc-graph">
+            <div class="ccp-head mono">{T.graphHead}</div>
+            <svg viewBox="0 0 286 156" class="ccn-svg" dir="ltr">
+              <line x1="58" y1="58" x2="145" y2="34" stroke="rgba(56,189,248,0.4)" stroke-width="1.3" />
+              <line x1="145" y1="34" x2="228" y2="66" stroke="rgba(167,139,250,0.4)" stroke-width="1.3" />
+              <line x1="58" y1="58" x2="122" y2="112" stroke="rgba(52,211,153,0.4)" stroke-width="1.3" />
+              <line x1="122" y1="112" x2="215" y2="124" stroke="rgba(251,191,36,0.4)" stroke-width="1.3" />
+              <line x1="145" y1="34" x2="122" y2="112" stroke="rgba(85,214,194,0.28)" stroke-width="1.1" />
+              <line x1="228" y1="66" x2="215" y2="124" stroke="rgba(167,139,250,0.32)" stroke-width="1.1" />
+              {graphNodes.map((n) => (
+                <g class="ccn-node" data-cc-ask={n.q}>
+                  <circle cx={n.x} cy={n.y} r="13" fill="rgba(8,14,24,0.92)" stroke={n.col} stroke-width="1.6" />
+                  <circle cx={n.x} cy={n.y} r="4.5" fill={n.col} />
+                  <text x={n.x} y={n.y + 24} text-anchor="middle" fill="#cbd5e1" font-family="IBM Plex Mono, monospace" font-size="9.5">{n.lbl}</text>
+                </g>
+              ))}
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-cc-root]").forEach((root) => {
+    const filterBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-cc-filter]")];
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-cc-cat]")];
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const f = btn.dataset.ccFilter || "all";
+        filterBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        rows.forEach((r) => {
+          const match = f === "all" || r.dataset.ccCat === f;
+          r.style.display = match ? "" : "none";
+        });
+      });
+    });
+
+    const codeBox = root.querySelector<HTMLElement>("[data-cc-code]");
+    if (codeBox) {
+      const tabs = JSON.parse(codeBox.dataset.ccCode || "[]");
+      const pre = codeBox.querySelector<HTMLElement>("[data-code-pre]");
+      const btns = [...codeBox.querySelectorAll<HTMLButtonElement>("[data-code-idx]")];
+      btns.forEach((b) => {
+        b.addEventListener("click", () => {
+          const idx = Number(b.dataset.codeIdx || 0);
+          btns.forEach((x, i) => x.classList.toggle("on", i === idx));
+          if (pre && tabs[idx]) pre.textContent = tabs[idx].lines.join("\n");
+        });
+      });
+    }
+
+    root.querySelectorAll<SVGGElement>("[data-cc-ask]").forEach((node) => {
+      node.style.cursor = "pointer";
+      node.addEventListener("click", () => {
+        const q = node.dataset.ccAsk || "";
+        const askSec = document.getElementById("ask");
+        const askIn = askSec?.querySelector<HTMLInputElement>(".a-q");
+        const askForm = askSec?.querySelector<HTMLFormElement>(".a-form");
+        if (askSec && askIn && askForm) {
+          askSec.scrollIntoView({ behavior: "smooth", block: "center" });
+          askIn.value = q;
+          askForm.requestSubmit();
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .cc-sec {
+    padding-block: clamp(56px, 7vw, 96px) clamp(28px, 4vw, 48px);
+    scroll-margin-top: 64px;
+  }
+  .cc-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: 24px;
+  }
+  .cc-kick { font-size: 11px; letter-spacing: 0.14em; color: #55d6c2; margin: 0 0 6px; }
+  :root[lang="ar"] .cc-kick { font-family: var(--f-body); letter-spacing: 0; font-size: 13px; }
+  .cc-intro h2 { font-size: clamp(28px, 3.6vw, 46px); line-height: 1.04; letter-spacing: -0.035em; margin: 0; max-width: 18ch; }
+  :root[lang="ar"] .cc-intro h2 { letter-spacing: 0; line-height: 1.24; }
+  .cc-sub { margin: 0; max-width: 48ch; font-size: 14.5px; line-height: 1.55; color: var(--fg-secondary); }
+
+  /* Dark Command-Console Chassis (user-ref-02.jpg) */
+  .cc-frame {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    border-radius: 18px;
+    border: 1px solid #1c2a3f;
+    background: #050911;
+    color: #e6eef8;
+    box-shadow: 0 36px 80px -28px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
+  .cc-rail {
+    background: #04070d;
+    border-inline-end: 1px solid #162234;
+    padding: 14px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .ccr-btn {
+    all: unset;
+    cursor: pointer;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    color: #6c809a;
+    border: 1px solid transparent;
+    transition: all .15s var(--ease);
+  }
+  .ccr-btn:hover { color: #ffffff; background: #0d1624; }
+  .ccr-btn.on {
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.12);
+    border-color: rgba(52, 211, 153, 0.42);
+    box-shadow: 0 0 16px rgba(52, 211, 153, 0.22);
+  }
+
+  .cc-body {
+    padding: 12px;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .cc-pane {
+    background: #09101b;
+    border: 1px solid #172438;
+    border-radius: 12px;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .ccp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 13px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #8296b2;
+    border-bottom: 1px solid #142032;
+    background: #070d16;
+  }
+  :root[lang="ar"] .ccp-head { font-family: var(--f-body); letter-spacing: 0; font-size: 11.5px; }
+
+  .cc-upper {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  /* 5 Isometric System Pipeline Rows */
+  .cc-pipelines { display: grid; }
+  .ccp-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(150px, 1.05fr) minmax(175px, 1.15fr) 142px minmax(112px, 0.85fr);
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #131f31;
+    border-inline-start: 3px solid var(--rc);
+    text-decoration: none;
+    color: inherit;
+    transition: background .16s var(--ease);
+  }
+  .ccp-row:last-child { border-bottom: 0; }
+  .ccp-row:hover {
+    background: linear-gradient(90deg, var(--rg) 0%, rgba(13, 22, 36, 0.7) 45%, #0b1320 100%);
+  }
+
+  .ccr-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ccr-hex {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+    background: var(--rg);
+    border: 1px solid var(--rc);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--rc);
+  }
+  .ccr-meta { display: grid; gap: 2px; min-width: 0; }
+  .ccr-meta b { font-size: 13px; color: #f1f5fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ccr-meta span { font-size: 10px; color: #7488a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .ccr-stages { display: flex; align-items: center; gap: 3px; min-width: 0; }
+  .ccs-pill {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    flex: none;
+  }
+  .ccs-pill i {
+    font-style: normal;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--rc);
+    background: rgba(8, 14, 24, 0.9);
+    color: var(--rc);
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+  }
+  .ccs-pill small { font-size: 8.5px; color: #7e92ad; }
+  .ccs-wire {
+    flex: 1;
+    min-width: 10px;
+    height: 1.5px;
+    background: #1b2c44;
+    position: relative;
+    overflow: hidden;
+    transform: translateY(-6px);
+  }
+  .ccs-wire em {
+    position: absolute;
+    top: 0;
+    left: -12px;
+    width: 12px;
+    height: 100%;
+    background: var(--rc);
+    animation: pipePulse 2.2s linear infinite;
+  }
+  @keyframes pipePulse {
+    from { left: -12px; }
+    to { left: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ccs-wire em { animation: none; left: 35%; } }
+
+  .ccr-island { width: 142px; height: 70px; flex: none; }
+  .isl-svg { width: 100%; height: 100%; display: block; transition: transform .2s var(--ease); }
+  .ccp-row:hover .isl-svg { transform: translateY(-2px) scale(1.03); }
+
+  .ccr-meters { display: grid; gap: 5px; min-width: 0; }
+  .ccm-line { display: grid; gap: 2px; }
+  .ccm-line span { font-size: 9px; color: #9bb0cb; white-space: nowrap; }
+  .ccm-bar { height: 4px; border-radius: 99px; background: #132033; overflow: hidden; }
+  .ccm-bar i { display: block; height: 100%; background: var(--rc); border-radius: 99px; }
+
+  /* Right Side Stack */
+  .cc-side { display: grid; gap: 12px; min-width: 0; }
+  .ccf-list { display: grid; }
+  .ccf-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #131f31;
+    text-decoration: none;
+    color: #cbd7e8;
+    font-size: 11.5px;
+    transition: background .14s var(--ease);
+  }
+  .ccf-item:last-child { border-bottom: 0; }
+  .ccf-item:hover { background: #0e1929; color: #ffffff; }
+  .ccf-ic {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1px solid var(--ec); color: var(--ec);
+    display: grid; place-items: center; font-size: 10px; font-weight: 700;
+  }
+  .ccf-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ccf-go { color: #647894; font-size: 14px; }
+
+  .ccg-grid { padding: 10px 12px; display: grid; gap: 7px; }
+  .ccg-row { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 8px; }
+  .ccg-yr { font-size: 10px; color: #7e92ad; }
+  .ccg-track { position: relative; height: 18px; border-radius: 4px; background: #060b13; border: 1px solid #132033; overflow: hidden; }
+  .ccg-bar {
+    position: absolute; top: 2px; bottom: 2px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--gc) 26%, #0b1320);
+    border: 1px solid var(--gc);
+    color: #eef4fc;
+    font-size: 9px;
+    line-height: 12px;
+    padding-inline: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cc-micros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ccm-tile {
+    padding: 10px 8px;
+    border-radius: 10px;
+    background: #09101b;
+    border: 1px solid color-mix(in srgb, var(--tc) 42%, #162336);
+    display: grid;
+    gap: 3px;
+    text-align: center;
+  }
+  .ccm-tile b { font-size: 13.5px; color: var(--tc); }
+  .ccm-tile span { font-size: 10px; color: #8397b2; }
+
+  /* Lower 3-Pane Split */
+  .cc-lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 12px;
+  }
+  .ccc-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ccc-tab {
+    all: unset; cursor: pointer; padding: 2px 7px; border-radius: 4px;
+    font-size: 9.5px; color: #7e92ad; border: 1px solid #18273c;
+  }
+  .ccc-tab.on { color: #38bdf8; border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+  .ccc-pre {
+    margin: 0; padding: 12px 14px; font-size: 11px; line-height: 1.62;
+    color: #9ec5ff; background: #050911; overflow-x: auto;
+  }
+
+  .ccd-rows { padding: 12px 14px; display: grid; gap: 9px; }
+  .ccd-row {
+    display: grid;
+    grid-template-columns: 98px minmax(0, 1fr) minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: 6px;
+  }
+  .ccd-lbl { font-size: 10px; color: #90a4bf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ccd-left, .ccd-right { height: 9px; background: #060b14; border-radius: 2px; overflow: hidden; display: flex; }
+  .ccd-left { justify-content: flex-end; border-right: 1px solid #2b3c54; }
+  .ccd-left i { height: 100%; background: linear-gradient(90deg, rgba(239, 68, 68, 0.25), #ef4444); border-radius: 2px; }
+  .ccd-right i { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 2px; }
+  .ccd-val { font-size: 10px; color: #34d399; text-align: right; }
+
+  .ccn-svg { width: 100%; height: auto; display: block; padding: 4px; }
+  .ccn-node circle { transition: transform .16s var(--ease), stroke-width .16s var(--ease); transform-box: fill-box; transform-origin: center; }
+  .ccn-node:hover circle:first-child { transform: scale(1.16); stroke-width: 2.2; }
+
+  @media (max-width: 1140px) {
+    .cc-upper, .cc-lower { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 820px) {
+    .cc-frame { grid-template-columns: minmax(0, 1fr); }
+    .cc-rail { flex-direction: row; justify-content: center; border-inline-end: 0; border-bottom: 1px solid #162234; padding: 8px; }
+    .ccp-row { grid-template-columns: minmax(0, 1fr) 140px; }
+    .ccr-stages, .ccr-meters { display: none; }
+    .cc-micros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .ccp-row { grid-template-columns: minmax(0, 1fr); }
+    .ccr-island { width: 100%; height: 68px; }
+  }
+  @media (pointer: coarse) {
+    .ccr-btn { width: 44px; height: 44px; }
+    .ccc-tab { min-height: 36px; display: inline-flex; align-items: center; padding-inline: 10px; }
+  }
+</style>

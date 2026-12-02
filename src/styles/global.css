@@ -7,25 +7,27 @@
    amber = in progress, red = faults only. Geist for reading, IBM Plex Mono for instrument metadata. Old variable
    names stay as aliases so every component restyles at once. */
 :root, :root[data-theme="dark"] {
-  --bg-canvas: #090b0f; --bg-surface: #11151c; --bg-subtle: #151a22; --bg-active: #1c2430;
-  --fg-primary: #f1f4f8; --fg-secondary: #a3adbb; --fg-muted: #8591a1; --fg-on-accent: #071019;
-  --border-hairline: #1d2430; --border-strong: #2d3746;
-  --accent-primary: #83b5ff; --accent-hover: #a6caff; --accent-subtle: #101c2e;
-  --signal-ok: #5fd39a; --signal-warn: #f2b84b; --signal-fault: #ff6b6b; --signal-bus: #83b5ff;
-  --shadow-surface: 0 1px 0 0 rgba(255, 255, 255, .055) inset;
-  --shadow-instrument: 0 1px 0 0 rgba(255, 255, 255, .07) inset, 0 24px 48px -24px rgba(0, 0, 0, .72);
-  --grid-line: rgba(131, 181, 255, .045);
+  --bg-canvas: #040609; --bg-surface: #0b0f17; --bg-well: #06090f; --bg-subtle: #111824; --bg-active: #192334;
+  --fg-primary: #f4f7fb; --fg-secondary: #9fb0c7; --fg-muted: #70829b; --fg-on-accent: #041310;
+  --border-hairline: #17202e; --border-strong: #27364b;
+  --accent-primary: #55d6c2; --accent-hover: #7ce8d7; --accent-subtle: #0b2220;
+  --signal-ok: #47dc9e; --signal-warn: #ffb042; --signal-fault: #ff6464; --signal-bus: #64a8ff;
+  --shadow-surface: 0 1px 0 0 rgba(255, 255, 255, .06) inset;
+  --shadow-instrument: 0 1px 0 0 rgba(255, 255, 255, .08) inset, 0 28px 60px -24px rgba(0, 0, 0, .88);
+  --grid-line: rgba(85, 214, 194, .04);
+  --pattern-dots: radial-gradient(rgba(159, 176, 199, .12) 1px, transparent 1px);
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg-canvas: #f6f7f9; --bg-surface: #ffffff; --bg-subtle: #eef1f5; --bg-active: #e3e8ee;
-  --fg-primary: #0b0f16; --fg-secondary: #465161; --fg-muted: #5a6576; --fg-on-accent: #ffffff;
-  --border-hairline: #dfe4ea; --border-strong: #c3cbd6;
-  --accent-primary: #1d5bc6; --accent-hover: #164aa3; --accent-subtle: #eaf1fd;
-  --signal-ok: #0d7a4a; --signal-warn: #9a5a00; --signal-fault: #c2362f; --signal-bus: #1d5bc6;
+  --bg-canvas: #f4f6f9; --bg-surface: #ffffff; --bg-well: #ebeef3; --bg-subtle: #eef2f6; --bg-active: #e1e8f0;
+  --fg-primary: #0b0f16; --fg-secondary: #435062; --fg-muted: #5a6678; --fg-on-accent: #ffffff;
+  --border-hairline: #dce2ea; --border-strong: #b8c3d1;
+  --accent-primary: #0d7468; --accent-hover: #095c52; --accent-subtle: #e4f5f2;
+  --signal-ok: #0d7468; --signal-warn: #9a5a00; --signal-fault: #c2362f; --signal-bus: #1d5bc6;
   --shadow-surface: 0 1px 0 0 rgba(255, 255, 255, .9) inset, 0 1px 2px rgba(11, 15, 22, .035);
   --shadow-instrument: 0 1px 0 0 rgba(255, 255, 255, .95) inset, 0 1px 2px rgba(11, 15, 22, .04), 0 16px 32px -16px rgba(11, 15, 22, .12);
-  --grid-line: rgba(29, 91, 198, .05);
+  --grid-line: rgba(13, 116, 104, .05);
+  --pattern-dots: radial-gradient(rgba(13, 116, 104, .11) 1px, transparent 1px);
   color-scheme: light;
 }
 :root {
@@ -37,7 +39,8 @@
   --grad: linear-gradient(var(--accent-primary), var(--accent-primary)); --glow: transparent; --ink: var(--border-strong);
   --card: var(--bg-surface); --edge: var(--border-hairline); --shadow: none; --shadow-hi: var(--shadow-instrument);
   --hex-accent: #83b5ff; --hex-ai: #83b5ff; --hex-live: #5fd39a;
-  --ease: cubic-bezier(.22, 1, .36, 1); --ease-detent: cubic-bezier(.2, 0, 0, 1); --spring: var(--ease);
+  --d-instant: 60ms; --d-fast: 140ms; --d-normal: 200ms; --d-moderate: 280ms; --d-camera: 520ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1); --ease: var(--ease-out); --ease-detent: cubic-bezier(.2, 0, 0, 1); --ease-in: cubic-bezier(.32, 0, .67, 0); --spring: var(--ease-out);
   --f-display: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --f-body: var(--f-display);
   --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -64,6 +67,7 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 
 .wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
 .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-variant-ligatures: none; letter-spacing: 0; }
+:root[lang="ar"] .mono:not([dir="ltr"]) { font-variant-ligatures: normal; }
 /* labels: sentence case, quiet. (No more uppercase mono labels everywhere.) */
 .label { font: 500 13px/1.4 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--fg-muted); }
 :root[lang="ar"] .label { font-size: 14px; }
@@ -76,7 +80,7 @@ h3 { font-size: 17px; line-height: 1.41; letter-spacing: -.01em; }
 p { margin: 0; }
 small, .small { font-size: 13.5px; line-height: 1.48; }
 
-.skip { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 50; background: var(--accent-primary); color: var(--fg-on-accent); padding: 8px 12px; border-radius: var(--r-sm); font-weight: 600; }
+.skip { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 50; min-height: 44px; display: inline-flex; align-items: center; background: var(--accent-primary); color: var(--fg-on-accent); padding: 8px 14px; border-radius: var(--r-sm); font-weight: 600; }
 .skip:focus { top: 12px; }
 
 /* sections */
@@ -167,6 +171,10 @@ a.card:hover, a.tile:hover, .card.link:hover { border-color: var(--border-strong
 :root[lang="ar"] .fig > figcaption, :root[lang="ar"] .fig .cap { font-family: var(--f-body); font-size: 12.5px; letter-spacing: 0; }
 .fig .note { padding: 10px 16px 14px; font-size: 12.5px; line-height: 1.5; color: var(--fg-muted); border-top: 1px solid var(--border-hairline); }
 .blueprint { background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 24px 24px; }
+.dotmatrix { background-image: var(--pattern-dots); background-size: 16px 16px; }
+.datum-tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 7px; border: 1px solid var(--border-strong); border-radius: 2px; background: var(--bg-well); font: 500 10.5px/1.4 var(--f-mono); color: var(--fg-secondary); letter-spacing: .05em; text-transform: uppercase; }
+.datum-tag b { color: var(--accent-primary); font-weight: 500; }
+:root[lang="ar"] .datum-tag { font-family: var(--f-body); font-size: 11.5px; letter-spacing: 0; text-transform: none; }
 /* spec sheet: label/value rows */
 .spec { display: grid; margin: 0; border-top: 1px solid var(--border-hairline); }
 .spec > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border-hairline); }
@@ -189,4 +197,7 @@ a.card:hover, a.tile:hover, .card.link:hover { border-color: var(--border-strong
   .no-print, header.site, footer.site { display: none !important; }
   body { font-size: 11pt; }
 }
-@media (pointer: coarse) { .arrow-link { padding-block: 10px 8px; } }
+@media (pointer: coarse) {
+  .arrow-link { min-height: 44px; display: inline-flex; align-items: center; padding-block: 8px; }
+  .btn { min-height: 44px; }
+}

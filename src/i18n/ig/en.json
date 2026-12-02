@@ -116,7 +116,7 @@
   "eval_line": "Tested on {n} questions in English, German and Arabic. Keyword plus vector search puts the right source in the top 5 for {p} % of them, keyword search alone for {pk} %.",
   "eval_hybrid": "Hybrid (BM25 + vectors + RRF), live here",
   "eval_kw": "Keyword search alone (BM25)",
-  "eval_foot": "Recall@5 = the right source is in the top 5 · MRR = how close to #1 it ranks · n = 18",
+  "eval_foot": "Recall@5 = the right source is in the top 5 · MRR = how close to #1 it ranks · n = 60",
   "unknown": "That detail isn’t in my public pages. Email moutaz@moutazm.com and I’ll answer personally.",
   "rate": "Rate limit reached to keep this public Worker fast and within budget. Try again in a minute.",
   "offline": "The live Worker is unreachable right now. Everything it knows is on the project pages and the CV.",

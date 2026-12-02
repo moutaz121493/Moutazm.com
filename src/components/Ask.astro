@@ -12,8 +12,9 @@ const base = evals["../content/rag-eval-bm25.json"], hyb = evals["../content/rag
 const pct = (e) => String(Math.round((e?.all.recall5 ?? 0) * 100));
 const A = { ...IG[lang].ask, eval_line: IG[lang].ask.eval_line.replace("{n}", String(hyb?.all.n)).replace("{p}", pct(hyb)).replace("{pk}", pct(base)) };
 const E = hyb || base;
+const baseHref = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
-<section class="ask instrument" id="ask" data-lang={lang} data-t={JSON.stringify(A)} data-replay={rec ? JSON.stringify(rec) : undefined} aria-label={A.h}>
+<section class="ask instrument" id="ask" data-base={baseHref} data-lang={lang} data-t={JSON.stringify(A)} data-replay={rec ? JSON.stringify(rec) : undefined} aria-label={A.h}>
   {rec && <p class="a-replay mono" hidden><span class="dot" aria-hidden="true"></span><span>{RL[0]} · {rec.recorded}</span><button type="button" class="a-link a-own">{RL[1]} →</button></p>}
   <header class="a-head">
     <h2 class="a-title">{A.h}</h2>
@@ -72,7 +73,8 @@ const E = hyb || base;
 <script>
   const root = document.getElementById("ask");
   if (root) {
-    const A = JSON.parse(root.dataset.t), pageLang = root.dataset.lang;
+    const A = JSON.parse(root.dataset.t), pageLang = root.dataset.lang, basePfx = root.dataset.base || "";
+    const uHref = (u) => (u && u.startsWith("/") ? basePfx + u : u);
     const $ = (s) => root.querySelector(s);
     const input = $(".a-q") as HTMLInputElement, out = $(".a-out"), status = $(".a-status .txt"), answer = $(".a-answer");
     const srcBox = $(".a-sources"), srcList = $(".a-src"), trace = $(".a-trace"), tbar = $(".a-tracebar");
@@ -88,7 +90,7 @@ const E = hyb || base;
     $(".a-shield").addEventListener("click", () => { $(".a-attacks").hidden = false; $(".a-starters").hidden = true; $(".a-safety").hidden = true; });
 
     const render = (raw) => esc(raw).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-      .replace(/\[(\d)\]/g, (m, n) => { const s = sources[+n - 1]; return s ? `<a class="cite mono" href="${esc(s.url)}" data-n="${n}">${n}</a>` : ""; })
+      .replace(/\[(\d)\]/g, (m, n) => { const s = sources[+n - 1]; return s ? `<a class="cite mono" href="${esc(uHref(s.url))}" data-n="${n}">${n}</a>` : ""; })
       .split(/\n{2,}/).map((p) => `<p>${p}</p>`).join("");
     answer.addEventListener("pointerover", (e) => { const c = e.target.closest(".cite"); root.querySelectorAll(".a-src li").forEach((li) => li.classList.toggle("hot", !!c && li.dataset.n === c.dataset.n)); });
     answer.addEventListener("pointerout", () => root.querySelectorAll(".a-src li.hot").forEach((li) => li.classList.remove("hot")));
@@ -115,7 +117,7 @@ const E = hyb || base;
       if (d.stage === "retrieve") {
         row(3, `${d.top.length} / ${d.corpus}`, d.ms); say(A.st_write);
         sources = d.top; srcBox.hidden = !d.top.length;
-        srcList.innerHTML = d.top.map((h) => `<li data-n="${h.n}"><a href="${esc(h.url)}"><span class="n mono">${h.n}</span><span class="t">${esc(h.title)}</span><span class="go flip" aria-hidden="true">↗</span></a>
+        srcList.innerHTML = d.top.map((h) => `<li data-n="${h.n}"><a href="${esc(uHref(h.url))}"><span class="n mono">${h.n}</span><span class="t">${esc(h.title)}</span><span class="go flip" aria-hidden="true">↗</span></a>
           <span class="sc mono">RRF ${h.rrf.toFixed(3)} · cos ${h.cos != null ? h.cos.toFixed(2) : "—"} · BM25 ${h.bm25 ? "#" + h.bm25 : "—"}</span></li>`).join("");
       }
       if (d.stage === "generate") {
@@ -292,7 +294,7 @@ const E = hyb || base;
   @media (max-width: 520px) {
     .ask { padding: 16px; }
     .a-safety { flex-direction: column; align-items: stretch; }
-    .a-shield { justify-content: center; min-height: 40px; }
+    .a-shield { justify-content: center; min-height: 44px; }
     .a-wf .bar { display: none; }
     .bar-row { grid-template-columns: 1fr auto; } .bar-row .track { grid-column: 1 / -1; grid-row: 2; }
   }

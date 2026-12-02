@@ -34,7 +34,7 @@ const UI = {
       ["0.95", "Recall@5 cross-lingual RAG (AR/DE/EN)"],
       ["12 / 12", "Injection attacks blocked pre-LLM"],
       ["54", "Live server outages AI-diagnosed (0 exec)"],
-      ["ISO 16845", "Accredited lab test discipline since 2022"],
+      ["ISO 16845-1", "Accredited lab test discipline since 2022"],
     ],
     pillars: [
       {
@@ -88,7 +88,7 @@ const UI = {
       ["0,95", "Recall@5 sprachübergreifendes RAG"],
       ["12 / 12", "Injection-Angriffe vor dem LLM gestoppt"],
       ["54", "Reale Server-Diagnosen (0 KI-Befehle)"],
-      ["ISO 16845", "Prüflabor-Disziplin seit 2022"],
+      ["ISO 16845-1", "Prüflabor-Disziplin seit 2022"],
     ],
     pillars: [
       {
@@ -142,7 +142,7 @@ const UI = {
       ["0.95", "Recall@5 في RAG عابر للغات"],
       ["12 / 12", "حجب كامل لهجمات الحقن قبل النموذج"],
       ["54", "تشخيصاً حقيقياً للأعطال (0 أوامر آلية)"],
-      ["ISO 16845", "انضباط مختبرات معتمدة منذ 2022"],
+      ["ISO 16845-1", "انضباط مختبرات معتمدة منذ 2022"],
     ],
     pillars: [
       {
@@ -274,12 +274,12 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
       <span>1-PAGE DIN-A4 PDF · {lang.toUpperCase()}</span>
     </div>
 
-    <!-- Header / Identity Plate with Measured AI KPIs -->
+    <!-- Header / Identity Plate with Live Reactive 3D Core & Measured AI KPIs -->
     <header class="cv-hero instrument">
-      <div class="cv-hero-top">
+      <div class="cv-hero-grid">
         <div class="cv-id">
           <p class="eyebrow mono"><span class="led" aria-hidden="true"></span>{c.h} · {t.hero.kicker}</p>
-          <h1>Moutaz Mohammad</h1>
+          <h1 class="cv-title-metal">Moutaz Mohammad</h1>
           <p class="role">{t.hero.title} <span>— {t.hero.line}</span></p>
           <div class="contact mono" dir="ltr">
             <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>
@@ -290,13 +290,29 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
             <span>·</span>
             <a href={LINKS.github} rel="noopener" target="_blank">GitHub ↗</a>
           </div>
+          <div class="dl no-print">
+            <a class="btn primary dl-btn" data-dl-stamp href={pdfHref} download={pdfFileName}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              <span data-dl-lbl>{c.download}</span>
+            </a>
+            <button type="button" class="btn ghost print-btn" data-print-cv>{UI.printBtn}</button>
+          </div>
         </div>
-        <div class="dl no-print">
-          <a class="btn primary dl-btn" data-dl-stamp href={pdfHref} download={pdfFileName}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            <span data-dl-lbl>{c.download}</span>
-          </a>
-          <button type="button" class="btn ghost print-btn" data-print-cv>{UI.printBtn}</button>
+
+        <!-- Live Reactive 3D Engineering Identity Core (morphs scene as recruiter explores skills!) -->
+        <div class="cv-3d-pod no-print">
+          <div class="cv3-top mono" dir="ltr">
+            <span data-cv3-lbl>3D BLUEPRINT · EXPLODED STACK</span>
+            <span class="cv3-tag">360° LIVE</span>
+          </div>
+          <canvas class="cv3-canvas" data-cv-k3d aria-label="Interactive 3D Competence Core"></canvas>
+          <div class="cv3-modes mono" dir="ltr">
+            <button type="button" class="on" data-cv3-scene="hero">Core</button>
+            <button type="button" data-cv3-scene="rag">RAG</button>
+            <button type="button" data-cv3-scene="ops">Guard</button>
+            <button type="button" data-cv3-scene="infra">Infra</button>
+            <button type="button" data-cv3-scene="ecu">CAN FD</button>
+          </div>
         </div>
       </div>
 
@@ -309,6 +325,62 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
         ))}
       </div>
     </header>
+
+    <!-- Interactive Competency-to-Proof Neural Wiring Blueprint (X-Ray Mode Only) -->
+    <section class="cv-blueprint no-print" aria-label="Competency to Proof Wiring Graph">
+      <div class="cvb-head mono" dir="ltr">
+        <span>LIVE COMPETENCY → PRODUCTION PROOF WIRING</span>
+        <span>CLICK ANY DOMAIN NODE TO TRACE EVIDENCE</span>
+      </div>
+      <svg viewBox="0 0 980 220" class="cvb-svg" dir="ltr">
+        <!-- Bezier Signal Cables -->
+        <g class="cvb-wires" data-wire-group="p-rag">
+          <path d="M276,36 C450,36 490,28 666,28" fill="none" stroke="#34d399" stroke-width="2" />
+          <path d="M276,36 C450,36 490,190 666,190" fill="none" stroke="#34d399" stroke-width="1.8" />
+        </g>
+        <g class="cvb-wires" data-wire-group="p-safe">
+          <path d="M276,86 C450,86 490,60 666,60" fill="none" stroke="#ffb042" stroke-width="2" />
+          <path d="M276,86 C450,86 490,92 666,92" fill="none" stroke="#ffb042" stroke-width="1.8" />
+        </g>
+        <g class="cvb-wires" data-wire-group="p-edge">
+          <path d="M276,136 C450,136 490,92 666,92" fill="none" stroke="#38bdf8" stroke-width="1.8" />
+          <path d="M276,136 C450,136 490,124 666,124" fill="none" stroke="#38bdf8" stroke-width="2" />
+        </g>
+        <g class="cvb-wires" data-wire-group="2-0">
+          <path d="M276,186 C450,186 490,156 666,156" fill="none" stroke="#a78bfa" stroke-width="2" />
+        </g>
+
+        <!-- Left Domain Source Nodes -->
+        {[
+          { y: 20, sid: "p-rag", col: "#34d399", scene: "rag", txt: "01 · Cross-Lingual Hybrid RAG" },
+          { y: 70, sid: "p-safe", col: "#ffb042", scene: "ops", txt: "02 · Zero-Exec AI & Guardrails" },
+          { y: 120, sid: "p-edge", col: "#38bdf8", scene: "infra", txt: "03 · Zero-Trust Linux & $20 Cap" },
+          { y: 170, sid: "2-0", col: "#a78bfa", scene: "ecu", txt: "04 · ISO 16845-1 CAN FD Silicon" },
+        ].map((nd) => (
+          <g class="cvb-src" data-bp-sid={nd.sid} data-bp-scene={nd.scene}>
+            <rect x="14" y={nd.y} width="262" height="32" rx="7" fill="#0b121e" stroke={nd.col} stroke-width="1.4" />
+            <circle cx="30" cy={nd.y + 16} r="4.5" fill={nd.col} />
+            <text x="43" y={nd.y + 20} fill="#eef4fc" font-family="IBM Plex Mono, monospace" font-size="10.5">{nd.txt}</text>
+          </g>
+        ))}
+
+        <!-- Right Production Evidence Nodes -->
+        {[
+          { y: 14, col: "#34d399", txt: "home-rag · 0.95 Recall@5 · EN/DE/AR" },
+          { y: 46, col: "#ffb042", txt: "diag-agent · 54 Outages · 0 Shell Exec" },
+          { y: 78, col: "#38bdf8", txt: "Guarded Agent & Paperless · 12/12 CI" },
+          { y: 110, col: "#38bdf8", txt: "Moutaz Home · 15 Svcs · 99.99% Uptime" },
+          { y: 142, col: "#a78bfa", txt: "C&S Lab + CAN FD Codec · 1,000 Frames" },
+          { y: 174, col: "#34d399", txt: "M.Sc. Thesis · Cross-Lingual AR/DE RAG" },
+        ].map((pr) => (
+          <g>
+            <rect x="666" y={pr.y} width="300" height="26" rx="6" fill="#090f19" stroke="rgba(159,176,199,0.28)" stroke-width="1" />
+            <circle cx="680" cy={pr.y + 13} r="3.5" fill={pr.col} />
+            <text x="692" y={pr.y + 17} fill="#cbd7e8" font-family="IBM Plex Mono, monospace" font-size="10">{pr.txt}</text>
+          </g>
+        ))}
+      </svg>
+    </section>
 
     <!-- 01: Applied AI Engineering Spotlight ("What I Build, Guard & Measure in AI") -->
     <section class="cv-sec" id="cv-ai">
@@ -513,8 +585,47 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
 </Base>
 
 <script>
+  import { mountKinetic3d, type SceneKind } from "../../scripts/kinetic3d.ts";
+
   const root = document.getElementById("cv-root");
   if (root) {
+    // Mount reactive 3D Core inside CV Hero
+    const cvCanvas = root.querySelector<HTMLCanvasElement>("[data-cv-k3d]");
+    const cv3Lbl = root.querySelector<HTMLElement>("[data-cv3-lbl]");
+    const cv3Btns = [...root.querySelectorAll<HTMLButtonElement>("[data-cv3-scene]")];
+    let cvScene: SceneKind = "hero";
+    let cvK3d: { redraw: () => void } | undefined;
+    const sceneTitles: Record<string, string> = {
+      hero: "3D BLUEPRINT · EXPLODED STACK",
+      rag: "3D BLUEPRINT · HYBRID RAG LATTICE",
+      ops: "3D BLUEPRINT · AI CONTAINMENT CUBE",
+      infra: "3D BLUEPRINT · 15-BLADE LINUX RACK",
+      ecu: "3D BLUEPRINT · ISO 16845-1 SILICON",
+    };
+
+    const setCvScene = (sc: SceneKind) => {
+      cvScene = sc;
+      cv3Btns.forEach((b) => b.classList.toggle("on", b.dataset.cv3Scene === sc));
+      if (cv3Lbl && sceneTitles[sc]) cv3Lbl.textContent = sceneTitles[sc];
+      cvK3d?.redraw();
+    };
+    cv3Btns.forEach((b) => b.addEventListener("click", () => setCvScene((b.dataset.cv3Scene as SceneKind) || "hero")));
+    if (cvCanvas) {
+      cvK3d = mountKinetic3d({
+        canvas: cvCanvas,
+        kind: "hero",
+        getKind: () => cvScene,
+        getExplode: () => true,
+      });
+    }
+
+    const sidToScene = (sid: string): SceneKind => {
+      if (sid === "p-rag" || sid.startsWith("0-0") || sid.startsWith("0-1") || sid.startsWith("0-2")) return "rag";
+      if (sid === "p-safe" || sid.startsWith("0-")) return "ops";
+      if (sid.startsWith("2-")) return "ecu";
+      if (sid === "p-edge" || sid.startsWith("3-")) return "infra";
+      return "hero";
+    };
     const MAP: Record<string, string[]> = JSON.parse(root.dataset.map || "{}");
     const UI = JSON.parse(root.dataset.ui || "{}");
     const modeBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-set-mode]")];
@@ -557,10 +668,17 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
         root!.classList.remove("filtering");
         evItems.forEach((el) => el.classList.remove("hit", "dim"));
         expGroups.forEach((g) => g.classList.remove("hit", "dim"));
+        root!.querySelectorAll(".cvb-wires").forEach((w) => w.classList.remove("hot", "dim"));
         if (msg) msg.textContent = UI.xrayHint;
         if (clearBtn) clearBtn.hidden = true;
         return;
       }
+      setCvScene(sidToScene(sid));
+      root!.querySelectorAll<HTMLElement>(".cvb-wires").forEach((w) => {
+        const match = w.dataset.wireGroup === sid || (sid.startsWith("2-") && w.dataset.wireGroup === "2-0") || (sid.startsWith("0-") && w.dataset.wireGroup === "p-safe");
+        w.classList.toggle("hot", match);
+        w.classList.toggle("dim", !match);
+      });
       const trig = triggers.find((c) => c.dataset.sid === sid);
       const label = trig?.dataset.label || "";
       const targets = resolveTargets(sid, label);
@@ -602,6 +720,21 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
     clearBtn?.addEventListener("click", () => {
       lockedSid = null;
       applyFilter(null, false);
+    });
+
+    root.querySelectorAll<SVGGElement>("[data-bp-sid]").forEach((nd) => {
+      nd.style.cursor = "pointer";
+      nd.addEventListener("click", () => {
+        const sid = nd.dataset.bpSid!;
+        lockedSid = lockedSid === sid ? null : sid;
+        applyFilter(lockedSid, !!lockedSid);
+      });
+      nd.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse" && !lockedSid) applyFilter(nd.dataset.bpSid!, false);
+      });
+      nd.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse" && !lockedSid) applyFilter(null, false);
+      });
     });
 
     const dlBtn = root.querySelector<HTMLAnchorElement>("[data-dl-stamp]");
@@ -649,22 +782,109 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
 
   .iso-strip { display: none; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border: 1px solid var(--border-strong); background: var(--bg-subtle); font-size: 11px; color: var(--fg-secondary); letter-spacing: .04em; }
 
-  /* Identity plate + Measured AI KPIs */
-  .cv-hero { display: grid; gap: 24px; padding: clamp(24px, 3.6vw, 36px); }
-  .cv-hero-top { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
-  .cv-id { display: grid; gap: 10px; max-width: 720px; }
-  .cv-id .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-secondary); }
-  h1 { font-size: clamp(34px, 4.8vw, 52px); line-height: 1.04; letter-spacing: -.035em; }
+  /* Identity plate + Live 3D Core + Measured AI KPIs */
+  .cv-hero {
+    display: grid;
+    gap: 24px;
+    padding: clamp(24px, 3.6vw, 36px);
+    background: radial-gradient(60% 70% at 80% 35%, rgba(88, 166, 255, 0.10), rgba(11, 15, 23, 0.96));
+    border-color: #1f2e45;
+  }
+  :root[data-theme="light"] .cv-hero { background: var(--bg-surface); border-color: var(--border-hairline); }
+  .cv-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 24px 32px;
+    align-items: center;
+  }
+  .cv-id { display: grid; gap: 12px; }
+  .cv-id .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-primary); }
+  .cv-title-metal {
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    background: linear-gradient(180deg, #ffffff 30%, #90a0b8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  :root[data-theme="light"] .cv-title-metal { background: none; -webkit-text-fill-color: var(--fg-primary); }
   .role { font-size: clamp(17px, 1.9vw, 20px); font-weight: 600; color: var(--fg-primary); }
   .role span { color: var(--fg-secondary); font-weight: 400; }
-  .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; font-size: 12.5px; color: var(--fg-muted); justify-content: flex-start; }
+  .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 2px; font-size: 12.5px; color: var(--fg-muted); justify-content: flex-start; }
   :root[dir="rtl"] .contact { justify-content: flex-end; }
   .contact a { color: var(--accent-primary); text-decoration: none; }
   .contact a:hover { text-decoration: underline; }
-  .dl { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
-  .dl-btn { height: 46px; padding-inline: 22px; font-size: 14.5px; transition: transform .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease); }
+  .dl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
+  .dl-btn { height: 44px; padding-inline: 20px; border-radius: 999px; font-size: 14px; transition: transform .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease); }
   .dl-btn.stamped { background: var(--signal-ok); border-color: var(--signal-ok); color: #04120b; transform: scale(.985); }
-  .print-btn { display: none; height: 36px; font-size: 13px; border: 1px solid var(--border-hairline); }
+  .print-btn { display: none; height: 38px; font-size: 13px; border: 1px solid var(--border-hairline); }
+
+  .cv-3d-pod {
+    border-radius: 14px;
+    border: 1px solid #1e2d44;
+    background: radial-gradient(58% 58% at 50% 50%, rgba(72, 138, 230, 0.14) 0%, #05080f 100%);
+    overflow: hidden;
+    display: grid;
+  }
+  .cv3-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    font-size: 10px;
+    color: #93a6c2;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .cv3-tag { color: #55d6c2; }
+  .cv3-canvas { width: 100%; height: 220px; display: block; cursor: grab; touch-action: pan-y; }
+  .cv3-modes {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 7px 10px;
+    background: rgba(4, 7, 12, 0.85);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .cv3-modes button {
+    all: unset;
+    cursor: pointer;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    color: #8498b5;
+  }
+  .cv3-modes button.on { background: rgba(85, 214, 194, 0.16); color: #6cf7e4; border: 1px solid rgba(85, 214, 194, 0.42); }
+
+  /* Neural Competency -> Proof Wiring Blueprint */
+  .cv-blueprint {
+    border-radius: 14px;
+    border: 1px solid #1b283c;
+    background: #060a12;
+    overflow: hidden;
+    box-shadow: var(--shadow-instrument);
+  }
+  .cv[data-cv-mode="sheet"] .cv-blueprint,
+  .cv[data-cv-mode="sheet"] .cv-3d-pod { display: none; }
+  .cv[data-cv-mode="sheet"] .cv-hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .cvb-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 14px;
+    font-size: 10.5px;
+    color: #8599b5;
+    border-bottom: 1px solid #152133;
+    background: #04070d;
+  }
+  .cvb-svg { width: 100%; height: auto; display: block; padding: 6px; }
+  .cvb-wires { opacity: 0.45; transition: opacity .2s var(--ease); }
+  .cvb-wires.hot { opacity: 1; filter: drop-shadow(0 0 8px rgba(85, 214, 194, 0.45)); }
+  .cvb-wires.dim { opacity: 0.12; }
+  .cvb-wires path { stroke-dasharray: 7 4; animation: bpFlow 1.8s linear infinite; }
+  @keyframes bpFlow { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cvb-wires path { animation: none; } }
 
   .cv-kpis {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
@@ -797,6 +1017,7 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
     .repo-link, .contact a, .pcard h3 a, .at a { display: inline-flex; align-items: center; min-height: 44px; }
   }
   @media (max-width: 860px) {
+    .cv-hero-grid { grid-template-columns: minmax(0, 1fr); }
     .cv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ai-pillars, .sk-group, .row, .edu-row, .proj-grid, .cols { grid-template-columns: minmax(0, 1fr); }
     .row, .edu-row { gap: 6px; }

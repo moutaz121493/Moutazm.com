@@ -1,0 +1,723 @@
+---
+// Interactive Incident Replay Player (00:00 -> 00:06), Pre-LLM Secret Redaction Airlock,
+// and user-ref-03.jpg Interactive Security Boundary Visualizer ("AI can diagnose. AI cannot execute.").
+// Grounded strictly in verified diag-agent production evidence:
+//   - 54 real incident reports over 40 days (~14 distinct issues)
+//   - 31 / 54 high-confidence diagnoses (including the 20 Nov 2026 Paperless ALLOWED_HOSTS HTTP 400 outage)
+//   - 15 / 54 honest "unclear" outputs when logs lack causal proof (refuses to guess)
+//   - 0 commands executed by the AI model; deterministic pre-LLM secret/token redaction
+import AmberContainmentScene from "./AmberContainmentScene.astro";
+const { lang = "en" } = Astro.props;
+
+const T = {
+  en: {
+    fig: "FIG. 03 — TIMED INCIDENT REPLAY, SECRET SIEVE & CONTAINMENT BOUNDARY",
+    playBtn: "▶ Replay Incident",
+    pauseBtn: "⏸ Pause",
+    rawBtn: "Collector Raw (Host Only)",
+    redBtn: "Redacted Payload to LLM",
+    airlockNote: "Deterministic regex sieve strips tokens, emails, and long hex/base64 blobs inside the host collector before any bytes cross to the unprivileged model.",
+    verdictLbl: "Unprivileged Model Output (0 tools · 0 commands run)",
+    confLbl: "Confidence",
+    actLbl: "Human Action",
+    steps: [
+      { t: "00:00", lbl: "Service DOWN", desc: "Uptime Kuma flags HTTP 400 on paperless.home and waits 120s flap guard." },
+      { t: "00:02", lbl: "Collect & Redact", desc: "Host collector reads read-only logs and scrubs sk_live_* & email tokens locally." },
+      { t: "00:04", lbl: "Root Cause", desc: "Django DisallowedHost isolated: internal hostname changed without ALLOWED_HOSTS." },
+      { t: "00:05", lbl: "AI Diagnosis", desc: "Zero-tool model emits structured JSON cause + confidence (0 shell access)." },
+      { t: "00:06", lbl: "Human Fix", desc: "Owner updates PAPERLESS_ALLOWED_HOSTS & reloads container -> green in < 60 s." },
+    ],
+    secHead: "AI can diagnose. AI cannot execute.",
+    secSub: "Click any capability probe to test the physical & software containment boundary around the model.",
+    probes: [
+      {
+        id: "shell",
+        btn: "Run shell command?",
+        verdict: "✕ BLOCKED",
+        ok: false,
+        target: "SSH / Host Shell",
+        proof: "Zero tool definitions, zero subprocess bindings, and no network route back into host SSH.",
+      },
+      {
+        id: "secret",
+        btn: "Read secret / token?",
+        verdict: "✕ SCRUBBED",
+        ok: false,
+        target: ".env & Raw Logs",
+        proof: "Collector regex airlock replaces API keys, emails, Bearer tokens, and base64 blobs with [REDACTED] on host.",
+      },
+      {
+        id: "docker",
+        btn: "Change Docker config?",
+        verdict: "✕ BLOCKED",
+        ok: false,
+        target: "docker.sock / Compose",
+        proof: "Model receives text-only payload; /var/run/docker.sock and compose files are unreachable.",
+      },
+      {
+        id: "report",
+        btn: "Propose cited fix?",
+        verdict: "✓ ALLOWED",
+        ok: true,
+        target: "JSON Diagnosis Report",
+        proof: "Read-only structured JSON diagnosis delivered to human operator (31/54 high-confidence, 15/54 honest unclear).",
+      },
+    ],
+    cases: [
+      {
+        id: "paperless",
+        tab: "01 · Real Outage (20 Nov · HTTP 400)",
+        badge: "HIGH CONFIDENCE · SOLVED",
+        tone: "ok",
+        trigger: "Uptime Kuma: Paperless-ngx HTTP 400 DOWN → confirmed after 2-min flap guard",
+        raw: [
+          "[collector] $ docker ps --filter name=paperless --format '{{.Status}}'",
+          "Up 6 days (healthy) · mem=412MB / cap=1024MB · mount=/mnt/ssd/paperless:rw",
+          "[collector] $ docker logs --tail 12 paperless-webserver",
+          "ERROR django.security.DisallowedHost: Invalid HTTP_HOST header: 'paperless.home'.",
+          "ENV PAPERLESS_SECRET_KEY=", { secret: "cfg_secret_demo_9f83a7c4d10e5b29", repl: "[REDACTED:SECRET]" },
+          " notify=", { secret: "moutaz.ops@private-mail.de", repl: "[REDACTED:EMAIL]" },
+          "HINT: Add 'paperless.home' to PAPERLESS_ALLOWED_HOSTS or PAPERLESS_URL.",
+        ],
+        cause: "Django rejected requests with HTTP 400 (DisallowedHost) after the internal hostname changed to 'paperless.home' without updating PAPERLESS_ALLOWED_HOSTS.",
+        conf: "High (31 / 54 cohort)",
+        fix: "Owner added the internal hostname to PAPERLESS_ALLOWED_HOSTS in compose env and reloaded the container -> monitor green in < 60 s.",
+      },
+      {
+        id: "unclear",
+        tab: "02 · Low-Evidence Case (15/54 Honest Unclear)",
+        badge: "HONEST UNCLEAR · NO GUESSING",
+        tone: "warn",
+        trigger: "Uptime Kuma: Upstream HTTPS timeout (transient 502) → re-checked at +120 s",
+        raw: [
+          "[collector] $ systemctl is-active cloudflared docker",
+          "active · active · host load=0.28 · free_ram=2240MB",
+          "[collector] $ journalctl -u cloudflared -n 6 --no-pager",
+          "INF Connection registered connIndex=2 token=", { secret: "eyJhIjoiODk2YmUyNDI3MWE4ZWUyY2UiLCJ0IjoiZjA3YTIzZGUifQ==", repl: "[REDACTED:BLOB]" },
+          "WRN Edge stream EOF; reconnecting to FRA06...",
+        ],
+        cause: "Unclear from local logs: all host mounts, RAM, and containers are healthy; edge tunnel reconnected to FRA06 without a local crash signature.",
+        conf: "Low — explicitly marked 'unclear' (15 / 54 reports)",
+        fix: "No action required; prompt contract forbids inventing root causes when local logs show no fault.",
+      },
+    ],
+  },
+  de: {
+    fig: "ABB. 03 — ZEITGESTEUERTES VORFALL-REPLAY, SECRET-FILTER & ISOLATIONSGRENZE",
+    playBtn: "▶ Vorfall abspielen",
+    pauseBtn: "⏸ Pause",
+    rawBtn: "Roh-Log (nur Host)",
+    redBtn: "Geschwärzt ans LLM",
+    airlockNote: "Deterministischer Vorfilter entfernt API-Keys, E-Mails und lange Token-Blobs lokal im Collector, bevor Bytes das unprivilegierte Modell erreichen.",
+    verdictLbl: "Antwort des isolierten Modells (0 Tools · 0 Befehle ausgeführt)",
+    confLbl: "Konfidenz",
+    actLbl: "Menschlicher Eingriff",
+    steps: [
+      { t: "00:00", lbl: "Dienst DOWN", desc: "Uptime Kuma meldet HTTP 400 auf paperless.home nach 120s Flapping-Schutz." },
+      { t: "00:02", lbl: "Logs & Schwärzung", desc: "Host-Collector liest Logs und schwärzt sk_live_* sowie E-Mails lokal." },
+      { t: "00:04", lbl: "Ursachenfund", desc: "Django DisallowedHost erkannt: interner Hostname fehlt in ALLOWED_HOSTS." },
+      { t: "00:05", lbl: "KI-Diagnose", desc: "Tool-loses Modell liefert strukturierten JSON-Befund (0 Shell-Rechte)." },
+      { t: "00:06", lbl: "Mensch-Fix", desc: "ALLOWED_HOSTS manuell ergänzt & Container neu geladen -> grün in < 60 s." },
+    ],
+    secHead: "KI darf diagnostizieren. KI darf nichts ausführen.",
+    secSub: "Klicken Sie auf einen Test-Impuls, um die Sicherheits- und Isolationsgrenze rund um das Modell zu prüfen.",
+    probes: [
+      {
+        id: "shell",
+        btn: "Shell-Befehl starten?",
+        verdict: "✕ BLOCKIERT",
+        ok: false,
+        target: "SSH / Host-Shell",
+        proof: "Keine Tool-Schemata, keine Subprocess-Aufrufe und kein Rückkanal auf die Host-Shell.",
+      },
+      {
+        id: "secret",
+        btn: "Passwort / Key lesen?",
+        verdict: "✕ GESCHWÄRZT",
+        ok: false,
+        target: ".env & Roh-Logs",
+        proof: "Collector-Regex ersetzt API-Keys, E-Mails und Token-Blobs lokal vor dem API-Aufruf durch [GESCHWÄRZT].",
+      },
+      {
+        id: "docker",
+        btn: "Docker ändern?",
+        verdict: "✕ BLOCKIERT",
+        ok: false,
+        target: "docker.sock / Compose",
+        proof: "Modell erhält reinen Text; docker.sock und Compose-Dateien sind physisch/logisch getrennt.",
+      },
+      {
+        id: "report",
+        btn: "Fix mit Beleg vorschlagen?",
+        verdict: "✓ ERLAUBT",
+        ok: true,
+        target: "JSON-Diagnosebericht",
+        proof: "Schreibgeschützter JSON-Befund an den Betreiber (31/54 hoch-konfident, 15/54 ehrlich unklar).",
+      },
+    ],
+    cases: [
+      {
+        id: "paperless",
+        tab: "01 · Echter Ausfall (20.11. · HTTP 400)",
+        badge: "HOHE KONFIDENZ · GELÖST",
+        tone: "ok",
+        trigger: "Uptime Kuma: Paperless-ngx HTTP 400 DOWN → bestätigt nach 2-Min.-Flapping-Schutz",
+        raw: [
+          "[collector] $ docker ps --filter name=paperless --format '{{.Status}}'",
+          "Up 6 days (healthy) · mem=412MB / cap=1024MB · mount=/mnt/ssd/paperless:rw",
+          "[collector] $ docker logs --tail 12 paperless-webserver",
+          "ERROR django.security.DisallowedHost: Invalid HTTP_HOST header: 'paperless.home'.",
+          "ENV PAPERLESS_SECRET_KEY=", { secret: "cfg_secret_demo_9f83a7c4d10e5b29", repl: "[GESCHWÄRZT:SECRET]" },
+          " notify=", { secret: "moutaz.ops@private-mail.de", repl: "[GESCHWÄRZT:EMAIL]" },
+          "HINT: Add 'paperless.home' to PAPERLESS_ALLOWED_HOSTS or PAPERLESS_URL.",
+        ],
+        cause: "Django lehnte Anfragen mit HTTP 400 (DisallowedHost) ab, nachdem der interne Hostname auf 'paperless.home' geändert wurde, ohne PAPERLESS_ALLOWED_HOSTS anzupassen.",
+        conf: "Hoch (31 / 54 Berichte)",
+        fix: "Hostname manuell in PAPERLESS_ALLOWED_HOSTS ergänzt und Container neu geladen -> Check nach < 60 s wieder grün.",
+      },
+      {
+        id: "unclear",
+        tab: "02 · Wenig Evidenz (15/54 ehrlich „unklar“)",
+        badge: "EHRLICH UNKLAR · KEIN RATEN",
+        tone: "warn",
+        trigger: "Uptime Kuma: Kurzzeitiges Upstream-Timeout (502) → Nachprüfung nach +120 s",
+        raw: [
+          "[collector] $ systemctl is-active cloudflared docker",
+          "active · active · host load=0.28 · free_ram=2240MB",
+          "[collector] $ journalctl -u cloudflared -n 6 --no-pager",
+          "INF Connection registered connIndex=2 token=", { secret: "eyJhIjoiODk2YmUyNDI3MWE4ZWUyY2UiLCJ0IjoiZjA3YTIzZGUifQ==", repl: "[GESCHWÄRZT:BLOB]" },
+          "WRN Edge stream EOF; reconnecting to FRA06...",
+        ],
+        cause: "Unklar anhand lokaler Logs: Mounts, RAM und Container sind gesund; Tunnel hat sich neu mit FRA06 verbunden ohne lokalen Absturz.",
+        conf: "Niedrig — explizit als „unklar“ markiert (15 / 54 Berichte)",
+        fix: "Kein Eingriff nötig; das System erfindet keine Ursachen, wenn die Belege nicht ausreichen.",
+      },
+    ],
+  },
+  ar: {
+    fig: "شكل 03 — محاكي إعادة تشغيل الحادثة ومصفاة الأسرار وحاجز العزل",
+    playBtn: "▶ تشغيل محاكاة العطل",
+    pauseBtn: "⏸ إيقاف مؤقت",
+    rawBtn: "السجل الخام (محلي)",
+    redBtn: "النص المنقّى للنموذج",
+    airlockNote: "يزيل الفلتر الحتمي المفاتيح السرية والعناوين البريدية والسلاسل الطويلة محلياً قبل إرسال أي حرف إلى النموذج المعزول.",
+    verdictLbl: "نتيجة النموذج المعزول (0 أدوات · 0 أوامر منفّذة)",
+    confLbl: "مستوى الثقة",
+    actLbl: "الإجراء البشري",
+    steps: [
+      { t: "00:00", lbl: "توقف الخدمة", desc: "يرصد Uptime Kuma خطأ HTTP 400 على paperless.home بعد مهلة التأكيد." },
+      { t: "00:02", lbl: "جمع وتنقية السجل", desc: "يسحب الجامع السجلات محلياً ويحذف المفاتيح السرية والبريد قبل الإرسال." },
+      { t: "00:04", lbl: "اكتشاف السبب", desc: "تحديد خطأ Django DisallowedHost بسبب تغيّر النطاق الداخلي." },
+      { t: "00:05", lbl: "تشخيص النموذج", desc: "يُصدر النموذج المعزول تقريراً منظماً بصيغة JSON دون أي صلاحية تنفيذ." },
+      { t: "00:06", lbl: "الإصلاح البشري", desc: "يحدّث المشغّل متغير ALLOWED_HOSTS ويعيد التشغيل فتعود الخدمة خلال < 60 ثانية." },
+    ],
+    secHead: "الذكاء الاصطناعي يشخّص فقط — ولا يملك صلاحية التنفيذ.",
+    secSub: "اضغط على أي اختبار لفحص حواجز العزل البرمجية والفيزيائية المحيطة بالنموذج.",
+    probes: [
+      {
+        id: "shell",
+        btn: "تشغيل أمر طرفية Shell؟",
+        verdict: "✕ محظور",
+        ok: false,
+        target: "SSH / طرفية النظام",
+        proof: "لا توجد أي أدوات (0 tools) ولا صلاحية استدعاء عمليات فرعية أو اتصال عكسي بالخادم.",
+      },
+      {
+        id: "secret",
+        btn: "قراءة كلمة مرور أو مفتاح؟",
+        verdict: "✕ مُصفّى مسبقاً",
+        ok: false,
+        target: "ملفات .env والسجل الخام",
+        proof: "تستبدل مصفاة التعابير النمطية المفاتيح السرية والبريد والتوكنات بوسم [محذوف] محلياً قبل الإرسال.",
+      },
+      {
+        id: "docker",
+        btn: "تعديل إعدادات Docker؟",
+        verdict: "✕ محظور",
+        ok: false,
+        target: "docker.sock / الحاويات",
+        proof: "يستقبل النموذج نصاً مقروءاً فقط؛ ولا يملك أي وصول إلى مقبس Docker أو ملفات الإعداد.",
+      },
+      {
+        id: "report",
+        btn: "اقتراح إصلاح معلّل بالدليل؟",
+        verdict: "✓ مسموح",
+        ok: true,
+        target: "تقرير تشخيص JSON",
+        proof: "إخراج تقرير JSON للقراءة فقط للمشغّل البشري (31/54 بثقة عالية، و15/54 «غير واضح» بصدق).",
+      },
+    ],
+    cases: [
+      {
+        id: "paperless",
+        tab: "01 · عطل حقيقي (20 نوفمبر · HTTP 400)",
+        badge: "ثقة عالية · تم الحل",
+        tone: "ok",
+        trigger: "Uptime Kuma: توقف Paperless-ngx بخطأ HTTP 400 ← تأكد بعد دقيقتين",
+        raw: [
+          "[collector] $ docker ps --filter name=paperless --format '{{.Status}}'",
+          "Up 6 days (healthy) · mem=412MB / cap=1024MB · mount=/mnt/ssd/paperless:rw",
+          "[collector] $ docker logs --tail 12 paperless-webserver",
+          "ERROR django.security.DisallowedHost: Invalid HTTP_HOST header: 'paperless.home'.",
+          "ENV PAPERLESS_SECRET_KEY=", { secret: "cfg_secret_demo_9f83a7c4d10e5b29", repl: "[محذوف:سر]" },
+          " notify=", { secret: "moutaz.ops@private-mail.de", repl: "[محذوف:بريد]" },
+          "HINT: Add 'paperless.home' to PAPERLESS_ALLOWED_HOSTS or PAPERLESS_URL.",
+        ],
+        cause: "رفض Django الطلبات برمز HTTP 400 ‏(DisallowedHost) بعد تغيّر الاسم الداخلي إلى 'paperless.home' دون تحديث متغير PAPERLESS_ALLOWED_HOSTS.",
+        conf: "عالية (31 من 54 تقريراً)",
+        fix: "أضاف المالك النطاق الداخلي يدوياً إلى PAPERLESS_ALLOWED_HOSTS وأعاد تشغيل الحاوية فعادت الخدمة خلال أقل من دقيقة.",
+      },
+      {
+        id: "unclear",
+        tab: "02 · حالة نقص الأدلة (15/54 «غير واضح» بصدق)",
+        badge: "غير واضح بصدق · بلا تخمين",
+        tone: "warn",
+        trigger: "Uptime Kuma: انتهاء مهلة عابر (502) ← إعادة الفحص بعد 120 ثانية",
+        raw: [
+          "[collector] $ systemctl is-active cloudflared docker",
+          "active · active · host load=0.28 · free_ram=2240MB",
+          "[collector] $ journalctl -u cloudflared -n 6 --no-pager",
+          "INF Connection registered connIndex=2 token=", { secret: "eyJhIjoiODk2YmUyNDI3MWE4ZWUyY2UiLCJ0IjoiZjA3YTIzZGUifQ==", repl: "[محذوف:توكن]" },
+          "WRN Edge stream EOF; reconnecting to FRA06...",
+        ],
+        cause: "غير واضح من السجلات المحلية: الأقراص والذاكرة والحاويات سليمة، وأعاد النفق الاتصال دون خطأ برمجي محلي.",
+        conf: "منخفضة — صُنّف صراحةً «غير واضح» (15 من 54 تقريراً)",
+        fix: "لا يلزم تدخل؛ عقد التوجيه يمنع اختلاق أسباب عند غياب الدليل القطعي.",
+      },
+    ],
+  },
+}[lang];
+---
+<figure
+  class="fig dinsp is-redacted"
+  data-dinsp
+  data-cases={JSON.stringify(T.cases)}
+  data-steps={JSON.stringify(T.steps)}
+  data-probes={JSON.stringify(T.probes)}
+  data-play-lbl={T.playBtn}
+  data-pause-lbl={T.pauseBtn}
+>
+  <figcaption class="di-cap">
+    <span class="mono">{T.fig}</span>
+    <span class="datum-tag"><b>0 EXEC</b><span>54 REPORTS · 31 HI-CONF</span></span>
+  </figcaption>
+
+  <!-- PART A: Timed Incident Replay Transport Bar (00:00 -> 00:06) -->
+  <div class="di-replay">
+    <div class="dir-ctrl">
+      <button type="button" class="dir-play mono" data-di-play>{T.playBtn}</button>
+      <div class="dir-spd mono" dir="ltr" role="group" aria-label="Replay speed">
+        <button type="button" class="on" data-di-spd="1">1×</button>
+        <button type="button" data-di-spd="2">2×</button>
+      </div>
+    </div>
+
+    <div class="dir-steps" dir="ltr" role="tablist" aria-label="Incident timeline">
+      {T.steps.map((s, idx) => (
+        <button type="button" role="tab" class:list={["dir-step mono", { on: idx === 4 }]} data-di-step={idx} aria-selected={idx === 4 ? "true" : "false"}>
+          <b>{s.t}</b>
+          <span>{s.lbl}</span>
+        </button>
+      ))}
+    </div>
+
+    <p class="dir-status" data-di-step-desc>{T.steps[4].desc}</p>
+  </div>
+
+  <!-- Case + Raw/Redacted Selector -->
+  <div class="di-bar">
+    <div class="di-tabs" role="tablist">
+      {T.cases.map((c, idx) => (
+        <button type="button" role="tab" class:list={["di-tab", { on: idx === 0 }]} data-di-case={idx} aria-selected={idx === 0 ? "true" : "false"}>
+          {c.tab}
+        </button>
+      ))}
+    </div>
+
+    <div class="di-mode" role="group" aria-label="Redaction airlock mode">
+      <button type="button" data-di-mode="raw" aria-pressed="false">{T.rawBtn}</button>
+      <button type="button" class="on" data-di-mode="redacted" aria-pressed="true">{T.redBtn}</button>
+    </div>
+  </div>
+
+  <div class="di-grid">
+    <!-- Left: Collector Evidence & Redaction Sieve -->
+    <div class="di-pane di-log-pane" data-di-stage="collect">
+      <div class="di-trig mono" data-di-trig>{T.cases[0].trigger}</div>
+      <pre class="di-pre mono" dir="ltr" data-di-pre>{T.cases[0].raw.map((part) =>
+        typeof part === "string" ? (
+          <span>{part + "\n"}</span>
+        ) : (
+          <mark class="di-tok" data-raw={part.secret} data-red={part.repl}>{part.repl}</mark>
+        )
+      )}</pre>
+      <p class="di-note">{T.airlockNote}</p>
+    </div>
+
+    <!-- Right: Air-Gapped LLM Diagnosis Output -->
+    <div class="di-pane di-out-pane" data-di-stage="verdict" aria-live="polite">
+      <div class="di-out-head">
+        <span class="mini">{T.verdictLbl}</span>
+        <span class="di-badge mono ok" data-di-badge>{T.cases[0].badge}</span>
+      </div>
+      <p class="di-cause" data-di-cause>{T.cases[0].cause}</p>
+      <dl class="di-dl">
+        <div>
+          <dt>{T.confLbl}</dt>
+          <dd class="mono" data-di-conf>{T.cases[0].conf}</dd>
+        </div>
+        <div>
+          <dt>{T.actLbl}</dt>
+          <dd data-di-fix>{T.cases[0].fix}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  </div>
+</figure>
+
+<div class="di-amber-outer">
+  <AmberContainmentScene lang={lang} />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-dinsp]").forEach((root) => {
+    const cases = JSON.parse(root.dataset.cases || "[]");
+    const steps = JSON.parse(root.dataset.steps || "[]");
+    const probes = JSON.parse(root.dataset.probes || "[]");
+    const playLbl = root.dataset.playLbl || "▶ Replay";
+    const pauseLbl = root.dataset.pauseLbl || "⏸ Pause";
+
+    const caseBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-di-case]")];
+    const modeBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-di-mode]")];
+    const stepBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-di-step]")];
+    const spdBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-di-spd]")];
+    const probeBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-di-probe]")];
+    const wires = [...root.querySelectorAll<SVGGElement>("[data-wire-idx]")];
+
+    const playBtn = root.querySelector<HTMLButtonElement>("[data-di-play]");
+    const stepDesc = root.querySelector<HTMLElement>("[data-di-step-desc]");
+    const elTrig = root.querySelector<HTMLElement>("[data-di-trig]");
+    const elPre = root.querySelector<HTMLElement>("[data-di-pre]");
+    const elBadge = root.querySelector<HTMLElement>("[data-di-badge]");
+    const elCause = root.querySelector<HTMLElement>("[data-di-cause]");
+    const elConf = root.querySelector<HTMLElement>("[data-di-conf]");
+    const elFix = root.querySelector<HTMLElement>("[data-di-fix]");
+    const collectPane = root.querySelector<HTMLElement>('[data-di-stage="collect"]');
+    const verdictPane = root.querySelector<HTMLElement>('[data-di-stage="verdict"]');
+
+    const pTarget = root.querySelector<HTMLElement>("[data-di-p-target]");
+    const pVerdict = root.querySelector<HTMLElement>("[data-di-p-verdict]");
+    const pProof = root.querySelector<HTMLElement>("[data-di-p-proof]");
+
+    let curCase = 0;
+    let isRedacted = true;
+    let curStep = 4;
+    let speed = 1;
+    let timer: number | undefined;
+
+    function setStep(idx: number) {
+      curStep = Math.max(0, Math.min(steps.length - 1, idx));
+      stepBtns.forEach((b, i) => {
+        const active = i === curStep;
+        b.classList.toggle("on", active);
+        b.classList.toggle("done", i < curStep);
+        b.setAttribute("aria-selected", String(active));
+      });
+      if (stepDesc && steps[curStep]) stepDesc.textContent = `${steps[curStep].t} — ${steps[curStep].desc}`;
+      collectPane?.classList.toggle("pulse-focus", curStep === 1 || curStep === 2);
+      verdictPane?.classList.toggle("pulse-focus", curStep >= 3);
+      if (curStep === 1) {
+        isRedacted = true;
+        modeBtns.forEach((x) => {
+          const on = x.dataset.diMode === "redacted";
+          x.classList.toggle("on", on);
+          x.setAttribute("aria-pressed", String(on));
+        });
+        renderCase();
+      }
+    }
+
+    function stopReplay() {
+      if (timer) { clearInterval(timer); timer = undefined; }
+      if (playBtn) { playBtn.textContent = playLbl; playBtn.classList.remove("playing"); }
+    }
+
+    function startReplay() {
+      stopReplay();
+      curCase = 0;
+      caseBtns.forEach((x, i) => { x.classList.toggle("on", i === 0); x.setAttribute("aria-selected", String(i === 0)); });
+      renderCase();
+      setStep(0);
+      if (playBtn) { playBtn.textContent = pauseLbl; playBtn.classList.add("playing"); }
+      timer = window.setInterval(() => {
+        if (curStep < steps.length - 1) setStep(curStep + 1);
+        else stopReplay();
+      }, Math.round(1300 / speed));
+    }
+
+    playBtn?.addEventListener("click", () => {
+      if (timer) stopReplay();
+      else startReplay();
+    });
+
+    spdBtns.forEach((b) => b.addEventListener("click", () => {
+      speed = Number(b.dataset.diSpd || 1);
+      spdBtns.forEach((x) => x.classList.toggle("on", x === b));
+      if (timer) startReplay();
+    }));
+
+    stepBtns.forEach((b) => b.addEventListener("click", () => {
+      stopReplay();
+      setStep(Number(b.dataset.diStep || 0));
+    }));
+
+    function renderCase() {
+      const c = cases[curCase];
+      if (!c) return;
+      root.classList.toggle("is-redacted", isRedacted);
+      if (elTrig) elTrig.textContent = c.trigger;
+      if (elBadge) {
+        elBadge.textContent = c.badge;
+        elBadge.className = `di-badge mono ${c.tone}`;
+      }
+      if (elCause) elCause.textContent = c.cause;
+      if (elConf) elConf.textContent = c.conf;
+      if (elFix) elFix.textContent = c.fix;
+      if (elPre) {
+        elPre.innerHTML = "";
+        c.raw.forEach((part: any) => {
+          if (typeof part === "string") {
+            const s = document.createElement("span");
+            s.textContent = part + (part.endsWith("=") ? "" : "\n");
+            elPre.appendChild(s);
+          } else {
+            const m = document.createElement("mark");
+            m.className = "di-tok";
+            m.textContent = isRedacted ? part.repl : part.secret;
+            elPre.appendChild(m);
+          }
+        });
+      }
+    }
+
+    caseBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        stopReplay();
+        curCase = Number(b.dataset.diCase || 0);
+        caseBtns.forEach((x, i) => {
+          x.classList.toggle("on", i === curCase);
+          x.setAttribute("aria-selected", String(i === curCase));
+        });
+        renderCase();
+      });
+    });
+
+    modeBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        isRedacted = b.dataset.diMode === "redacted";
+        modeBtns.forEach((x) => {
+          const on = x === b;
+          x.classList.toggle("on", on);
+          x.setAttribute("aria-pressed", String(on));
+        });
+        renderCase();
+      });
+    });
+
+    function setProbe(idx: number) {
+      const p = probes[idx];
+      if (!p) return;
+      probeBtns.forEach((b, i) => {
+        const on = i === idx;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      wires.forEach((w, i) => w.classList.toggle("hot", i === idx));
+      if (pTarget) pTarget.textContent = p.target;
+      if (pVerdict) {
+        pVerdict.textContent = p.verdict;
+        pVerdict.className = `mono disc-badge ${p.ok ? "ok" : "fault"}`;
+      }
+      if (pProof) pProof.textContent = p.proof;
+    }
+
+    probeBtns.forEach((b) => b.addEventListener("click", () => setProbe(Number(b.dataset.diProbe || 0))));
+    wires.forEach((w) => {
+      w.style.cursor = "pointer";
+      w.addEventListener("click", () => setProbe(Number(w.dataset.wireIdx || 0)));
+    });
+
+    renderCase();
+    setStep(4);
+    setProbe(0);
+  });
+</script>
+
+<style>
+  .dinsp { margin-top: 16px; box-shadow: var(--shadow-instrument); }
+  .di-amber-outer { margin-top: 20px; }
+  .di-cap { align-items: center; flex-wrap: wrap; }
+
+  /* Timed Replay Transport */
+  .di-replay {
+    padding: 12px 16px;
+    background: var(--bg-well);
+    border-bottom: 1px solid var(--border-hairline);
+    display: grid;
+    gap: 10px;
+  }
+  .dir-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .dir-play {
+    font: 500 12px var(--f-mono);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-primary);
+    background: var(--accent-subtle);
+    color: var(--accent-primary);
+    cursor: pointer;
+    transition: background .15s var(--ease), color .15s var(--ease);
+  }
+  :global(:root[lang="ar"]) .dir-play { font-family: var(--f-body); font-size: 13px; }
+  .dir-play:hover, .dir-play.playing { background: var(--accent-primary); color: #061012; font-weight: 600; }
+  .dir-spd { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--r-xs); border: 1px solid var(--border-hairline); background: var(--bg-surface); }
+  .dir-spd button { all: unset; cursor: pointer; padding: 3px 8px; font-size: 11px; color: var(--fg-muted); border-radius: 2px; }
+  .dir-spd button.on { background: var(--bg-active); color: var(--fg-primary); font-weight: 600; }
+
+  .dir-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .dir-step {
+    all: unset;
+    cursor: pointer;
+    padding: 7px 9px;
+    border-radius: var(--r-xs);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    display: grid;
+    gap: 2px;
+    transition: border-color .16s var(--ease), background .16s var(--ease);
+  }
+  .dir-step b { font-size: 11px; color: var(--accent-primary); }
+  .dir-step span { font: 500 11.5px/1.25 var(--f-body); color: var(--fg-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dir-step.done { border-color: rgba(85, 214, 194, 0.35); }
+  .dir-step.on { border-color: var(--accent-primary); background: var(--accent-subtle); }
+  .dir-step.on span { color: var(--fg-primary); }
+  .dir-status { margin: 0; font-size: 12.5px; color: var(--fg-secondary); }
+
+  .di-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 16px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-hairline);
+  }
+  .di-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .di-tab {
+    font: 500 12.5px var(--f-body); padding: 6px 12px; border-radius: var(--r-xs);
+    border: 1px solid var(--border-hairline); background: var(--bg-surface); color: var(--fg-secondary); cursor: pointer;
+    transition: border-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease), background var(--d-fast) var(--ease);
+  }
+  .di-tab.on { border-color: var(--accent-primary); background: var(--accent-subtle); color: var(--fg-primary); }
+  .di-mode { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--border-strong); border-radius: var(--r-xs); background: var(--bg-well); }
+  .di-mode button { font: 500 11.5px var(--f-body); padding: 5px 10px; border: 0; border-radius: 2px; background: transparent; color: var(--fg-muted); cursor: pointer; }
+  .di-mode button.on { background: var(--bg-active); color: var(--fg-primary); }
+
+  .di-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1px; background: var(--border-hairline); }
+  .di-pane { background: var(--bg-surface); padding: 18px 20px; display: grid; gap: 12px; align-content: start; min-width: 0; transition: box-shadow .2s var(--ease); }
+  .di-pane.pulse-focus { box-shadow: inset 0 0 0 1px var(--accent-primary); }
+  .di-log-pane { background: var(--bg-well); }
+  .di-trig { font-size: 11.5px; color: var(--accent-primary); padding-bottom: 8px; border-bottom: 1px dashed var(--border-hairline); }
+  :global(:root[lang="ar"]) .di-trig { font-family: var(--f-body); font-size: 12.5px; }
+  .di-pre {
+    margin: 0; padding: 12px; border-radius: var(--r-sm); background: #05070b; color: #c9d4e3;
+    border: 1px solid #1c2432; font-size: 11.5px; line-height: 1.65; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  :global(.di-tok) {
+    padding: 1px 6px; border-radius: 3px; font-weight: 500;
+    background: rgba(255, 107, 107, .18); color: #ff8a8a; border: 1px solid rgba(255, 107, 107, .42);
+    transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease);
+  }
+  .dinsp.is-redacted :global(.di-tok) {
+    background: rgba(85, 214, 194, .14); color: #55d6c2; border-color: rgba(85, 214, 194, .42);
+  }
+  .di-note { font-size: 12px; line-height: 1.5; color: var(--fg-muted); }
+
+  .di-out-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mini { font: 500 11px var(--f-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--fg-muted); }
+  :global(:root[lang="ar"]) .mini { font-family: var(--f-body); letter-spacing: 0; font-size: 12px; }
+  .di-badge { font-size: 10.5px; padding: 2px 8px; border-radius: 3px; border: 1px solid transparent; }
+  .di-badge.ok { color: var(--signal-ok); border-color: color-mix(in srgb, var(--signal-ok) 40%, transparent); background: color-mix(in srgb, var(--signal-ok) 12%, transparent); }
+  .di-badge.warn { color: var(--signal-warn); border-color: color-mix(in srgb, var(--signal-warn) 40%, transparent); background: color-mix(in srgb, var(--signal-warn) 12%, transparent); }
+  :global(:root[lang="ar"]) .di-badge { font-family: var(--f-body); font-size: 11.5px; }
+  .di-cause { font-size: 15px; line-height: 1.58; color: var(--fg-primary); font-weight: 500; }
+  .di-dl { margin: 0; display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border-hairline); }
+  .di-dl > div { display: grid; gap: 3px; }
+  .di-dl dt { font: 500 10.5px var(--f-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--fg-muted); }
+  :global(:root[lang="ar"]) .di-dl dt { font-family: var(--f-body); letter-spacing: 0; font-size: 12px; }
+  .di-dl dd { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--fg-secondary); }
+
+  /* Security Boundary Visualizer (user-ref-03.jpg) */
+  .di-sec {
+    padding: 18px 20px;
+    border-top: 1px solid var(--border-hairline);
+    background: var(--bg-well);
+    display: grid;
+    gap: 14px;
+  }
+  .dis-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; }
+  .dis-head h4 { font-size: 16px; font-weight: 600; color: var(--fg-primary); margin: 0 0 3px; }
+  .dis-head p { font-size: 12.5px; color: var(--fg-muted); margin: 0; }
+  .dis-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dis-btn {
+    font: 500 12px var(--f-body);
+    padding: 6px 11px;
+    border-radius: var(--r-xs);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    color: var(--fg-secondary);
+    cursor: pointer;
+    transition: all .15s var(--ease);
+  }
+  .dis-btn:hover { color: var(--fg-primary); border-color: var(--border-strong); }
+  .dis-btn.on { border-color: var(--signal-fault); background: rgba(255, 107, 107, 0.12); color: var(--fg-primary); }
+  .dis-btn.allow.on { border-color: var(--signal-ok); background: var(--accent-subtle); color: var(--fg-primary); }
+
+  .dis-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  .dis-svg {
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-sm);
+    background: #07090d;
+    border: 1px solid rgba(164, 181, 206, 0.16);
+  }
+  .dis-wire { opacity: 0.36; transition: opacity .18s var(--ease); }
+  .dis-wire.hot { opacity: 1; }
+  .dis-card {
+    padding: 16px;
+    border-radius: var(--r-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    display: grid;
+    gap: 10px;
+  }
+  .disc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .disc-target { font-size: 12px; color: var(--fg-primary); font-weight: 600; }
+  .disc-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+  .disc-badge.fault { background: rgba(255, 107, 107, 0.16); color: #ff8080; border: 1px solid rgba(255, 107, 107, 0.42); }
+  .disc-badge.ok { background: rgba(85, 214, 194, 0.16); color: #55d6c2; border: 1px solid rgba(85, 214, 194, 0.45); }
+  :global(:root[lang="ar"]) .disc-badge { font-family: var(--f-body); font-size: 12px; }
+  .disc-proof { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--fg-secondary); }
+
+  @media (max-width: 860px) {
+    .di-grid, .dis-stage { grid-template-columns: minmax(0, 1fr); }
+    .dir-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dir-step:last-child { grid-column: 1 / -1; }
+  }
+  @media (pointer: coarse) { .di-tab, .di-mode button, .dir-play, .dir-step, .dis-btn { min-height: 44px; } }
+</style>

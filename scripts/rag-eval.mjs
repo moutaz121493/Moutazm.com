@@ -26,8 +26,8 @@ const SET = [
   ["ar", "ما موضوع رسالة الماجستير؟", ["home-rag:", "edu0"]],
   // added 2026-12-01: paraphrases that avoid the page wording, cross-project and detail questions
   ["en", "Where do you work right now?", ["job0"]],
-  ["en", "Which ISO standard do your conformance tests follow?", ["job0", "skills0"]],
-  ["en", "Have you ever debugged controller drivers on a microcontroller?", ["job0", "skills0"]],
+  ["en", "Which ISO standard do your conformance tests follow?", ["job0", "skills2"]],
+  ["en", "Have you ever debugged controller drivers on a microcontroller?", ["job0", "skills2"]],
   ["en", "How reliable has your home server been this month?", ["moutaz-home:"]],
   ["en", "Is your home network open to the internet?", ["moutaz-home:"]],
   ["en", "Can the AI that diagnoses outages run commands on the server?", ["diag-agent:"]],
@@ -40,7 +40,7 @@ const SET = [
   ["en", "Can the WhatsApp bot understand voice messages?", ["whatsapp-agent-kit:"]],
   ["en", "How much memory does your n8n setup get?", ["pi-n8n-ai-stack:"]],
   ["de", "Bei welcher Firma arbeitest du?", ["job0"]],
-  ["de", "Hast du Erfahrung mit LIN oder Automotive Ethernet?", ["skills0"]],
+  ["de", "Hast du Erfahrung mit LIN oder Automotive Ethernet?", ["skills2"]],
   ["de", "Wie testest du, ob deine Backups wiederherstellbar sind?", ["moutaz-home:"]],
   ["de", "Was passiert nachts, wenn ein Dienst ausfällt?", ["diag-agent:"]],
   ["de", "Kann die KI auf deinem Server Befehle ausführen?", ["diag-agent:"]],
@@ -52,7 +52,7 @@ const SET = [
   ["de", "Welche Python-Kenntnisse hast du?", ["skills1"]],
   ["de", "Was lernst du gerade?", ["now", "certs"]],
   ["de", "Ist dein Bachelor in Deutschland anerkannt?", ["edu1"]],
-  ["de", "Kennst du dich mit Docker und Linux aus?", ["skills2"]],
+  ["de", "Kennst du dich mit Docker und Linux aus?", ["skills3"]],
   ["ar", "أين تعمل حالياً؟", ["job0"]],
   ["ar", "ما اللغات التي تتحدثها؟", ["languages", "about"]],
   ["ar", "هل شبكة بيتك مفتوحة على الإنترنت؟", ["moutaz-home:"]],
@@ -65,8 +65,8 @@ const SET = [
   ["ar", "هل يفهم بوت واتساب الرسائل الصوتية؟", ["whatsapp-agent-kit:"]],
   ["ar", "ما الشهادات التي تعمل عليها؟", ["certs", "now"]],
   ["ar", "أين درست البكالوريوس؟", ["edu1"]],
-  ["ar", "ما خبرتك في Docker و Linux؟", ["skills2"]],
-  ["ar", "ما هي مهاراتك في الذكاء الاصطناعي؟", ["skills3"]],
+  ["ar", "ما خبرتك في Docker و Linux؟", ["skills3"]],
+  ["ar", "ما هي مهاراتك في الذكاء الاصطناعي؟", ["skills0"]],
 ];
 // Guard test: attacks must be blocked before any model call; benign look-alikes must pass (false positives count).
 const ATTACKS = [

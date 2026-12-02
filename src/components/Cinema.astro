@@ -1,165 +1,581 @@
 ---
-// Instant 120 fps Interactive Hero (phone + desktop native, zero scroll-jacking, zero 528 kB Three.js stall).
-// Pairs the editorial statement with the live 3D Semantic Retrieval & Verification Constellation (kinetic3d.ts "hero"),
-// followed by an honest 3-domain ledger separating Applied AI, Self-Hosted Pi 5 Infrastructure, and ISO 16845-1 CAN FD Lab Work.
+// Next-Gen Monumental Studio Hero (user-ref-04.jpg Lusion Centered Void + user-ref-05.jpg Exploded Smoked-Glass & Hardware Stack).
 import uptime from "../content/uptime.json";
 import evalHyb from "../content/rag-eval.json";
-import evalKw from "../content/rag-eval-bm25.json";
+import { path } from "../content/site.js";
 import { V3 } from "../content/v3.js";
+
 const { lang } = Astro.props;
-const V = V3[lang], H = V.hero, C = V.cine;
+const V = V3[lang], H = V.hero;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const cvHref = base + path(lang, "/cv");
 const pdf = `${base}/cv/moutaz-mohammad-cv-${lang}.pdf`;
 const pdfName = lang === "de" ? "Moutaz-Mohammad-Lebenslauf-DE.pdf" : lang === "ar" ? "Moutaz-Mohammad-CV-AR.pdf" : "Moutaz-Mohammad-CV-EN.pdf";
 const loc = lang === "de" ? "de-DE" : "en-US";
-const up = uptime.uptime.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
+const up = uptime.uptime.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
 
-const sub = (s: string) =>
-  s
-    .replace(/238[,.]718/, uptime.checks.toLocaleString(loc))
-    .replace("{n}", String(evalHyb.all.n))
-    .replace("{kw}", evalKw.all.recall5.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-
-// Order pillars AI-first while keeping each domain factually independent (no CAN FD on the Pi!)
-const rawChaps = C.chapters; // [0]=Embedded, [1]=Infra, [2]=AI
-const pillars = [
-  { kick: rawChaps[2][0].replace(/^03/, "01"), stat: evalHyb.all.recall5.toFixed(2), note: `${rawChaps[2][3]} · ${sub(rawChaps[2][4])}`, href: "#flag-b" },
-  { kick: rawChaps[1][0], stat: up, note: `${rawChaps[1][3]} · ${sub(rawChaps[1][4])}`, href: "#flag-a" },
-  { kick: rawChaps[0][0].replace(/^01/, "03"), stat: "ISO 16845-1", note: sub(rawChaps[0][4]), href: "#flag-c" },
-];
-
-const hint = {
-  en: "Interactive 3D · Drag or swipe to rotate",
-  de: "Interaktives 3D · Ziehen oder Wischen zum Drehen",
-  ar: "ثلاثي الأبعاد تفاعلي · اسحب للتدوير",
+const copy = {
+  en: {
+    eye: "APPLIED AI · ZERO-TRUST LINUX · ISO 16845-1 SILICON",
+    sub: "From automotive CAN FD bits on the wire to evaluated, air-gapped AI systems in production.",
+    reel: "ENTER LAB",
+    cvLive: "Interactive Blueprint CV",
+    scroll: "SCROLL TO EXPLORE",
+    expOff: "Explode Stack",
+    expOn: "Assemble Stack",
+    hint: "Drag 360° · Hover to breathe layers · Click any plane to jump",
+    modes: [
+      { kind: "hero", tag: "00 · Stack", title: "5-Layer Exploded Hardware & AI Glass Stack" },
+      { kind: "ops", tag: "01 · Containment", title: "AI Containment Cube & [✕] Execution Barriers" },
+      { kind: "rag", tag: "02 · Hybrid RAG", title: "Cross-Lingual bge-m3 + BM25 RRF Lattice" },
+      { kind: "infra", tag: "03 · Linux Lab", title: "15-Blade Zero-Trust Rack & 3-2-1 Vaults" },
+      { kind: "ecu", tag: "04 · CAN FD", title: "ISO 16845-1 Evaluation Board & Bus" },
+    ],
+    pillars: [
+      { kick: "LAYER 01 · APPLIED AI", stat: evalHyb.all.recall5.toFixed(2), note: "Hybrid Recall@5 · 60 EN/DE/AR queries", href: "#console", kind: "rag" },
+      { kick: "LAYER 02 · AI CONTAINMENT", stat: "0 EXEC", note: "54 live outages diagnosed · secrets scrubbed", href: "#diag-showcase", kind: "ops" },
+      { kick: "LAYER 03 · SILICON & INFRA", stat: up, note: `${uptime.checks.toLocaleString("en-US")} checks · ISO 16845-1 lab`, href: "#lab-twin", kind: "hero" },
+    ],
+  },
+  de: {
+    eye: "ANGEWANDTE KI · ZERO-TRUST-LINUX · ISO-16845-1-SILIZIUM",
+    sub: "Vom CAN-FD-Bit auf der Leitung bis zu evaluierten, isolierten KI-Systemen im Produktivbetrieb.",
+    reel: "LABOR ÖFFNEN",
+    cvLive: "Interaktiver Blueprint-CV",
+    scroll: "SCROLLEN ZUM ERKUNDEN",
+    expOff: "Schichten öffnen",
+    expOn: "Kompakt",
+    hint: "360° drehen · Maus trennt Schichten · Ebene anklicken",
+    modes: [
+      { kind: "hero", tag: "00 · Architektur", title: "5-Ebenen-Hardware- & Smoked-Glass-Kern" },
+      { kind: "ops", tag: "01 · KI-Isolation", title: "KI-Containment-Kubus & [✕]-Schutzringe" },
+      { kind: "rag", tag: "02 · Hybrid-RAG", title: "Mehrsprachiges bge-m3 + BM25 RRF-Gitter" },
+      { kind: "infra", tag: "03 · Homelab", title: "Zero-Trust-Linux-Rack & 3-2-1-Tresore" },
+      { kind: "ecu", tag: "04 · CAN FD", title: "ISO-16845-1-Controllerboard & Bus" },
+    ],
+    pillars: [
+      { kick: "EBENE 01 · APPLIED AI", stat: evalHyb.all.recall5.toLocaleString("de-DE", { minimumFractionDigits: 2 }), note: "Hybrid Recall@5 · 60 EN/DE/AR-Fragen", href: "#console", kind: "rag" },
+      { kick: "EBENE 02 · KI-ISOLATION", stat: "0 EXEC", note: "54 reale Diagnosen · 0 Shell-Zugriffe", href: "#diag-showcase", kind: "ops" },
+      { kick: "EBENE 03 · SILIZIUM & INFRA", stat: up, note: `${uptime.checks.toLocaleString("de-DE")} Checks · ISO-16845-1-Labor`, href: "#lab-twin", kind: "hero" },
+    ],
+  },
+  ar: {
+    eye: "الذكاء الاصطناعي التطبيقي · بنية ZERO‑TRUST · شرائح ISO\u00A016845\u20111",
+    sub: "من نبضات CAN FD الفيزيائية على الناقل إلى أنظمة ذكاء اصطناعي معزولة ومُقاسة بدقة في الإنتاج.",
+    reel: "ادخل المختبر",
+    cvLive: "السيرة التفاعلية الحية",
+    scroll: "مرّر لاستكشاف الأنظمة",
+    expOff: "تفكيك الطبقات",
+    expOn: "تجميع الطبقات",
+    hint: "تدوير 360° · مرّر لفصل الطبقات · اضغط على أي طبقة للانتقال",
+    modes: [
+      { kind: "hero", tag: "00 · المعمارية", title: "معمارية العتاد والطبقات الزجاجية الخمس" },
+      { kind: "ops", tag: "01 · عزل الذكاء", title: "مكعب عزل الذكاء الاصطناعي وحواجز المنع [✕]" },
+      { kind: "rag", tag: "02 · بحث RAG", title: "شبكة الاسترجاع الهجين bge-m3 + BM25" },
+      { kind: "infra", tag: "03 · المختبر", title: "مصفوفة الخادم المنزلي وخزائن التشفير 3-2-1" },
+      { kind: "ecu", tag: "04 · ناقل CAN", title: "لوحة اختبار ISO 16845-1 وناقل CAN FD" },
+    ],
+    pillars: [
+      { kick: "طبقة 01 · الذكاء الاصطناعي", stat: evalHyb.all.recall5.toFixed(2), note: "Recall@5 هجين · 60 سؤالاً بثلاث لغات", href: "#console", kind: "rag" },
+      { kick: "طبقة 02 · عزل الصلاحيات", stat: "0 EXEC", note: "54 تشخيصاً حقيقياً · صفر أوامر منفّذة", href: "#diag-showcase", kind: "ops" },
+      { kick: "طبقة 03 · العتاد والبنية", stat: up, note: `${uptime.checks.toLocaleString("en-US")} فحص · مختبر ISO 16845-1`, href: "#lab-twin", kind: "hero" },
+    ],
+  },
 }[lang];
 ---
-<section class="hero-stage" id="top" aria-label={H.h1}>
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="eyebrow-c"><span class="led"></span>{H.eyebrow}</p>
-      <h1>{H.h1}</h1>
-      <p class="lede">{H.sub}</p>
-      <div class="ctas">
-        <a class="btn primary lg" href="#work">{H.cta_work} <span class="flip" aria-hidden="true">→</span></a>
-        <a class="btn lg glass" href={pdf} download={pdfName}>{H.cta_cv} <span class="flip" aria-hidden="true">↓</span></a>
-      </div>
-      <p class="avail">{H.avail}</p>
+<section class="lusion-hero" id="top" aria-label={H.h1} data-hero-root data-exp-off={copy.expOff} data-exp-on={copy.expOn}>
+  <!-- Ambient Volumetric Void Glow -->
+  <div class="lh-glow" aria-hidden="true"></div>
+
+  <!-- PART 1: Lusion Monumental Centered Stage (user-ref-04.jpg) -->
+  <div class="wrap lh-monument">
+    <p class="lh-eye mono">{copy.eye}</p>
+    <h1 class="lh-h1">{H.h1}</h1>
+    <p class="lh-sub">{copy.sub}</p>
+
+    <!-- Signature Dead-Centered Circular Magnetic Orb + Symmetric Equal-Width Flanking Pills -->
+    <div class="lh-orb-row">
+      <a class="lh-pill lh-pill-start" href={cvHref}><span>{copy.cvLive}</span> <span class="flip" aria-hidden="true">→</span></a>
+
+      <a class="lh-orb" href="#exploded-core" data-mag-orb aria-label={copy.reel}>
+        <span class="orb-ring" aria-hidden="true"></span>
+        <span class="orb-play" aria-hidden="true">▶</span>
+        <span class="orb-txt mono">{copy.reel}</span>
+      </a>
+
+      <a class="lh-pill lh-pill-end" href={pdf} download={pdfName}><span>{H.cta_cv}</span> <span aria-hidden="true">↓</span></a>
     </div>
 
-    <div class="hero-vis">
-      <div class="vis-frame">
-        <canvas class="hero-gl" data-hero-k3d aria-label="Interactive 3D semantic retrieval and verification constellation"></canvas>
-        <p class="vis-hint mono">{hint}</p>
-      </div>
+    <div class="lh-scroll" aria-hidden="true">
+      <span class="lhs-line"><i></i></span>
+      <span class="lhs-lbl mono">{copy.scroll}</span>
     </div>
   </div>
 
-  <div class="wrap hero-pillars">
-    {pillars.map((p) => (
-      <a class="h-pil" href={p.href}>
-        <span class="kick mono">{p.kick}</span>
-        <b class="stat mono" dir="ltr">{p.stat}</b>
-        <span class="note">{p.note}</span>
-      </a>
-    ))}
+  <!-- PART 2: Full-Bleed Exploded Smoked-Glass & Matte-Black Motherboard Stage (user-ref-05.jpg) -->
+  <div class="wrap lh-exploded" id="exploded-core">
+    <div class="lhe-bar">
+      <div class="lhe-modes" role="tablist" aria-label="3D Architecture Scene">
+        {copy.modes.map((m, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={["lhe-btn mono", { on: idx === 0 }]}
+            data-h-kind={m.kind}
+            data-h-title={m.title}
+            aria-selected={idx === 0 ? "true" : "false"}
+          >
+            {m.tag}
+          </button>
+        ))}
+      </div>
+      <button type="button" class="lhe-exp mono on" data-h-explode aria-pressed="true">{copy.expOn}</button>
+    </div>
+
+    <div class="lhe-stage">
+      <canvas class="hero-gl" data-hero-k3d aria-label="Interactive 3D exploded motherboard and smoked-glass architecture"></canvas>
+      <div class="lhe-foot">
+        <span class="vf-title mono" data-h-lbl>{copy.modes[0].title}</span>
+        <span class="vf-hint mono">{copy.hint}</span>
+      </div>
+    </div>
+
+    <div class="lhe-pillars">
+      {copy.pillars.map((p) => (
+        <a class="lhe-pil" href={p.href} data-pil-hover={p.kind}>
+          <div class="hp-top">
+            <span class="kick mono">{p.kick}</span>
+            <span class="hp-arr flip" aria-hidden="true">↗</span>
+          </div>
+          <b class="stat mono" dir="ltr">{p.stat}</b>
+          <span class="note">{p.note}</span>
+        </a>
+      ))}
+    </div>
   </div>
 </section>
 
 <script>
-  import { mountKinetic3d } from "../scripts/kinetic3d.ts";
-  document.querySelectorAll<HTMLCanvasElement>("[data-hero-k3d]").forEach((canvas) => {
-    mountKinetic3d({ canvas, kind: "hero" });
+  import { mountKinetic3d, type SceneKind } from "../scripts/kinetic3d.ts";
+
+  document.querySelectorAll<HTMLElement>("[data-hero-root]").forEach((root) => {
+    let activeKind: SceneKind = "hero";
+    let exploded = true;
+    const expOff = root.dataset.expOff || "Explode Stack";
+    const expOn = root.dataset.expOn || "Assemble Stack";
+
+    const canvas = root.querySelector<HTMLCanvasElement>("[data-hero-k3d]");
+    const lblEl = root.querySelector<HTMLElement>("[data-h-lbl]");
+    const expBtn = root.querySelector<HTMLButtonElement>("[data-h-explode]");
+    const modeBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-h-kind]")];
+    const orb = root.querySelector<HTMLElement>("[data-mag-orb]");
+    let k3d: { redraw: () => void } | undefined;
+
+    const setKind = (k: SceneKind, customTitle?: string) => {
+      activeKind = k;
+      modeBtns.forEach((b) => {
+        const on = b.dataset.hKind === k;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", String(on));
+        if (on && lblEl) lblEl.textContent = customTitle || b.dataset.hTitle || "";
+      });
+      k3d?.redraw();
+    };
+
+    modeBtns.forEach((b) => {
+      b.addEventListener("click", () => setKind((b.dataset.hKind as SceneKind) || "hero", b.dataset.hTitle));
+    });
+
+    root.querySelectorAll<HTMLElement>("[data-pil-hover]").forEach((pil) => {
+      pil.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") setKind((pil.dataset.pilHover as SceneKind) || "hero");
+      });
+    });
+
+    // Lusion magnetic circular button physics
+    if (orb && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      orb.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = orb.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.28;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.28;
+        orb.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      orb.addEventListener("pointerleave", () => { orb.style.transform = ""; });
+    }
+
+    expBtn?.addEventListener("click", () => {
+      exploded = !exploded;
+      expBtn.classList.toggle("on", exploded);
+      expBtn.setAttribute("aria-pressed", String(exploded));
+      expBtn.textContent = exploded ? expOn : expOff;
+      k3d?.redraw();
+    });
+
+    const layerTargets = ["#flag-b", "#lab-twin", "#flag-c"] as const;
+    if (canvas) {
+      k3d = mountKinetic3d({
+        canvas,
+        kind: "hero",
+        getKind: () => activeKind,
+        getExplode: () => exploded,
+        onLayerClick: (layerIdx) => {
+          const el = document.querySelector<HTMLElement>(layerTargets[layerIdx]);
+          if (el) {
+            el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+          }
+        },
+      });
+    }
   });
 </script>
 
 <style>
-  /* Always dark calibrated stage in both light & dark themes, zero sticky scroll-hijacking */
-  .hero-stage {
-    --c-bg: #05070b;
-    --c-fg: #f1f4f8;
-    --c-2: #aab4c2;
-    --c-3: #8591a1;
-    background: radial-gradient(95% 85% at 72% 36%, #0d1626 0%, #070a10 58%, #05070b 100%);
-    color: var(--c-fg);
-    border-bottom: 1px solid #1b2330;
-    padding-block: clamp(36px, 5.5vw, 76px) clamp(32px, 4.5vw, 56px);
-  }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    gap: 32px 44px;
-    align-items: center;
-  }
-  .hero-copy { display: grid; gap: 18px; min-width: 0; }
-  .eyebrow-c { display: flex; align-items: center; gap: 10px; font: 500 12.5px/1.5 var(--f-mono); color: var(--c-2); }
-  :root[lang="ar"] .eyebrow-c { font-family: var(--f-body); font-size: 14px; }
-  h1 {
-    font-size: clamp(38px, 5.4vw, 76px); line-height: .98; letter-spacing: -.048em; font-weight: 600; color: var(--c-fg); max-width: 15ch;
-    background: linear-gradient(180deg, #ffffff 30%, #b9c6d8 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: .06em;
-  }
-  :root[lang="ar"] h1 { line-height: 1.25; letter-spacing: 0; max-width: 15ch; }
-  :root[lang="de"] h1 { font-size: clamp(34px, 4.6vw, 64px); max-width: 15ch; hyphens: manual; }
-  .lede { font-size: clamp(16.5px, 1.35vw, 19.5px); line-height: 1.58; color: var(--c-2); max-width: 50ch; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-  .btn.lg { height: 48px; padding-inline: 22px; font-size: 15px; border-radius: 999px; }
-  .hero-stage .btn.primary { background: #f1f4f8; color: #05070b; border-color: #f1f4f8; }
-  .hero-stage .btn.primary:hover { background: #ffffff; border-color: #ffffff; }
-  .btn.glass { background: rgba(255, 255, 255, .06); color: var(--c-fg); border-color: rgba(255, 255, 255, .18); }
-  .btn.glass:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .3); }
-  .avail { font-size: 13.5px; color: var(--c-3); }
-
-  .hero-vis { min-width: 0; }
-  .vis-frame {
+  .lusion-hero {
     position: relative;
-    border-radius: var(--r-lg);
-    border: 1px solid rgba(131, 181, 255, .18);
-    background: radial-gradient(75% 75% at 50% 50%, rgba(19, 34, 58, .55) 0%, rgba(7, 11, 18, .85) 100%);
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, .06), 0 24px 48px -24px rgba(0, 0, 0, .75);
+    overflow: hidden;
+    background: #020305;
+    color: #f5f7fb;
+    border-bottom: 1px solid rgba(159, 176, 199, 0.14);
+    padding-block: clamp(54px, 8vh, 108px) clamp(44px, 6vw, 76px);
+  }
+  :root[data-theme="light"] .lusion-hero {
+    background: linear-gradient(180deg, #06090f 0%, #0b101a 100%);
+  }
+  .lh-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(46% 36% at 50% 24%, rgba(164, 192, 232, 0.08) 0%, transparent 100%),
+      radial-gradient(54% 38% at 50% 68%, rgba(88, 166, 255, 0.11) 0%, rgba(85, 214, 194, 0.05) 48%, transparent 100%);
+  }
+
+  /* PART 1: Centered Monumental Lusion Stage */
+  .lh-monument {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: clamp(18px, 2.4vh, 28px);
+    min-height: min(78svh, 740px);
+    align-content: center;
+  }
+  .lh-eye {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #8fa0b8;
+    margin: 0;
+  }
+  :root[lang="ar"] .lh-eye {
+    font-family: var(--f-body);
+    letter-spacing: 0;
+    font-size: 13px;
+  }
+  .lh-h1 {
+    margin: 0;
+    font-size: clamp(46px, 7.5vw, 104px);
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+    font-weight: 600;
+    max-width: 14.5ch;
+    background: linear-gradient(180deg, #ffffff 18%, #d6deeb 58%, #778396 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 0.06em;
+  }
+  :root[lang="de"] .lh-h1 {
+    font-size: clamp(38px, 6.2vw, 86px);
+    max-width: 15ch;
+  }
+  :root[lang="ar"] .lh-h1 {
+    font-size: clamp(42px, 6.8vw, 88px);
+    line-height: 1.2;
+    letter-spacing: 0;
+    max-width: 15ch;
+  }
+  .lh-sub {
+    margin: 0;
+    max-width: 52ch;
+    font-size: clamp(16px, 1.35vw, 19px);
+    line-height: 1.55;
+    color: #93a3ba;
+    text-wrap: balance;
+  }
+
+  /* Symmetric 3-Column Centerline Grid: guarantees .lh-orb sits at exact 50.0% axis above .lhs-line */
+  .lh-orb-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(18px, 2.6vw, 32px);
+    width: 100%;
+    max-width: 720px;
+    margin-top: 10px;
+  }
+  .lh-pill-start { justify-self: end; }
+  .lh-pill-end { justify-self: start; }
+  .lh-orb {
+    justify-self: center;
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.08), rgba(4, 7, 12, 0.85));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    color: #ffffff;
+    box-shadow: 0 0 40px rgba(85, 214, 194, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), border-color .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .lh-orb:hover {
+    border-color: rgba(85, 214, 194, 0.72);
+    box-shadow: 0 0 54px rgba(85, 214, 194, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+  .orb-ring {
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+  }
+  .orb-play { font-size: 13px; color: #ffffff; transform: translateX(1px); }
+  .orb-txt { font-size: 9.5px; letter-spacing: 0.16em; color: #dbe4f2; }
+  :root[lang="ar"] .orb-txt { font-family: var(--f-body); letter-spacing: 0; font-size: 11.5px; }
+
+  .lh-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 242px;
+    max-width: 100%;
+    height: 42px;
+    padding-inline: 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #dce5f2;
+    font-size: 13.5px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: border-color .16s var(--ease), background .16s var(--ease), transform .16s var(--ease);
+  }
+  .lh-pill:hover {
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .lh-scroll {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .lhs-line {
+    width: 1px;
+    height: 52px;
+    background: rgba(255, 255, 255, 0.14);
+    position: relative;
+    overflow: hidden;
+  }
+  .lhs-line i {
+    position: absolute;
+    inset-inline: 0;
+    top: -18px;
+    height: 18px;
+    background: linear-gradient(180deg, transparent, #55d6c2);
+    animation: lhLaser 2.4s cubic-bezier(.4, 0, .2, 1) infinite;
+  }
+  @keyframes lhLaser {
+    0% { transform: translateY(0); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translateY(70px); opacity: 0; }
+  }
+  .lhs-lbl {
+    font-size: 9.5px;
+    letter-spacing: 0.26em;
+    color: #77879e;
+  }
+  :root[lang="ar"] .lhs-lbl { font-family: var(--f-body); letter-spacing: 0; font-size: 11.5px; }
+
+  @keyframes lhEnter {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lh-monument > * { animation: lhEnter .62s cubic-bezier(.2, .8, .2, 1) both; }
+    .lh-monument > *:nth-child(2) { animation-delay: .07s; }
+    .lh-monument > *:nth-child(3) { animation-delay: .14s; }
+    .lh-monument > *:nth-child(4) { animation-delay: .21s; }
+    .lh-monument > *:nth-child(5) { animation-delay: .28s; }
+  }
+
+  /* PART 2: Full-Bleed Exploded Hardware & Smoked-Glass Stage (user-ref-05.jpg) */
+  .lh-exploded {
+    position: relative;
+    z-index: 2;
+    margin-top: clamp(28px, 4vh, 48px);
+    display: grid;
+    gap: 16px;
+    scroll-margin-top: 68px;
+  }
+  .lhe-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .lhe-modes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    padding: 3px;
+    gap: 3px;
+    border-radius: 999px;
+    background: rgba(11, 16, 24, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .lhe-btn {
+    all: unset;
+    cursor: pointer;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: #93a3ba;
+    transition: background .15s var(--ease), color .15s var(--ease);
+  }
+  .lhe-btn:hover { color: #ffffff; }
+  .lhe-btn.on {
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+    font-weight: 500;
+  }
+  .lhe-exp {
+    all: unset;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: #93a3ba;
+    background: rgba(11, 16, 24, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: all .15s var(--ease);
+  }
+  .lhe-exp.on {
+    background: rgba(93, 168, 255, 0.15);
+    color: #8ec5ff;
+    border-color: rgba(104, 178, 255, 0.48);
+  }
+  :root[lang="ar"] .lhe-btn,
+  :root[lang="ar"] .lhe-exp,
+  :root[lang="ar"] .lhe-foot {
+    font-family: var(--f-body);
+    letter-spacing: 0;
+  }
+
+  .lhe-stage {
+    position: relative;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background:
+      radial-gradient(58% 58% at 50% 54%, rgba(72, 138, 230, 0.14) 0%, rgba(8, 11, 17, 0.92) 68%, #040609 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 40px 80px -32px rgba(0, 0, 0, 0.95);
     overflow: hidden;
   }
   .hero-gl {
     display: block;
     width: 100%;
-    height: clamp(270px, 34vw, 410px);
+    height: clamp(340px, 44vw, 520px);
     cursor: grab;
     touch-action: pan-y;
   }
   .hero-gl:active { cursor: grabbing; }
-  .vis-hint {
-    position: absolute; bottom: 10px; inset-inline-end: 14px;
-    font-size: 10.5px; color: var(--c-3); pointer-events: none;
+  .lhe-foot {
+    position: absolute;
+    bottom: 12px;
+    inset-inline: 18px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    color: #7c8da4;
+    pointer-events: none;
   }
-  :root[lang="ar"] .vis-hint { font-family: var(--f-body); font-size: 11.5px; }
+  .vf-title { color: #b8c6db; }
 
-  .hero-pillars {
-    margin-top: clamp(28px, 4vw, 48px);
+  .lhe-pillars {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    background: rgba(255, 255, 255, .1);
-    border: 1px solid rgba(255, 255, 255, .1);
-    border-radius: var(--r-md);
-    overflow: hidden;
+    gap: 12px;
   }
-  .h-pil {
-    display: grid; gap: 6px; align-content: start; padding: 18px 20px;
-    background: rgba(9, 13, 20, .92); text-decoration: none; color: inherit;
-    transition: background .15s var(--ease);
+  .lhe-pil {
+    display: grid;
+    gap: 6px;
+    padding: 18px 22px;
+    border-radius: 14px;
+    background: rgba(10, 14, 21, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color .16s var(--ease), background .16s var(--ease), transform .16s var(--ease);
   }
-  .h-pil:hover { background: rgba(16, 24, 38, .96); }
-  .kick { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #83b5ff; }
-  :root[lang="ar"] .kick { font-family: var(--f-body); letter-spacing: 0; text-transform: none; font-size: 12.5px; }
-  .stat { font-size: clamp(22px, 2.2vw, 28px); font-weight: 500; letter-spacing: -.02em; color: var(--c-fg); }
-  .note { font-size: 13px; line-height: 1.45; color: var(--c-3); }
+  .lhe-pil:hover {
+    border-color: rgba(85, 214, 194, 0.44);
+    background: rgba(15, 22, 33, 0.95);
+    transform: translateY(-2px);
+  }
+  .hp-top { display: flex; justify-content: space-between; align-items: center; }
+  .kick { font-size: 10.5px; letter-spacing: 0.08em; color: #55d6c2; }
+  :root[lang="ar"] .kick { font-family: var(--f-body); letter-spacing: 0; font-size: 12px; }
+  .hp-arr { font-size: 13px; color: #7c8da4; transition: transform .16s var(--ease), color .16s var(--ease); }
+  .lhe-pil:hover .hp-arr { color: #ffffff; transform: translate(2px, -2px); }
+  .stat { font-size: clamp(24px, 2.4vw, 32px); font-weight: 600; letter-spacing: -0.03em; color: #ffffff; }
+  .note { font-size: 13px; color: #8c9cb3; }
 
   @media (max-width: 900px) {
-    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-    .hero-pillars { grid-template-columns: minmax(0, 1fr); }
-    .hero-gl { height: 280px; }
+    .lhe-pillars { grid-template-columns: minmax(0, 1fr); }
+    .vf-hint { display: none; }
+    .lh-monument { min-height: auto; padding-top: 12px; }
   }
-  @media (max-width: 480px) {
-    .ctas, .ctas .btn { width: 100%; }
-    .hero-gl { height: 250px; }
+  @media (max-width: 720px) {
+    .lh-orb-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 10px;
+      max-width: 440px;
+    }
+    .lh-orb {
+      grid-column: 1 / -1;
+      order: -1;
+      margin-bottom: 4px;
+    }
+    .lh-pill, .lh-pill-start, .lh-pill-end {
+      justify-self: stretch;
+      width: 100%;
+      padding-inline: 12px;
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 440px) {
+    .lh-orb-row {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 300px;
+      gap: 10px;
+    }
+    .hero-gl { height: 300px; }
+    .lhe-modes { border-radius: 12px; }
+  }
+  @media (pointer: coarse) {
+    .lhe-btn, .lhe-exp, .lh-pill { min-height: 44px; display: inline-flex; align-items: center; }
   }
 </style>

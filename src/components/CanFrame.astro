@@ -14,6 +14,9 @@ const T = {
     eff: "Payload efficiency", legend: "Legend", sb: "stuff bit", fsb: "fixed stuff bit", fast: "data phase",
     bad: "Use hex: ID up to 7FF (base) or 1FFFFFFF (extended), data as pairs like 01 A2 FF, at most 64 bytes.",
     fields: "Fields",
+    txBtn: "Transmit Frame to Oscilloscope ↑",
+    txDone: "✓ Transmitted to Oscilloscope",
+    txExtNote: "Uncheck 29-bit Extended ID to transmit onto the 11-bit base-frame oscilloscope above.",
   },
   de: {
     h: "Ausprobieren: CAN-FD-Frame-Baukasten", sub: "ID und Datenbytes eingeben und jedes Bit sehen, das auf die Leitung geht.",
@@ -24,6 +27,9 @@ const T = {
     eff: "Nutzdaten-Effizienz", legend: "Legende", sb: "Stuff-Bit", fsb: "festes Stuff-Bit", fast: "Datenphase",
     bad: "Hex verwenden: ID bis 7FF (Basis) oder 1FFFFFFF (erweitert), Daten als Paare wie 01 A2 FF, höchstens 64 Bytes.",
     fields: "Felder",
+    txBtn: "Frame ans Oszilloskop senden ↑",
+    txDone: "✓ Ans Oszilloskop gesendet",
+    txExtNote: "29-Bit-ID deaktivieren, um den Basis-Frame live ans Oszilloskop oben zu senden.",
   },
   ar: {
     h: "جرّبها: باني إطار CAN FD", sub: "أدخل المعرّف وبايتات البيانات وشاهد كل بِت يُرسل على الناقل.",
@@ -34,6 +40,9 @@ const T = {
     eff: "كفاءة الحمولة", legend: "دليل الألوان", sb: "بِت حشو", fsb: "بِت حشو ثابت", fast: "مرحلة البيانات",
     bad: "استخدم hex: المعرّف حتى 7FF (أساسي) أو 1FFFFFFF (موسّع)، والبيانات أزواجاً مثل 01 A2 FF، بحد أقصى 64 بايت.",
     fields: "الحقول",
+    txBtn: "إرسال الإطار إلى راسم الإشارة ↑",
+    txDone: "✓ أُرسل إلى راسم الإشارة",
+    txExtNote: "ألغِ تفعيل المعرّف الموسّع (29 بت) لإرسال الإطار مباشرة إلى راسم الإشارة أعلاه.",
   },
 }[lang];
 ---
@@ -160,7 +169,16 @@ const T = {
           <div><small>${esc(T.dur)}</small><b>${us(ns)}</b><span>${esc(T.ifs)}</span></div>
         </div>
         <div class="cf-scroll" dir="ltr"><div class="cf-fields">${labels}</div><div class="cf-bits">${cells}</div></div>
-        <p class="cf-legend"><span class="cf-key s"></span>${esc(T.sb)} <span class="cf-key fs"></span>${esc(T.fsb)} <span class="cf-key fast"></span>${esc(T.fast)}</p>`;
+        <div class="cf-foot">
+          <p class="cf-legend"><span class="cf-key s"></span>${esc(T.sb)} <span class="cf-key fs"></span>${esc(T.fsb)} <span class="cf-key fast"></span>${esc(T.fast)}</p>
+          ${ext ? `<span class="cf-ext-note">${esc(T.txExtNote)}</span>` : `<button type="button" class="btn primary cf-tx" data-cf-tx>${esc(T.txBtn)}</button>`}
+        </div>`;
+      out.querySelector<HTMLButtonElement>("[data-cf-tx]")?.addEventListener("click", (ev) => {
+        const b = ev.currentTarget as HTMLButtonElement;
+        window.dispatchEvent(new CustomEvent("canfd:tx", { detail: { id, data } }));
+        b.textContent = T.txDone;
+        setTimeout(() => { b.textContent = T.txBtn; }, 1600);
+      });
     }
     form.addEventListener("input", render);
     render();
@@ -188,6 +206,8 @@ const T = {
   .cf-b.fast { background: color-mix(in srgb, var(--ai) 10%, transparent); font-size: 8px; }
   .cf-b.s { background: color-mix(in srgb, #ff6b6b 35%, transparent); color: var(--fg); }
   .cf-b.fs { background: color-mix(in srgb, var(--ai) 40%, transparent); color: var(--fg); }
+  .cf-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .cf-ext-note { font-size: 12.5px; color: var(--fg-muted); }
   .cf-legend { margin: 0; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
   .cf-key { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: middle; }
   .cf-key.s { background: color-mix(in srgb, #ff6b6b 60%, transparent); } .cf-key.fs { background: color-mix(in srgb, var(--ai) 60%, transparent); }

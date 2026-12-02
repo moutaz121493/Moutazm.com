@@ -4,3 +4,4 @@ dist-old-*/
 .astro/
 .DS_Store
 *.bak-*
+design/references/

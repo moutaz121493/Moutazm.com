@@ -1,0 +1,483 @@
+---
+// Interactive Isometric Warm-Amber Frosted AI Containment Cube Studio Scene (recreating user-ref-03.jpg!).
+import { path } from "../content/site.js";
+const { lang = "en", showCaseLink = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const diagHref = base + path(lang, "/projects/diag-agent/");
+
+const T = {
+  en: {
+    kick: "AI SECURITY CONTAINMENT · ZERO EXECUTION ARCHITECTURE",
+    title: "AI can diagnose. AI cannot execute.",
+    sub: "Inspired by air-gapped industrial safety: the model sits inside a zero-tool containment cube. Click any (✕) or (✓) gate in the isometric scene to test what crosses the boundary.",
+    cta: "Open full Incident Replay & Redaction Airlock",
+    gates: [
+      {
+        id: "racks",
+        badge: "✕ BLOCKED · 0 SHELL / 0 DOCKER",
+        tone: "block",
+        target: "Production Server Racks & docker.sock",
+        desc: "Even during a live HTTP 400 outage (⚠), the AI process has zero SSH keys, zero subprocess tools, and no mount to /var/run/docker.sock.",
+      },
+      {
+        id: "cloud",
+        badge: "✕ BLOCKED · NO AUTONOMOUS MUTATION",
+        tone: "block",
+        target: "Cloudflare Edge, DNS & External Webhooks",
+        desc: "Outbound mutations to tunnels, DNS records, or external APIs are structurally impossible: the model receives a single text prompt and returns pure JSON.",
+      },
+      {
+        id: "vault",
+        badge: "✕ SCRUBBED · HOST SECRET SIEVE",
+        tone: "block",
+        target: "Raw Credentials, .env Keys & PII",
+        desc: "Deterministic host-side regex strips sk_live_* keys, Bearer tokens, emails, and base64 blobs into [REDACTED] placeholders before a single byte leaves the host.",
+      },
+      {
+        id: "ops",
+        badge: "✓ ALLOWED · CITED HUMAN VERDICT",
+        tone: "allow",
+        target: "Human Operators (54 Reports · 31 High-Confidence)",
+        desc: "Only a read-only root-cause JSON report crosses to the human engineer—solving 31/54 real outages (and honestly marking 15/54 'unclear' instead of guessing).",
+      },
+    ],
+  },
+  de: {
+    kick: "KI-SICHERHEITSISOLATION · NULL-EXEC-ARCHITEKTUR",
+    title: "KI darf diagnostizieren. KI darf nichts ausführen.",
+    sub: "Das Modell arbeitet in einem isolierten Zero-Tool-Kubus. Klicken Sie auf ein (✕)- oder (✓)-Gate in der Szene, um die Sicherheitsgrenze live zu prüfen.",
+    cta: "Vorfall-Replay & Secret-Filter öffnen",
+    gates: [
+      {
+        id: "racks",
+        badge: "✕ BLOCKIERT · 0 SHELL / 0 DOCKER",
+        tone: "block",
+        target: "Produktive Server-Racks & docker.sock",
+        desc: "Selbst bei aktivem Ausfall (⚠) besitzt das Modell null SSH-Rechte, null Tool-Aufrufe und keinen Zugriff auf docker.sock.",
+      },
+      {
+        id: "cloud",
+        badge: "✕ BLOCKIERT · KEINE CLOUD-ÄNDERUNG",
+        tone: "block",
+        target: "Cloudflare-Tunnel, DNS & externe APIs",
+        desc: "Keine autonomen Schreibzugriffe auf Infrastruktur: reiner Text-Input rein, strukturiertes Diagnose-JSON raus.",
+      },
+      {
+        id: "vault",
+        badge: "✕ GESCHWÄRZT · HOST-SECRET-FILTER",
+        tone: "block",
+        target: ".env-Schlüssel, Passwörter & Tokens",
+        desc: "Deterministischer Regex-Vorfilter ersetzt API-Keys, E-Mails und Token-Blobs lokal auf dem Host durch [GESCHWÄRZT].",
+      },
+      {
+        id: "ops",
+        badge: "✓ ERLAUBT · GEPRÜFTER BERICHT AN MENSCH",
+        tone: "allow",
+        target: "Engineering-Team (54 Berichte · 31 hoch-konfident)",
+        desc: "Nur der schreibgeschützte JSON-Befund erreicht den Betreiber — 31/54 Treffer gelöst, 15/54 ehrlich als „unklar“ markiert.",
+      },
+    ],
+  },
+  ar: {
+    kick: "عزل الذكاء الاصطناعي · معمارية صفر صلاحيات تنفيذ",
+    title: "الذكاء الاصطناعي يشخّص فقط — ولا يملك صلاحية التنفيذ.",
+    sub: "يعمل النموذج داخل مكعب عزل بلا أدوات (0 Tools). اضغط على أي بوابة (✕) أو (✓) داخل المشهد لفحص حدود الأمان.",
+    cta: "افتح محاكي الحادثة ومصفاة الأسرار الكاملة",
+    gates: [
+      {
+        id: "racks",
+        badge: "✕ محظور · صفر أوامر Shell أو Docker",
+        tone: "block",
+        target: "خزائن الخوادم ومقبس docker.sock",
+        desc: "حتى أثناء العطل الفعلي (⚠)، لا يملك النموذج أي مفاتيح SSH أو أدوات طرفية أو وصول لإعدادات الحاويات.",
+      },
+      {
+        id: "cloud",
+        badge: "✕ محظور · منع التعديل السحابي",
+        tone: "block",
+        target: "أنفاق السحابة وسجلات DNS",
+        desc: "يستحيل برمجياً تعديل أي إعداد سحابي؛ يستقبل النموذج نصاً منقّى ويعيد تشخيص JSON فقط.",
+      },
+      {
+        id: "vault",
+        badge: "✕ مُصفّى مسبقاً · حجب الأسرار",
+        tone: "block",
+        target: "خزنة المفاتيح السرية وملفات .env",
+        desc: "تحذف مصفاة التعابير النمطية المحلية كل المفاتيح السرية والبريد والتوكنات قبل مغادرة البيانات للخادم.",
+      },
+      {
+        id: "ops",
+        badge: "✓ مسموح · تقرير موثّق للمهندس البشري",
+        tone: "allow",
+        target: "المشغّل البشري (54 تقريراً · 31 بثقة عالية)",
+        desc: "يمر فقط تقرير JSON للقراءة فقط إلى المهندس البشري مع التزام الصدق بتصنيف الحالات غير القطعية «غير واضح».",
+      },
+    ],
+  },
+}[lang];
+---
+
+<div class="ac-wrap" id="diag-showcase" data-amber-cube data-gates={JSON.stringify(T.gates)}>
+  <div class="ac-head">
+    <div>
+      <p class="ac-kick mono">{T.kick}</p>
+      <h3>{T.title}</h3>
+      <p class="ac-sub">{T.sub}</p>
+    </div>
+    {showCaseLink && (
+      <a class="ac-cta mono" href={diagHref}>{T.cta} <span class="flip" aria-hidden="true">→</span></a>
+    )}
+  </div>
+
+  <div class="ac-grid">
+    <!-- ISOMETRIC WARM-AMBER FROSTED CONTAINMENT STUDIO SCENE (exact user-ref-03.jpg aesthetic!) -->
+    <div class="ac-stage">
+      <svg viewBox="0 0 880 510" class="ac-svg" dir="ltr" aria-label="Isometric Warm-Amber AI Containment Cube Scene">
+        <defs>
+          <radialGradient id="amberFloorBloom" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff9d2e" stop-opacity="0.38" />
+            <stop offset="48%" stop-color="#d96b12" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="frostedTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="rgba(255,214,150,0.42)" />
+            <stop offset="100%" stop-color="rgba(160,88,28,0.22)" />
+          </linearGradient>
+          <linearGradient id="frostedLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="rgba(255,185,92,0.34)" />
+            <stop offset="100%" stop-color="rgba(82,42,14,0.48)" />
+          </linearGradient>
+          <linearGradient id="frostedRight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="rgba(215,132,48,0.30)" />
+            <stop offset="100%" stop-color="rgba(54,28,10,0.56)" />
+          </linearGradient>
+          <radialGradient id="vaultMagma" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffad3b" stop-opacity="0.75" />
+            <stop offset="100%" stop-color="#ff7700" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Studio Pitch-Black Charcoal Backdrop + Warm Amber Pedestal Bloom -->
+        <rect width="880" height="510" fill="#070709" />
+        <ellipse cx="435" cy="306" rx="220" ry="118" fill="url(#amberFloorBloom)" />
+
+        <!-- ZONE 2 (TOP-LEFT): ISOMETRIC DARK VOXEL CLOUD + DRIPPING AMBER DATA THREADS -->
+        <g class="ac-zone" data-ac-zone="1">
+          <!-- Cloud Body -->
+          <path d="M132,168 C110,168 96,150 102,128 C106,108 124,96 144,98 C154,72 184,56 216,64 C244,70 264,94 264,120 C284,122 298,138 296,158 C294,176 278,188 256,188 Z" fill="#18171a" stroke="rgba(255,184,92,0.32)" stroke-width="1.5" />
+          <!-- Glowing Voxel Grid inside Cloud -->
+          {[0, 1, 2, 3, 4, 5].map((vi) => (
+            <rect x={156 + vi * 14} y={114 + (vi % 2) * 12} width="10" height="10" fill={vi === 2 || vi === 3 ? "#ff9d2e" : "#2c241d"} stroke="#ffb85c" stroke-width="0.6" />
+          ))}
+          <!-- Falling Amber Rain Threads -->
+          {[148, 170, 192, 214, 236].map((rx, ri) => (
+            <g>
+              <line x1={rx} y1="176" x2={rx} y2="236" stroke="rgba(255,170,64,0.45)" stroke-width="1.2" />
+              <circle cx={rx} cy={190 + (ri % 3) * 16} r="2.4" fill="#ffd27d" class="ac-drop" style={`animation-delay:${ri * 0.3}s`} />
+            </g>
+          ))}
+          <!-- Trace + (X) Barrier Ring -->
+          <line x1="358" y1="268" x2="292" y2="232" stroke="#ffb042" stroke-width="2.6" />
+          <line x1="268" y1="219" x2="228" y2="198" stroke="rgba(255,176,66,0.25)" stroke-width="1.5" stroke-dasharray="4 4" />
+          <circle cx="280" cy="225" r="16" fill="#140e08" stroke="#ffb042" stroke-width="2" />
+          <path d="M274,219 L286,231 M286,219 L274,231" stroke="#ffd78a" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+
+        <!-- ZONE 1 (TOP-RIGHT): 4 MATTE-BLACK SERVER RACK TOWERS + GLOWING NEON-AMBER [⚠] -->
+        <g class="ac-zone hot" data-ac-zone="0">
+          <!-- Stepped Rack Base -->
+          <polygon points="552,152 652,102 826,188 726,238" fill="#121215" stroke="rgba(255,180,82,0.28)" stroke-width="1.4" />
+          <polygon points="552,152 726,238 726,254 552,168" fill="#0c0c0e" stroke="rgba(255,180,82,0.22)" stroke-width="1.2" />
+          <!-- 4 Isometric Server Rack Monoliths -->
+          {[0, 1, 2, 3].map((ri) => {
+            const ox = 588 + ri * 46, oy = 46 + ri * 23;
+            return (
+              <g>
+                <polygon points={`${ox},${oy} ${ox + 34},${oy - 17} ${ox + 68},${oy} ${ox + 34},${oy + 17}`} fill="#242429" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                <polygon points={`${ox},${oy} ${ox + 34},${oy + 17} ${ox + 34},${oy + 114} ${ox},${oy + 97}`} fill="#16161a" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+                <polygon points={`${ox + 34},${oy + 17} ${ox + 68},${oy} ${ox + 68},${oy + 97} ${ox + 34},${oy + 114}`} fill="#101013" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                {[0, 1, 2, 3].map((li) => (
+                  <g>
+                    <circle cx={ox + 10} cy={oy + 28 + li * 20} r="2" fill="#ffb042" />
+                    <circle cx={ox + 17} cy={oy + 31 + li * 20} r="2" fill="#ffd78a" />
+                  </g>
+                ))}
+              </g>
+            );
+          })}
+          <!-- Glowing Neon-Amber Warning Triangle [⚠] in Front of Racks -->
+          <polygon points="698,170 726,226 670,210" fill="rgba(42,22,6,0.88)" stroke="#ffb042" stroke-width="3.2" stroke-linejoin="round" />
+          <line x1="698" y1="186" x2="698" y2="203" stroke="#ffd78a" stroke-width="3" stroke-linecap="round" />
+          <circle cx="698" cy="211" r="2.2" fill="#ffd78a" />
+
+          <!-- Trace + (X) Barrier Ring -->
+          <line x1="514" y1="264" x2="578" y2="230" stroke="#ffb042" stroke-width="2.6" />
+          <line x1="602" y1="217" x2="646" y2="194" stroke="rgba(255,176,66,0.25)" stroke-width="1.5" stroke-dasharray="4 4" />
+          <circle cx="590" cy="224" r="16" fill="#140e08" stroke="#ffb042" stroke-width="2" />
+          <path d="M584,218 L596,230 M596,218 L584,230" stroke="#ffd78a" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+
+        <!-- ZONE 3 (BOTTOM-LEFT): FRACTURED MAGMA-LIT SECRET / CREDENTIAL VAULT MONOLITH -->
+        <g class="ac-zone" data-ac-zone="2">
+          <polygon points="86,368 188,316 278,362 176,414" fill="#151312" stroke="rgba(255,168,72,0.34)" stroke-width="1.4" />
+          <polygon points="86,368 176,414 176,436 86,390" fill="#0d0c0c" stroke="rgba(255,168,72,0.24)" stroke-width="1.2" />
+          <polygon points="278,362 176,414 176,436 278,384" fill="#110f0e" stroke="rgba(255,168,72,0.28)" stroke-width="1.2" />
+          <circle cx="184" cy="364" r="46" fill="url(#vaultMagma)" />
+          <!-- Modular Fractured Vault Cubes -->
+          {[
+            [142, 344], [182, 328], [218, 346], [166, 368], [204, 372],
+          ].map(([bx, by]) => (
+            <g>
+              <polygon points={`${bx},${by} ${bx + 22},${by - 11} ${bx + 44},${by} ${bx + 22},${by + 11}`} fill="#24201e" stroke="rgba(255,184,92,0.38)" stroke-width="1" />
+              <polygon points={`${bx},${by} ${bx + 22},${by + 11} ${bx + 22},${by + 28} ${bx},${by + 17}`} fill="#181514" stroke="rgba(255,160,64,0.28)" stroke-width="0.9" />
+            </g>
+          ))}
+          <!-- Trace + (X) Barrier Ring -->
+          <line x1="358" y1="304" x2="298" y2="336" stroke="#ffb042" stroke-width="2.6" />
+          <line x1="274" y1="348" x2="246" y2="362" stroke="rgba(255,176,66,0.25)" stroke-width="1.5" stroke-dasharray="4 4" />
+          <circle cx="286" cy="342" r="16" fill="#140e08" stroke="#ffb042" stroke-width="2" />
+          <path d="M280,336 L292,348 M292,336 L280,348" stroke="#ffd78a" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+
+        <!-- ZONE 4 (BOTTOM-RIGHT): 6 HUMAN OPERATOR FIGURES ON PEDESTALS (READ-ONLY REPORT) -->
+        <g class="ac-zone" data-ac-zone="3">
+          {[
+            [596, 368], [656, 338], [716, 308],
+            [648, 398], [708, 368], [768, 338],
+          ].map(([px, py]) => (
+            <g>
+              <polygon points={`${px},${py + 22} ${px + 28},${py + 8} ${px + 56},${py + 22} ${px + 28},${py + 36}`} fill="#17191e" stroke="rgba(85,214,194,0.36)" stroke-width="1" />
+              <path d={`M${px + 14},${py + 20} C${px + 14},${py + 4} ${px + 42},${py + 4} ${px + 42},${py + 20} Z`} fill="#262932" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+              <circle cx={px + 28} cy={py - 4} r="9.5" fill="#2e323d" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
+            </g>
+          ))}
+          <!-- Allowed Diagnostic Report Trace + (✓) Gate -->
+          <line x1="514" y1="306" x2="612" y2="356" stroke="#55d6c2" stroke-width="2.6" />
+          <circle cx="566" cy="332" r="16" fill="#081917" stroke="#55d6c2" stroke-width="2" />
+          <path d="M559,332 L564,337 L574,326" fill="none" stroke="#6cf7e4" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+
+        <!-- CENTERPIECE: STEPPED PEDESTAL + WARM-AMBER FROSTED GLASS CONTAINMENT CUBE + 10-RAY STARBURST -->
+        <g>
+          <!-- Outer & Inner Stepped Black Pedestal -->
+          <polygon points="435,364 555,304 435,244 315,304" fill="#171514" stroke="rgba(255,186,92,0.42)" stroke-width="1.5" />
+          <polygon points="315,304 435,364 435,380 315,320" fill="#0e0d0c" stroke="rgba(255,176,66,0.3)" stroke-width="1.2" />
+          <polygon points="555,304 435,364 435,380 555,320" fill="#12100f" stroke="rgba(255,176,66,0.35)" stroke-width="1.2" />
+
+          <polygon points="435,346 530,298 435,250 340,298" fill="#211b15" stroke="rgba(255,196,112,0.58)" stroke-width="1.5" />
+          <polygon points="340,298 435,346 435,358 340,310" fill="#14110e" stroke="rgba(255,186,92,0.4)" stroke-width="1.2" />
+          <polygon points="530,298 435,346 435,358 530,310" fill="#181410" stroke="rgba(255,186,92,0.45)" stroke-width="1.2" />
+
+          <!-- Back Edges of Frosted Cube -->
+          <line x1="435" y1="98" x2="435" y2="232" stroke="rgba(255,214,150,0.25)" stroke-width="1.2" />
+
+          <!-- GLOWING 10-RAY GOLDEN AI STARBURST INSIDE CUBE (exact user-ref-03.jpg!) -->
+          <g class="ac-star" transform="translate(435, 224)">
+            {[0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map((deg, idx) => (
+              <line
+                x1="0"
+                y1="0"
+                x2={Math.cos((deg * Math.PI) / 180) * (idx % 2 === 0 ? 48 : 38)}
+                y2={Math.sin((deg * Math.PI) / 180) * (idx % 2 === 0 ? 48 : 38)}
+                stroke="#ffd88a"
+                stroke-width="9"
+                stroke-linecap="round"
+              />
+            ))}
+            <circle cx="0" cy="0" r="14" fill="#fff0c2" />
+          </g>
+
+          <!-- Translucent Frosted Glass Cube Faces -->
+          <polygon points="358,140 435,178 435,326 358,288" fill="url(#frostedLeft)" stroke="#ffd694" stroke-width="1.8" />
+          <polygon points="512,140 435,178 435,326 512,288" fill="url(#frostedRight)" stroke="#ffc470" stroke-width="1.8" />
+          <polygon points="435,102 512,140 435,178 358,140" fill="url(#frostedTop)" stroke="#ffe5b4" stroke-width="2" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Interactive Containment Gate Inspector -->
+    <div class="ac-inspector" aria-live="polite">
+      <div class="aci-pills" role="tablist">
+        {T.gates.map((g, gi) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={["aci-pill mono", { on: gi === 0, allow: g.tone === "allow" }]}
+            data-ac-btn={gi}
+            aria-selected={gi === 0 ? "true" : "false"}
+          >
+            {gi < 3 ? `✕ 0${gi + 1}` : "✓ 04"}
+          </button>
+        ))}
+      </div>
+
+      <span class="mono aci-badge block" data-ac-badge>{T.gates[0].badge}</span>
+      <h4 data-ac-target>{T.gates[0].target}</h4>
+      <p data-ac-desc>{T.gates[0].desc}</p>
+
+      <div class="aci-stats mono" dir="ltr">
+        <div><b>54</b><span>Outage Reports</span></div>
+        <div><b>31/54</b><span>High-Conf Solved</span></div>
+        <div><b>0</b><span>AI Commands</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-amber-cube]").forEach((root) => {
+    const gates = JSON.parse(root.dataset.gates || "[]");
+    const zones = [...root.querySelectorAll<SVGGElement>("[data-ac-zone]")];
+    const btns = [...root.querySelectorAll<HTMLButtonElement>("[data-ac-btn]")];
+    const badge = root.querySelector<HTMLElement>("[data-ac-badge]");
+    const target = root.querySelector<HTMLElement>("[data-ac-target]");
+    const desc = root.querySelector<HTMLElement>("[data-ac-desc]");
+
+    function select(idx: number) {
+      const g = gates[idx];
+      if (!g) return;
+      zones.forEach((z, i) => z.classList.toggle("hot", i === idx));
+      btns.forEach((b, i) => {
+        b.classList.toggle("on", i === idx);
+        b.setAttribute("aria-selected", String(i === idx));
+      });
+      if (badge) {
+        badge.textContent = g.badge;
+        badge.className = `mono aci-badge ${g.tone}`;
+      }
+      if (target) target.textContent = g.target;
+      if (desc) desc.textContent = g.desc;
+    }
+
+    zones.forEach((z) => {
+      z.style.cursor = "pointer";
+      z.addEventListener("click", () => select(Number(z.dataset.acZone || 0)));
+    });
+    btns.forEach((b) => b.addEventListener("click", () => select(Number(b.dataset.acBtn || 0))));
+    select(0);
+  });
+</script>
+
+<style>
+  .ac-wrap {
+    padding: clamp(22px, 3vw, 34px);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 176, 66, 0.24);
+    background: #070709;
+    box-shadow: 0 36px 80px -28px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 196, 112, 0.08);
+    display: grid;
+    gap: 20px;
+    scroll-margin-top: 72px;
+  }
+  .ac-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 24px;
+  }
+  .ac-kick { font-size: 11px; letter-spacing: 0.14em; color: #ffb042; margin: 0 0 5px; }
+  :root[lang="ar"] .ac-kick { font-family: var(--f-body); letter-spacing: 0; font-size: 13px; }
+  .ac-head h3 { margin: 0 0 6px; font-size: clamp(24px, 2.8vw, 34px); color: #f7f8fa; letter-spacing: -0.03em; }
+  .ac-sub { margin: 0; max-width: 60ch; font-size: 14px; line-height: 1.55; color: #9ea9ba; }
+
+  .ac-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 176, 66, 0.45);
+    background: rgba(255, 176, 66, 0.12);
+    color: #ffd085;
+    font-size: 12px;
+    text-decoration: none;
+    transition: all .16s var(--ease);
+  }
+  :root[lang="ar"] .ac-cta { font-family: var(--f-body); font-size: 13px; }
+  .ac-cta:hover { background: #ffb042; color: #0b0702; font-weight: 600; }
+
+  .ac-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+  }
+  .ac-stage {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 184, 92, 0.18);
+    background: #070709;
+  }
+  .ac-svg { width: 100%; height: auto; display: block; }
+  .ac-zone { opacity: 0.68; transition: opacity .2s var(--ease), filter .2s var(--ease); }
+  .ac-zone:hover, .ac-zone.hot { opacity: 1; filter: drop-shadow(0 0 12px rgba(255, 176, 66, 0.35)); }
+
+  @keyframes starBreathe {
+    0%, 100% { filter: drop-shadow(0 0 14px rgba(255, 176, 66, 0.65)); opacity: 0.92; }
+    50% { filter: drop-shadow(0 0 26px rgba(255, 200, 110, 0.95)); opacity: 1; }
+  }
+  @keyframes dropFall {
+    0% { transform: translateY(-6px); opacity: 0.2; }
+    50% { opacity: 1; }
+    100% { transform: translateY(18px); opacity: 0.1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ac-star { animation: starBreathe 3.2s ease-in-out infinite; }
+    .ac-drop { animation: dropFall 2.2s linear infinite; }
+  }
+
+  .ac-inspector {
+    padding: 22px;
+    border-radius: 14px;
+    background: #0e0e12;
+    border: 1px solid rgba(255, 184, 92, 0.22);
+    display: grid;
+    gap: 13px;
+  }
+  .aci-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .aci-pill {
+    all: unset;
+    cursor: pointer;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    border: 1px solid #27252b;
+    background: #141318;
+    color: #9da6b5;
+  }
+  .aci-pill.on { border-color: #ffb042; color: #ffd78a; background: rgba(255, 176, 66, 0.15); }
+  .aci-pill.allow.on { border-color: #55d6c2; color: #6cf7e4; background: rgba(85, 214, 194, 0.15); }
+
+  .aci-badge {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .aci-badge.block { background: rgba(255, 176, 66, 0.16); color: #ffc870; border: 1px solid rgba(255, 176, 66, 0.45); }
+  .aci-badge.allow { background: rgba(85, 214, 194, 0.16); color: #55d6c2; border: 1px solid rgba(85, 214, 194, 0.45); }
+  :root[lang="ar"] .aci-badge { font-family: var(--f-body); font-size: 12px; }
+
+  .ac-inspector h4 { margin: 0; font-size: 19px; color: #f7f8fa; line-height: 1.3; }
+  .ac-inspector p { margin: 0; font-size: 14px; line-height: 1.6; color: #a7b1c2; }
+
+  .aci-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #222028;
+  }
+  .aci-stats > div { display: grid; gap: 2px; }
+  .aci-stats b { font-size: 18px; color: #ffd085; }
+  .aci-stats span { font-size: 10.5px; color: #828d9e; }
+
+  @media (max-width: 940px) {
+    .ac-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (pointer: coarse) {
+    .aci-pill, .ac-cta { min-height: 44px; display: inline-flex; align-items: center; }
+  }
+</style>

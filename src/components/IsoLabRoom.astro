@@ -1,0 +1,432 @@
+---
+// Interactive Isometric 3D Personal Engineering Lab Cutaway (recreating user-ref-01.jpg!).
+// Features clickable stations: Dual Glass-Front Server Rack (Cyan + Amber), Left Embedded CAD & Scope Desk,
+// Right AI Terminal & Warm Lamp Desk, and Floor Edge Bus + [ ⚡ Simulate Incident ] live state toggle.
+import { path } from "../content/site.js";
+const { lang = "en" } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const href = (p: string) => base + path(lang, p);
+
+const T = {
+  en: {
+    kick: "DIGITAL TWIN · PERSONAL ENGINEERING LAB",
+    title: "Inside the Wolfenbüttel Engineering Lab.",
+    sub: "Click any station inside the isometric lab—or inject a live fault—to inspect how the CAN FD bench, 15-container server cabinet, and AI diagnostic terminal work together.",
+    simOff: "⚡ Simulate Paperless HTTP 400",
+    simOn: "✓ Restore Nominal State",
+    openLink: "Open full case study",
+    stations: [
+      {
+        id: "rack",
+        tag: "01 · DUAL GLASS SERVER CABINET",
+        title: "Zero-Trust Linux & 3-2-1 Encrypted Vaults",
+        metric: "99.99% Uptime · 1.8 / 4.0 GB RAM",
+        desc: "15 memory-capped Docker & systemd workloads behind Tailscale & Cloudflare Access (0 open router ports), paired with nightly encrypted restic snapshots verified by 3/3 restore drills.",
+        faultDesc: "FAULT CONTAINED: Paperless HTTP 400 isolated inside single cgroup; 14 / 15 sibling containers, DNS, and Vaultwarden remain 100% online.",
+        href: href("/projects/moutaz-home/"),
+      },
+      {
+        id: "cad",
+        tag: "02 · EMBEDDED & CAN FD BENCH",
+        title: "ISO 16845-1 Silicon & Oscilloscope Desk",
+        metric: "1,000 FD Frames · 2–8 Mbit/s BRS",
+        desc: "Hardware bring-up discipline from C&S group GmbH: Bosch M_CAN register verification, transmitter delay compensation (TDCO), and bit-exact C99/JS protocol decoders.",
+        faultDesc: "BUS NOMINAL: Hardware bench & protocol analyzers operate deterministically with zero external cloud dependency.",
+        href: href("/projects/can-tools/"),
+      },
+      {
+        id: "ops",
+        tag: "03 · AI DIAGNOSTIC & RAG CONSOLE",
+        title: "diag-agent & Cross-Lingual RAG Terminal",
+        metric: "0.95 Recall@5 · 0 AI Commands Run",
+        desc: "Unprivileged diagnostic terminal receives host-redacted logs after a 2-minute anti-flap check and outputs structured root-cause JSON under an atomic $20/mo SQLite cap.",
+        faultDesc: "DIAG-AGENT ACTIVE: Collector stripped sk_live_* secrets locally -> AI pinpointed Django DisallowedHost ('paperless.home') -> 0 shell tools exposed.",
+        href: href("/projects/diag-agent/"),
+      },
+    ],
+  },
+  de: {
+    kick: "DIGITALER ZWILLING · ENGINEERING-LABOR",
+    title: "Blick in das Wolfenbütteler Systemlabor.",
+    sub: "Station im isometrischen Labor anklicken oder einen Ausfall simulieren, um das Zusammenspiel aus CAN-FD-Messplatz, Server-Schrank und KI-Diagnose zu prüfen.",
+    simOff: "⚡ Paperless-HTTP-400 simulieren",
+    simOn: "✓ Normalbetrieb wiederherstellen",
+    openLink: "Fallstudie öffnen",
+    stations: [
+      {
+        id: "rack",
+        tag: "01 · DOPPEL-SERVERSCHRANK",
+        title: "Zero-Trust-Linux & 3-2-1-Restic-Tresore",
+        metric: "99,99 % Uptime · 1,8 / 4,0 GB RAM",
+        desc: "15 speicherbegrenzte Container hinter Tailscale & Cloudflare Access (0 offene Router-Ports) mit monatlich getesteten Restic-Backups.",
+        faultDesc: "FEHLER ISOLIERT: Paperless HTTP 400 bleibt auf einen Container begrenzt; 14 / 15 Dienste laufen ungestört weiter.",
+        href: href("/projects/moutaz-home/"),
+      },
+      {
+        id: "cad",
+        tag: "02 · EMBEDDED- & CAN-FD-MESSPLATZ",
+        title: "ISO-16845-1-Silizium & Oszilloskop-Bank",
+        metric: "1.000 FD-Frames · 2–8 Mbit/s BRS",
+        desc: "Prüflabor-Präzision (C&S group): Bosch-M_CAN-Timing, TDCO-Auslegung und bitidentische C99/JS-Protokollwerkzeuge.",
+        faultDesc: "BUS STABIL: Deterministische Hardware-Analyse unabhängig vom Server-Workload.",
+        href: href("/projects/can-tools/"),
+      },
+      {
+        id: "ops",
+        tag: "03 · KI-DIAGNOSE & RAG-KONSOLE",
+        title: "diag-agent & Hybrid-RAG-Terminal",
+        metric: "0,95 Recall@5 · 0 KI-Befehle",
+        desc: "Isoliertes Diagnose-Terminal schwärzt Secrets lokal vor dem LLM-Aufruf und liefert präzise Ursachenberichte unter $20/Mo.-Limit.",
+        faultDesc: "DIAG-AGENT AKTIV: Secrets lokal geschwärzt -> DisallowedHost ('paperless.home') erkannt -> 0 Shell-Rechte.",
+        href: href("/projects/diag-agent/"),
+      },
+    ],
+  },
+  ar: {
+    kick: "التوأم الرقمي · المختبر الهندسي الشخصي",
+    title: "جولة تفاعلية داخل مختبر الأنظمة في فولفنبوتل.",
+    sub: "اضغط على أي ركن داخل المختبر ثلاثي الأبعاد أو شغّل محاكاة العطل لفحص تكامل طاولة CAN FD وخزانة الخادم ووحدة التشخيص الذكي.",
+    simOff: "⚡ محاكاة عطل Paperless 400",
+    simOn: "✓ استعادة الحالة الطبيعية",
+    openLink: "افتح دراسة الحالة",
+    stations: [
+      {
+        id: "rack",
+        tag: "01 · خزانة الخوادم الزجاجية المزدوجة",
+        title: "بنية Zero-Trust وخزائن التشفير 3-2-1",
+        metric: "توافر 99.99% · 1.8 / 4.0 GB RAM",
+        desc: "15 حاوية مضبوطة الذاكرة خلف Tailscale و Cloudflare Access بصفر منافذ عامة، مع نسخ احتياطي مشفّر مُختبر بالاستعادة.",
+        faultDesc: "تم عزل العطل: انحصر خطأ HTTP 400 في حاوية واحدة وبقيت 14 خدمة تعمل بكفاءة تامة.",
+        href: href("/projects/moutaz-home/"),
+      },
+      {
+        id: "cad",
+        tag: "02 · طاولة الأنظمة المدمجة و CAN FD",
+        title: "مختبر مطابقة ISO 16845-1 وراسم الإشارة",
+        metric: "1,000 إطار متطابق · 2–8 Mbit/s",
+        desc: "انضباط مختبرات السيارات في C&S group: ضبط سجلات M_CAN وتعويض TDCO ومُرمّزات C99/JS المتطابقة بتّاً ببت.",
+        faultDesc: "الناقل مستقر: أدوات القياس العتادية تعمل بحتمية تامة.",
+        href: href("/projects/can-tools/"),
+      },
+      {
+        id: "ops",
+        tag: "03 · محطة التشخيص الذكي و RAG",
+        title: "شاشة diag-agent والاسترجاع الهجين",
+        metric: "0.95 Recall@5 · 0 أوامر منفّذة",
+        desc: "تستقبل الشاشة السجلات بعد تنقية الأسرار محلياً وتصدر تشخيص JSON موثّق دون أي صلاحية تنفيذ وبسقف $20/شهر.",
+        faultDesc: "تشخيص فوري: حُذفت الأسرار محلياً ← رُصد خطأ DisallowedHost بدقة عالية ← 0 صلاحيات طرفية.",
+        href: href("/projects/diag-agent/"),
+      },
+    ],
+  },
+}[lang];
+---
+
+<div class="il-wrap" id="lab-twin" data-isolab data-stations={JSON.stringify(T.stations)} data-sim-off={T.simOff} data-sim-on={T.simOn}>
+  <div class="il-head">
+    <div>
+      <p class="il-kick mono">{T.kick}</p>
+      <h3>{T.title}</h3>
+      <p class="il-sub">{T.sub}</p>
+    </div>
+    <button type="button" class="il-sim mono" data-il-sim>{T.simOff}</button>
+  </div>
+
+  <div class="il-grid">
+    <!-- ISOMETRIC 3D PERSONAL ENGINEERING LAB ROOM CUTAWAY (user-ref-01.jpg!) -->
+    <div class="il-stage">
+      <svg viewBox="0 0 860 490" class="il-svg" dir="ltr" aria-label="Isometric Engineering Lab Cutaway">
+        <defs>
+          <radialGradient id="cyanRackGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#38f2d8" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#38f2d8" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="amberRackGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffb042" stop-opacity="0.42" />
+            <stop offset="100%" stop-color="#ffb042" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="lampWarmGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffe49e" stop-opacity="0.52" />
+            <stop offset="55%" stop-color="#ffb042" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#ffb042" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Isometric Cutaway Walls & Floor -->
+        <polygon points="430,38 780,210 430,458 80,286" fill="#131924" stroke="#283548" stroke-width="2" />
+        <!-- Left Back Wall -->
+        <polygon points="80,286 430,114 430,22 80,194" fill="#182130" stroke="#2d3d54" stroke-width="1.5" />
+        <!-- Right Back Wall -->
+        <polygon points="430,114 780,286 780,194 430,22" fill="#141c29" stroke="#2a394e" stroke-width="1.5" />
+        <!-- Subtle Isometric Floor Grid -->
+        <path d="M255,198 L605,372 M168,242 L518,415 M342,156 L692,328 M605,198 L255,372 M692,242 L342,415" stroke="rgba(148,168,196,0.06)" stroke-width="1" />
+
+        <!-- STATION 1 (CENTER): DUAL GLASS-FRONT SERVER CABINETS (Glowing Cyan + Amber like user-ref-01.jpg!) -->
+        <g class="il-zone hot" data-il-zone="0">
+          <!-- Cabinet Body -->
+          <polygon points="430,68 566,136 566,294 430,226" fill="#0d131c" stroke="#394b63" stroke-width="1.8" />
+          <polygon points="376,95 430,68 430,226 376,253" fill="#121a26" stroke="#394b63" stroke-width="1.6" />
+          <polygon points="376,95 430,68 566,136 512,163" fill="#1c2738" stroke="#4d6280" stroke-width="1.5" />
+          <!-- Left Glass Bay (Glowing Signal Cyan #38f2d8) -->
+          <ellipse cx="442" cy="198" rx="52" ry="68" fill="url(#cyanRackGlow)" />
+          <polygon points="436,102 492,130 492,262 436,234" fill="rgba(16,48,54,0.68)" stroke="#38f2d8" stroke-width="1.5" />
+          <!-- Server Blades inside Left Bay -->
+          <line x1="444" y1="128" x2="484" y2="148" stroke="#38f2d8" stroke-width="2.4" />
+          <line x1="444" y1="152" x2="484" y2="172" stroke="#38f2d8" stroke-width="2.4" />
+          <line x1="444" y1="176" x2="484" y2="196" stroke="#7ab6ff" stroke-width="2.4" />
+          <line x1="444" y1="200" x2="484" y2="220" stroke="#38f2d8" stroke-width="2.4" />
+
+          <!-- Right Glass Bay (Glowing Warm Amber #ffb042) -->
+          <ellipse cx="524" cy="232" rx="52" ry="68" fill="url(#amberRackGlow)" />
+          <polygon points="502,135 558,163 558,295 502,267" fill="rgba(52,34,14,0.68)" stroke="#ffb042" stroke-width="1.5" class="il-fault-bay" />
+          <line x1="510" y1="162" x2="550" y2="182" stroke="#ffb042" stroke-width="2.4" />
+          <line x1="510" y1="186" x2="550" y2="206" stroke="#ffb042" stroke-width="2.4" />
+          <line x1="510" y1="210" x2="550" y2="230" stroke="#38f2d8" stroke-width="2.4" />
+          <line x1="510" y1="234" x2="550" y2="254" stroke="#ffb042" stroke-width="2.4" />
+          <text x="478" y="60" text-anchor="middle" fill="#55d6c2" font-family="IBM Plex Mono, monospace" font-size="10.5">01 · SERVER RACK (15 SVCS)</text>
+        </g>
+
+        <!-- STATION 2 (LEFT): WARM WOOD DESK + GLOWING CYAN CAD/WAVEFORM MONITOR + BENCH SCOPE -->
+        <g class="il-zone" data-il-zone="1">
+          <!-- Warm Wood Desk Surface -->
+          <polygon points="122,262 292,177 346,204 176,289" fill="#8b5a33" stroke="#b97d4b" stroke-width="1.4" />
+          <polygon points="122,262 176,289 176,352 122,325" fill="#4f331d" stroke="#734b2b" stroke-width="1.2" />
+          <polygon points="346,204 176,289 176,352 346,267" fill="#2c1d12" opacity="0.65" />
+          <!-- Under-Desk Oscilloscope & Power Supply -->
+          <polygon points="212,298 268,270 294,283 238,311" fill="#1e2736" stroke="#64a8ff" stroke-width="1.2" />
+          <polygon points="212,298 238,311 238,348 212,335" fill="#141b26" stroke="#475b78" stroke-width="1.1" />
+          <circle cx="225" cy="322" r="3" fill="#ffb042" />
+          <circle cx="233" cy="327" r="3" fill="#38f2d8" />
+          <!-- Ultrawide Glowing Cyan Schematic Monitor (exact user-ref-01.jpg!) -->
+          <polygon points="145,152 268,90 268,176 145,238" fill="#092428" stroke="#55d6c2" stroke-width="2" />
+          <!-- Animated CAD / CAN FD Waveform on Screen -->
+          <rect x="158" y="148" width="38" height="24" transform="skewY(-26.5)" fill="none" stroke="#55d6c2" stroke-width="1.2" />
+          <path d="M156,208 L174,199 L174,185 L190,177 L190,191 L212,180 L212,166 L228,158 L228,172 L256,158" fill="none" stroke="#6cf7e4" stroke-width="2" />
+          <!-- Keyboard -->
+          <polygon points="186,254 258,218 274,226 202,262" fill="#1b2432" stroke="#55d6c2" stroke-width="0.9" />
+          <text x="206" y="84" text-anchor="middle" fill="#64a8ff" font-family="IBM Plex Mono, monospace" font-size="10.5">02 · CAN FD &amp; SILICON BENCH</text>
+        </g>
+
+        <!-- STATION 3 (RIGHT): AI TERMINAL MONITOR + WARM GOLDEN DESK LAMP (user-ref-01.jpg!) -->
+        <g class="il-zone" data-il-zone="2">
+          <!-- Warm Wood Right Desk -->
+          <polygon points="580,262 634,235 756,296 702,323" fill="#8b5a33" stroke="#b97d4b" stroke-width="1.4" />
+          <polygon points="702,323 756,296 756,362 702,389" fill="#4f331d" stroke="#734b2b" stroke-width="1.2" />
+          <!-- Terminal Code Monitor -->
+          <polygon points="628,162 722,209 722,276 628,229" fill="#0b1822" stroke="#7ab6ff" stroke-width="1.8" class="il-ops-screen" />
+          <line x1="638" y1="182" x2="692" y2="209" stroke="#55d6c2" stroke-width="2" />
+          <line x1="638" y1="194" x2="708" y2="229" stroke="#9ec5ff" stroke-width="1.6" />
+          <line x1="638" y1="206" x2="684" y2="229" stroke="#ffb042" stroke-width="1.8" />
+          <line x1="638" y1="218" x2="704" y2="251" stroke="#55d6c2" stroke-width="1.6" />
+          <!-- Warm Glowing Desk Lamp -->
+          <circle cx="734" cy="264" r="54" fill="url(#lampWarmGlow)" />
+          <line x1="734" y1="268" x2="734" y2="302" stroke="#cbd5e1" stroke-width="2.5" />
+          <polygon points="720,270 748,270 740,246 728,246" fill="#fff2c6" stroke="#ffb042" stroke-width="1.2" />
+          <text x="682" y="152" text-anchor="middle" fill="#ffb042" font-family="IBM Plex Mono, monospace" font-size="10.5">03 · AI &amp; DIAG-AGENT DESK</text>
+        </g>
+
+        <!-- Foreground Edge Node + Animated Floor Cable Telemetry Pulses -->
+        <polygon points="412,354 466,327 506,347 452,374" fill="#172130" stroke="#55d6c2" stroke-width="1.4" />
+        <polygon points="412,354 452,374 452,408 412,388" fill="#0e1520" stroke="#384c66" stroke-width="1.2" />
+        <circle cx="432" cy="382" r="3.5" fill="#55d6c2" />
+        <circle cx="442" cy="387" r="3.5" fill="#ffb042" />
+
+        <!-- Floor Signal Cables with Animated Glowing Pulses -->
+        <path d="M265,316 C320,348 368,364 418,368" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 4" class="il-cable" />
+        <path d="M466,262 C458,298 452,322 452,348" fill="none" stroke="#55d6c2" stroke-width="2" stroke-dasharray="5 4" class="il-cable" />
+        <path d="M492,362 C554,358 608,338 656,312" fill="none" stroke="#ffb042" stroke-width="1.8" stroke-dasharray="5 4" class="il-cable" />
+      </svg>
+    </div>
+
+    <!-- Active Station Inspector Card -->
+    <div class="il-card" aria-live="polite">
+      <span class="mono ilc-tag" data-il-tag>{T.stations[0].tag}</span>
+      <h4 data-il-title>{T.stations[0].title}</h4>
+      <div class="mono ilc-met" dir="ltr" data-il-met>{T.stations[0].metric}</div>
+      <p class="ilc-desc" data-il-desc>{T.stations[0].desc}</p>
+
+      <div class="ilc-tabs" role="tablist">
+        {T.stations.map((st, idx) => (
+          <button type="button" role="tab" class:list={["ilc-tab mono", { on: idx === 0 }]} data-il-btn={idx} aria-selected={idx === 0 ? "true" : "false"}>
+            0{idx + 1}
+          </button>
+        ))}
+      </div>
+
+      <a class="arrow-link ilc-link" data-il-href href={T.stations[0].href}>{T.openLink} <span class="flip" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-isolab]").forEach((root) => {
+    const stations = JSON.parse(root.dataset.stations || "[]");
+    const simOff = root.dataset.simOff || "Simulate";
+    const simOn = root.dataset.simOn || "Restore";
+    const zones = [...root.querySelectorAll<SVGGElement>("[data-il-zone]")];
+    const btns = [...root.querySelectorAll<HTMLButtonElement>("[data-il-btn]")];
+    const simBtn = root.querySelector<HTMLButtonElement>("[data-il-sim]");
+
+    const elTag = root.querySelector<HTMLElement>("[data-il-tag]");
+    const elTitle = root.querySelector<HTMLElement>("[data-il-title]");
+    const elMet = root.querySelector<HTMLElement>("[data-il-met]");
+    const elDesc = root.querySelector<HTMLElement>("[data-il-desc]");
+    const elHref = root.querySelector<HTMLAnchorElement>("[data-il-href]");
+
+    let activeIdx = 0;
+    let fault = false;
+
+    function render() {
+      const st = stations[activeIdx];
+      if (!st) return;
+      root.classList.toggle("is-fault", fault);
+      zones.forEach((z, i) => z.classList.toggle("hot", i === activeIdx));
+      btns.forEach((b, i) => {
+        b.classList.toggle("on", i === activeIdx);
+        b.setAttribute("aria-selected", String(i === activeIdx));
+      });
+      if (elTag) elTag.textContent = st.tag;
+      if (elTitle) elTitle.textContent = st.title;
+      if (elMet) elMet.textContent = st.metric;
+      if (elDesc) elDesc.textContent = fault ? st.faultDesc : st.desc;
+      if (elHref) elHref.href = st.href;
+      if (simBtn) {
+        simBtn.textContent = fault ? simOn : simOff;
+        simBtn.classList.toggle("on", fault);
+      }
+    }
+
+    zones.forEach((z) => {
+      z.style.cursor = "pointer";
+      z.addEventListener("click", () => {
+        activeIdx = Number(z.dataset.ilZone || 0);
+        render();
+      });
+    });
+    btns.forEach((b) => {
+      b.addEventListener("click", () => {
+        activeIdx = Number(b.dataset.ilBtn || 0);
+        render();
+      });
+    });
+    simBtn?.addEventListener("click", () => {
+      fault = !fault;
+      if (fault) activeIdx = 2; // Focus AI & diag-agent desk during fault!
+      render();
+    });
+    render();
+  });
+</script>
+
+<style>
+  .il-wrap {
+    padding: clamp(22px, 3vw, 34px);
+    border-radius: 18px;
+    border: 1px solid #1c2a3f;
+    background: #070b12;
+    box-shadow: var(--shadow-instrument);
+    display: grid;
+    gap: 20px;
+    scroll-margin-top: 72px;
+  }
+  .il-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px 24px;
+  }
+  .il-kick { font-size: 11px; letter-spacing: 0.12em; color: #55d6c2; margin: 0 0 4px; }
+  :root[lang="ar"] .il-kick { font-family: var(--f-body); letter-spacing: 0; font-size: 12.5px; }
+  .il-head h3 { font-size: clamp(22px, 2.4vw, 30px); margin: 0 0 6px; color: #f4f7fb; letter-spacing: -0.025em; }
+  .il-sub { margin: 0; max-width: 58ch; font-size: 14px; line-height: 1.55; color: #93a4bc; }
+
+  .il-sim {
+    all: unset;
+    cursor: pointer;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid rgba(255, 176, 66, 0.48);
+    background: rgba(255, 176, 66, 0.12);
+    color: #ffc266;
+    transition: all .16s var(--ease);
+  }
+  :root[lang="ar"] .il-sim { font-family: var(--f-body); font-size: 13px; }
+  .il-sim:hover, .il-sim.on {
+    background: #ffb042;
+    color: #090602;
+    font-weight: 600;
+  }
+
+  .il-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+  }
+  .il-stage {
+    border-radius: 14px;
+    background: radial-gradient(60% 60% at 50% 48%, #121a28 0%, #05080e 100%);
+    border: 1px solid #19263a;
+    overflow: hidden;
+  }
+  .il-svg { width: 100%; height: auto; display: block; }
+  .il-zone { opacity: 0.78; transition: opacity .2s var(--ease), filter .2s var(--ease); }
+  .il-zone:hover, .il-zone.hot { opacity: 1; filter: drop-shadow(0 0 12px rgba(85, 214, 194, 0.22)); }
+
+  .il-cable { animation: cableFlow 1.6s linear infinite; }
+  @keyframes cableFlow {
+    from { stroke-dashoffset: 18; }
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .il-cable { animation: none; } }
+
+  .il-wrap.is-fault .il-fault-bay { stroke: #ff6464; fill: rgba(96, 20, 24, 0.75); }
+  .il-wrap.is-fault .il-ops-screen { stroke: #ffb042; }
+
+  .il-card {
+    padding: 22px;
+    border-radius: 14px;
+    background: #0b111c;
+    border: 1px solid #1b2940;
+    display: grid;
+    gap: 12px;
+  }
+  .il-wrap.is-fault .il-card { border-color: rgba(255, 176, 66, 0.55); }
+  .ilc-tag { font-size: 10.5px; letter-spacing: 0.08em; color: #55d6c2; }
+  :root[lang="ar"] .ilc-tag { font-family: var(--f-body); letter-spacing: 0; font-size: 12px; }
+  .il-card h4 { margin: 0; font-size: 20px; color: #f4f7fb; line-height: 1.25; }
+  .ilc-met {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(85, 214, 194, 0.12);
+    border: 1px solid rgba(85, 214, 194, 0.36);
+    color: #55d6c2;
+    font-size: 12px;
+  }
+  .ilc-desc { margin: 0; font-size: 14px; line-height: 1.6; color: #a3b4cc; }
+  .il-wrap.is-fault .ilc-desc { color: #ffd494; }
+
+  .ilc-tabs { display: flex; gap: 6px; padding-top: 4px; }
+  .ilc-tab {
+    all: unset;
+    cursor: pointer;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    background: #070b12;
+    border: 1px solid #1d2c44;
+    color: #8296b2;
+  }
+  .ilc-tab.on { border-color: #55d6c2; color: #ffffff; background: rgba(85, 214, 194, 0.14); }
+  .ilc-link { justify-self: start; margin-top: 4px; color: #55d6c2; }
+
+  @media (max-width: 940px) {
+    .il-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (pointer: coarse) {
+    .il-sim, .ilc-tab { min-height: 44px; display: inline-flex; align-items: center; }
+  }
+</style>

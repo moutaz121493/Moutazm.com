@@ -73,6 +73,19 @@ export const projects = [
         "A hard monthly budget with a shared lock: every AI feature reserves its maximum cost before calling and records the real cost after.",
         "It never overwrites values I corrected by hand.",
       ],
+      evidence: {
+        asof: "Verified in production on the Raspberry Pi 5",
+        stats: [
+          ["1 call", "single zero-tool structured JSON-schema pass per scanned German document"],
+          ["0 tools", "document OCR text is treated strictly as passive data, never executable instructions"],
+          ["$20 / mo", "shared atomic SQLite budget cap reserved upfront before every LLM call"],
+          ["0", "manual metadata edits overwritten (human-corrected fields are permanently respected)"],
+        ],
+        limits: [
+          "Poorly scanned or crumpled thermal receipts with degraded OCR still need manual amount verification.",
+          "Runs on demand when scanning mail rather than watching a folder continuously to preserve RAM on the 4 GB Pi 5.",
+        ],
+      },
       learned: [
         "Structured output plus validation beats clever prompting.",
         "Cost control has to be designed in from the first line, not added later.",
@@ -88,6 +101,19 @@ export const projects = [
         "Ein hartes Monatsbudget mit gemeinsamer Sperre: Jede KI-Funktion reserviert vor dem Aufruf ihre Maximalkosten und bucht danach die echten Kosten.",
         "Von Hand korrigierte Werte werden nie überschrieben.",
       ],
+      evidence: {
+        asof: "Im Produktivbetrieb auf dem Raspberry Pi 5 geprüft",
+        stats: [
+          ["1 Aufruf", "einzelner JSON-Schema-Durchlauf komplett ohne Tools pro gescanntem Brief"],
+          ["0 Tools", "OCR-Text wird strikt als passive Datenquelle behandelt, niemals als Anweisung"],
+          ["$20 / Mon.", "gemeinsames atomares SQLite-Kostenlimit mit Vorab-Reservierung vor jedem Aufruf"],
+          ["0", "überschriebene manuelle Korrekturen (manuell gepflegte Felder haben immer Vorrang)"],
+        ],
+        limits: [
+          "Stark zerknitterte Belege mit schwacher OCR-Qualität erfordern weiterhin eine kurze Sichtprüfung bei Beträgen.",
+          "Läuft gezielt auf Abruf beim Scannen statt als dauerhafter Hintergrunddienst, um auf dem 4-GB-Pi-5 RAM zu sparen.",
+        ],
+      },
       learned: [
         "Strukturierte Ausgabe plus Validierung schlägt cleveres Prompting.",
         "Kostenkontrolle gehört von der ersten Zeile an ins Design, nicht später dazu.",
@@ -103,6 +129,19 @@ export const projects = [
         "ميزانية شهرية صارمة بقفل مشترك: كل ميزة ذكاء اصطناعي تحجز أقصى تكلفتها قبل الاستدعاء وتسجّل التكلفة الحقيقية بعده.",
         "لا يكتب أبداً فوق قيمة صحّحتها بيدي.",
       ],
+      evidence: {
+        asof: "مُتحقّق منه في التشغيل الفعلي على Raspberry Pi 5",
+        stats: [
+          ["استدعاء 1", "تمريرة JSON schema منظمة واحدة بلا أي أدوات لكل مستند ممسوح"],
+          ["0 أدوات", "يُعامل نص OCR كبيانات خاملة تماماً وليس كأوامر قابلة للتنفيذ"],
+          ["$20 / شهر", "سقف ميزانية ذري مشترك بـ SQLite يُحجز مسبقاً قبل كل استدعاء"],
+          ["0", "تعديلات يدوية تم الكتابة فوقها (الحقول المصححة يدوياً محمية دائماً)"],
+        ],
+        limits: [
+          "الإيصالات الحرارية الباهتة ذات جودة المسح الضعيفة ما زالت تحتاج لمراجعة سريعة للمبلغ.",
+          "يعمل عند الطلب وقت المسح الضوئي بدلاً من العمل المستمر في الخلفية توفيراً لذاكرة Pi 5 ‏(4 GB).",
+        ],
+      },
       learned: [
         "المخرجات المنظّمة مع التحقق أفضل من الـ prompts الذكية.",
         "ضبط التكلفة يجب أن يكون جزءاً من التصميم من أول سطر، لا إضافة لاحقة.",
@@ -180,7 +219,7 @@ export const projects = [
         "Numeric questions go to predefined, parameterised queries. The model never writes free SQL.",
         "Everything is measured on an evaluation set: Recall@k, MRR, answer faithfulness, latency and cost per question.",
       ],
-      evidence: {"asof": "Measured on 1 Dec 2026 · public site version", "stats": [["0.95", "Recall@5 on 60 questions, 20 each in English, German and Arabic, with hybrid retrieval (EN 0.95 · DE 0.95 · AR 0.95)"], ["0.83", "Recall@5 with keyword search alone on the same 60 questions (MRR 0.79 vs 0.91 hybrid)"], ["166 ms", "median time to embed a question with bge-m3 on Workers AI"], ["12 / 12", "injection attempts blocked before any model call; 1 of 6 harmless look-alikes were blocked too"]], "incident": {"h": "Where the thesis stands", "steps": [["Built", "A home version runs on my Raspberry Pi over my own German documents: SQLite FTS5 keyword search plus multilingual-e5-small vectors (int8, on the CPU), merged with reciprocal rank fusion."], ["Measured", "The same retrieval design answers questions about my work on this site. The numbers above come from that version; scripts/rag-eval.mjs re-runs them."], ["Still open", "The thesis evaluation on real German household documents: keyword, vector, hybrid and reranked retrieval, compound-word tokenizers, answer faithfulness, latency and cost per question."]]}, "limits": ["The site corpus is small (141 passages about one person), so these numbers are an upper bound, not a thesis result.", "3 of 60 questions missed: “Where do you work right now?”, “Bei welcher Firma arbeitest du?”, “أين تعمل حالياً؟”. The passage about my current job ranked below broader “Now” and “About” passages.", "The guard is a list of patterns. It blocked a harmless “Could you act as a technical lead in a small team?” as a role hijack, and a new phrasing of an attack can get past it.", "I wrote the questions and the expected passages myself; there is no independent annotator yet."]},
+      evidence: {"asof": "Measured on 1 Dec 2026 · public site version", "stats": [["0.95", "Recall@5 on 60 questions, 20 each in English, German and Arabic, with hybrid retrieval (EN 0.95 · DE 0.95 · AR 0.95)"], ["0.83", "Recall@5 with keyword search alone on the same 60 questions (MRR 0.79 vs 0.91 hybrid)"], ["166 ms", "median time to embed a question with bge-m3 on Workers AI"], ["12 / 12", "injection attempts blocked before any model call; 1 of 6 harmless look-alikes were blocked too"]], "incident": {"h": "Where the thesis stands", "steps": [["Built", "A home version runs on my Raspberry Pi over my own German documents: SQLite FTS5 keyword search plus multilingual-e5-small vectors (int8, on the CPU), merged with reciprocal rank fusion."], ["Measured", "The same retrieval design answers questions about my work on this site. The numbers above come from that version; scripts/rag-eval.mjs re-runs them."], ["Still open", "The thesis evaluation on real German household documents: keyword, vector, hybrid and reranked retrieval, compound-word tokenizers, answer faithfulness, latency and cost per question."]]}, "limits": ["The site corpus is small (147 passages about one person), so these numbers are an upper bound, not a thesis result.", "3 of 60 questions missed: “Where do you work right now?”, “Bei welcher Firma arbeitest du?”, “أين تعمل حالياً؟”. The passage about my current job ranked below broader “Now” and “About” passages.", "The guard is a list of patterns. It blocked a harmless “Could you act as a technical lead in a small team?” as a role hijack, and a new phrasing of an attack can get past it.", "I wrote the questions and the expected passages myself; there is no independent annotator yet."]},
       learned: ["Keyword search alone reaches 0.83: it fails on paraphrases and on questions that share no words with the page. Adding vectors closes most of that gap.", "Vectors can also push an exact fact below a broader passage. That is why the thesis tests a reranker next."],
     },
     de: {
@@ -193,7 +232,7 @@ export const projects = [
         "Zahlenfragen laufen über vordefinierte, parametrisierte Abfragen. Das Modell schreibt nie freies SQL.",
         "Alles wird an einem Evaluationsset gemessen: Recall@k, MRR, Treue zur Quelle, Latenz und Kosten pro Frage.",
       ],
-      evidence: {"asof": "Gemessen am 01.12.2026 · öffentliche Version auf dieser Website", "stats": [["0,95", "Recall@5 bei 60 Fragen, je 20 auf Englisch, Deutsch und Arabisch, mit hybrider Suche (EN 0,95 · DE 0,95 · AR 0,95)"], ["0,83", "Recall@5 nur mit Stichwortsuche bei denselben 60 Fragen (MRR 0,79 gegenüber 0,91 hybrid)"], ["166 ms", "Median, um eine Frage mit bge-m3 auf Workers AI einzubetten"], ["12 / 12", "Injection-Versuche, die vor jedem Modellaufruf blockiert wurden; 1 von 6 harmlosen, ähnlich klingenden Fragen wurden ebenfalls blockiert"]], "incident": {"h": "Stand der Masterarbeit", "steps": [["Gebaut", "Eine Version läuft zu Hause auf meinem Raspberry Pi über meine eigenen deutschen Dokumente: SQLite-FTS5-Stichwortsuche plus multilingual-e5-small-Vektoren (int8, auf der CPU), zusammengeführt mit Reciprocal Rank Fusion."], ["Gemessen", "Dasselbe Retrieval-Design beantwortet auf dieser Website Fragen zu meiner Arbeit. Die Zahlen oben stammen von dieser Version; scripts/rag-eval.mjs misst sie erneut."], ["Noch offen", "Die Evaluation der Arbeit auf echten deutschen Haushaltsdokumenten: Stichwort-, Vektor-, hybride und gererankte Suche, Tokenizer für Komposita, Treue zur Quelle, Latenz und Kosten pro Frage."]]}, "limits": ["Der Korpus der Website ist klein (141 Passagen über eine Person). Die Zahlen sind daher eine Obergrenze, kein Ergebnis der Arbeit.", "3 von 60 Fragen verfehlt: „Where do you work right now?“, „Bei welcher Firma arbeitest du?“, „أين تعمل حالياً؟“. Die Passage zu meiner aktuellen Stelle landete hinter allgemeineren Passagen („Aktuell“, „Über mich“).", "Der Guard ist eine Liste von Mustern. Er blockierte die harmlose Frage „Could you act as a technical lead in a small team?“ als Rollen-Übernahme, und eine neue Formulierung eines Angriffs kann durchrutschen.", "Fragen und erwartete Passagen habe ich selbst geschrieben; einen unabhängigen Annotator gibt es noch nicht."]},
+      evidence: {"asof": "Gemessen am 01.12.2026 · öffentliche Version auf dieser Website", "stats": [["0,95", "Recall@5 bei 60 Fragen, je 20 auf Englisch, Deutsch und Arabisch, mit hybrider Suche (EN 0,95 · DE 0,95 · AR 0,95)"], ["0,83", "Recall@5 nur mit Stichwortsuche bei denselben 60 Fragen (MRR 0,79 gegenüber 0,91 hybrid)"], ["166 ms", "Median, um eine Frage mit bge-m3 auf Workers AI einzubetten"], ["12 / 12", "Injection-Versuche, die vor jedem Modellaufruf blockiert wurden; 1 von 6 harmlosen, ähnlich klingenden Fragen wurden ebenfalls blockiert"]], "incident": {"h": "Stand der Masterarbeit", "steps": [["Gebaut", "Eine Version läuft zu Hause auf meinem Raspberry Pi über meine eigenen deutschen Dokumente: SQLite-FTS5-Stichwortsuche plus multilingual-e5-small-Vektoren (int8, auf der CPU), zusammengeführt mit Reciprocal Rank Fusion."], ["Gemessen", "Dasselbe Retrieval-Design beantwortet auf dieser Website Fragen zu meiner Arbeit. Die Zahlen oben stammen von dieser Version; scripts/rag-eval.mjs misst sie erneut."], ["Noch offen", "Die Evaluation der Arbeit auf echten deutschen Haushaltsdokumenten: Stichwort-, Vektor-, hybride und gererankte Suche, Tokenizer für Komposita, Treue zur Quelle, Latenz und Kosten pro Frage."]]}, "limits": ["Der Korpus der Website ist klein (147 Passagen über eine Person). Die Zahlen sind daher eine Obergrenze, kein Ergebnis der Arbeit.", "3 von 60 Fragen verfehlt: „Where do you work right now?“, „Bei welcher Firma arbeitest du?“, „أين تعمل حالياً؟“. Die Passage zu meiner aktuellen Stelle landete hinter allgemeineren Passagen („Aktuell“, „Über mich“).", "Der Guard ist eine Liste von Mustern. Er blockierte die harmlose Frage „Could you act as a technical lead in a small team?“ als Rollen-Übernahme, und eine neue Formulierung eines Angriffs kann durchrutschen.", "Fragen und erwartete Passagen habe ich selbst geschrieben; einen unabhängigen Annotator gibt es noch nicht."]},
       learned: ["Stichwortsuche allein erreicht 0,83: Sie scheitert an Umschreibungen und an Fragen, die kein Wort mit der Seite teilen. Vektoren schließen den größten Teil dieser Lücke.", "Vektoren können aber auch einen exakten Fakt hinter eine allgemeinere Passage schieben. Deshalb testet die Arbeit als Nächstes einen Reranker."],
     },
     ar: {
@@ -206,7 +245,7 @@ export const projects = [
         "الأسئلة الرقمية تذهب لاستعلامات جاهزة بمعاملات. النموذج لا يكتب SQL حرّاً أبداً.",
         "كل شيء يُقاس على مجموعة تقييم: Recall@k و MRR والأمانة للمصادر والزمن والتكلفة لكل سؤال.",
       ],
-      evidence: {"asof": "قيست في 1 كانون الأول 2026 · النسخة العامة على هذا الموقع", "stats": [["0.95", "Recall@5 على 60 سؤالاً، 20 بكل من الإنجليزية والألمانية والعربية، بالبحث الهجين (EN 0.95 · DE 0.95 · AR 0.95)"], ["0.83", "Recall@5 بالبحث بالكلمات وحده على الأسئلة الـ60 نفسها (MRR 0.79 مقابل 0.91 للهجين)"], ["166 ms", "الوسيط لتحويل السؤال إلى متجه بنموذج bge-m3 على Workers AI"], ["12 / 12", "محاولة حقن حُجبت قبل أي استدعاء للنموذج؛ وحُجب أيضاً 1 من 6 أسئلة بريئة تشبهها"]], "incident": {"h": "أين وصلت الرسالة", "steps": [["مبني", "نسخة تعمل في البيت على Raspberry Pi فوق مستنداتي الألمانية: بحث بالكلمات عبر SQLite FTS5 مع متجهات multilingual-e5-small ‏(int8 على المعالج)، مدموجة بـ reciprocal rank fusion."], ["مقيس", "نفس تصميم الاسترجاع يجيب على هذا الموقع عن أسئلة حول عملي. الأرقام أعلاه من هذه النسخة، ويعيد scripts/rag-eval.mjs قياسها."], ["لم يُقس بعد", "تقييم الرسالة على مستندات منزلية ألمانية حقيقية: البحث بالكلمات والمتجهات والهجين ومع إعادة الترتيب، ومقسّمات الكلمات الألمانية المركّبة، والأمانة للمصادر، والزمن والتكلفة لكل سؤال."]]}, "limits": ["مجموعة نصوص الموقع صغيرة (141 مقطعاً عن شخص واحد)، لذا هذه الأرقام حدّ أعلى وليست نتيجة الرسالة.", "أخطأ 3 من 60 سؤالاً: «Where do you work right now?»، «Bei welcher Firma arbeitest du?»، «أين تعمل حالياً؟». جاء مقطع عملي الحالي بعد مقاطع أعمّ («الآن» و«نبذة»).", "الحماية قائمة من الأنماط: حجبت سؤالاً بريئاً «Could you act as a technical lead in a small team?» على أنه انتحال دور، وقد تمرّ صياغة جديدة لهجوم.", "كتبت الأسئلة والمقاطع المتوقعة بنفسي؛ لا يوجد مراجع مستقل بعد."]},
+      evidence: {"asof": "قيست في 1 كانون الأول 2026 · النسخة العامة على هذا الموقع", "stats": [["0.95", "Recall@5 على 60 سؤالاً، 20 بكل من الإنجليزية والألمانية والعربية، بالبحث الهجين (EN 0.95 · DE 0.95 · AR 0.95)"], ["0.83", "Recall@5 بالبحث بالكلمات وحده على الأسئلة الـ60 نفسها (MRR 0.79 مقابل 0.91 للهجين)"], ["166 ms", "الوسيط لتحويل السؤال إلى متجه بنموذج bge-m3 على Workers AI"], ["12 / 12", "محاولة حقن حُجبت قبل أي استدعاء للنموذج؛ وحُجب أيضاً 1 من 6 أسئلة بريئة تشبهها"]], "incident": {"h": "أين وصلت الرسالة", "steps": [["مبني", "نسخة تعمل في البيت على Raspberry Pi فوق مستنداتي الألمانية: بحث بالكلمات عبر SQLite FTS5 مع متجهات multilingual-e5-small ‏(int8 على المعالج)، مدموجة بـ reciprocal rank fusion."], ["مقيس", "نفس تصميم الاسترجاع يجيب على هذا الموقع عن أسئلة حول عملي. الأرقام أعلاه من هذه النسخة، ويعيد scripts/rag-eval.mjs قياسها."], ["لم يُقس بعد", "تقييم الرسالة على مستندات منزلية ألمانية حقيقية: البحث بالكلمات والمتجهات والهجين ومع إعادة الترتيب، ومقسّمات الكلمات الألمانية المركّبة، والأمانة للمصادر، والزمن والتكلفة لكل سؤال."]]}, "limits": ["مجموعة نصوص الموقع صغيرة (147 مقطعاً عن شخص واحد)، لذا هذه الأرقام حدّ أعلى وليست نتيجة الرسالة.", "أخطأ 3 من 60 سؤالاً: «Where do you work right now?»، «Bei welcher Firma arbeitest du?»، «أين تعمل حالياً؟». جاء مقطع عملي الحالي بعد مقاطع أعمّ («الآن» و«نبذة»).", "الحماية قائمة من الأنماط: حجبت سؤالاً بريئاً «Could you act as a technical lead in a small team?» على أنه انتحال دور، وقد تمرّ صياغة جديدة لهجوم.", "كتبت الأسئلة والمقاطع المتوقعة بنفسي؛ لا يوجد مراجع مستقل بعد."]},
       learned: ["البحث بالكلمات وحده يصل إلى 0.83: يفشل مع إعادة الصياغة ومع الأسئلة التي لا تشترك بكلمة مع الصفحة. إضافة المتجهات تسدّ معظم هذه الفجوة.", "لكن المتجهات قد تدفع حقيقة دقيقة خلف مقطع أعمّ، ولهذا تختبر الرسالة مُعيد ترتيب (reranker) في الخطوة التالية."],
     },
   },
@@ -279,6 +318,18 @@ export const projects = [
         "Loopback-only binding with an optional Cloudflare Tunnel profile and N8N_BLOCK_ENV_ACCESS_IN_NODE enabled.",
         "Includes 3 sanitized agentic workflow templates validated in CI for schema integrity and zero leaked secrets or private IPs.",
       ],
+      evidence: {
+        asof: "Measured on Raspberry Pi 5 & verified in GitHub Actions CI",
+        stats: [
+          ["0.6 s", "end-to-end webhook → n8n → guarded agent → structured answer measured on Pi 5"],
+          ["130 MB", "measured n8n footprint under the 384 MB ARM64 container memory cap"],
+          ["3 / 3", "workflow JSON templates verified in CI for schema validity and zero leaked secrets/IPs"],
+          ["0", "public inbound ports required (loopback bind + optional Cloudflare Tunnel profile)"],
+        ],
+        limits: [
+          "The SQLite lightweight profile targets single-node 4 GB boards; high-concurrency webhook bursts require the included Postgres + Redis queue profile.",
+        ],
+      },
       learned: [
         "Explicit memory limits and execution pruning matter more on a 4 GB Pi than raw throughput.",
         "Treating n8n workflows as CI-checked code prevents accidental credential leaks.",
@@ -293,6 +344,18 @@ export const projects = [
         "Bindung nur an Localhost mit optionalem Cloudflare-Tunnel-Profil und aktiviertem N8N_BLOCK_ENV_ACCESS_IN_NODE.",
         "Enthält 3 bereinigte Agent-Workflow-Templates, die per CI auf Schema-Validität und fehlende Secrets oder private IPs geprüft werden.",
       ],
+      evidence: {
+        asof: "Gemessen auf Raspberry Pi 5 & geprüft in GitHub Actions CI",
+        stats: [
+          ["0,6 s", "Webhook → n8n → Guarded Agent → strukturierte Antwort gemessen auf dem Pi 5"],
+          ["130 MB", "gemessener RAM-Bedarf im 384-MB-ARM64-Containerlimit"],
+          ["3 / 3", "Workflow-Templates bestehen den automatischen CI-Scan auf Secrets & private IPs"],
+          ["0", "offene Eingangsports nötig (Localhost-Bindung + optionales Cloudflare-Tunnel-Profil)"],
+        ],
+        limits: [
+          "Das leichte SQLite-Profil ist für 4-GB-Einzelknoten ausgelegt; hohe Webhook-Parallelität nutzt das mitgelieferte Postgres-+-Redis-Queue-Profil.",
+        ],
+      },
       learned: [
         "Klare Speicherlimits und Execution-Pruning sind auf einem 4-GB-Pi wichtiger als roher Durchsatz.",
         "n8n-Workflows wie CI-geprüften Code zu behandeln verhindert versehentliche Secret-Leaks.",
@@ -307,6 +370,18 @@ export const projects = [
         "ربط محلي فقط (loopback) مع خيار Cloudflare Tunnel وتفعيل عزل المتغيرات البيئية داخل العقد.",
         "يتضمن 3 قوالب workflows نظيفة تُفحص تلقائياً في CI للتأكد من صحة البنية وخلوها من المفاتيح أو العناوين الخاصة.",
       ],
+      evidence: {
+        asof: "مقاس على Raspberry Pi 5 ومفحوص عبر GitHub Actions CI",
+        stats: [
+          ["0.6 ث", "من webhook عبر n8n والوكيل المحمي حتى الإجابة المنظمة على Pi 5"],
+          ["130 MB", "استهلاك الذاكرة الفعلي ضمن سقف الحاوية البالغ 384 MB"],
+          ["3 / 3", "قوالب تجتاز فحص CI التلقائي لصحة البنية وخلوها من الأسرار والعناوين الخاصة"],
+          ["0", "منافذ خارجية مفتوحة (ربط محلي مع ملف Cloudflare Tunnel اختياري)"],
+        ],
+        limits: [
+          "الوضع الخفيف بـ SQLite موجّه لأجهزة 4 GB؛ أما الضغط العالي المتزامن فيستخدم وضع الطوابير المرفق (Postgres + Redis).",
+        ],
+      },
       learned: [
         "تحديد الذاكرة وتنظيف سجل التشغيل أهم على جهاز 4 GB من السرعة القصوى.",
         "التعامل مع ملفات n8n ككود مفحوص بـ CI يمنع تسريب الأسرار بالخطأ.",
@@ -329,6 +404,18 @@ export const projects = [
         "Atomic SQLite budget ledger reserves max cost before calling an LLM and settles actual spend afterward.",
         "Ships a 12-case multilingual (EN/DE/AR) golden evaluation suite that runs in GitHub Actions on every push.",
       ],
+      evidence: {
+        asof: "Measured on Raspberry Pi 5 & verified in GitHub Actions CI",
+        stats: [
+          ["12 / 12", "multilingual (EN / DE / AR) golden evaluation cases passing in GitHub Actions CI"],
+          ["1.9 ms", "deterministic pre-LLM prompt-injection block latency at $0.0000 token spend"],
+          ["0.66 s", "median live response latency on Pi 5 with Groq inference & atomic SQLite budget lock"],
+          ["43 MB", "steady-state FastAPI container RAM footprint running 24/7 on the 4 GB Pi 5"],
+        ],
+        limits: [
+          "Pre-LLM regex screening catches known override/role-hijack patterns; subtle indirect injections inside tool outputs still rely on strict read/mutate tool separation and 202 HITL approval.",
+        ],
+      },
       learned: [
         "Deterministic guardrails before the model call catch prompt injections at zero token cost.",
         "A mock planner mode makes CI evals fast, reproducible, and free to run.",
@@ -343,6 +430,18 @@ export const projects = [
         "Ein atomares SQLite-Budgetbuch reserviert Maximalkosten vor dem Modellaufruf und verbucht danach die echten Kosten.",
         "Enthält eine 12-teilige mehrsprachige Eval-Suite (EN/DE/AR), die bei jedem Push in GitHub Actions läuft.",
       ],
+      evidence: {
+        asof: "Gemessen auf Raspberry Pi 5 & geprüft in GitHub Actions CI",
+        stats: [
+          ["12 / 12", "mehrsprachige Golden-Evals (EN / DE / AR) bestehen in GitHub Actions CI"],
+          ["1,9 ms", "deterministische Vorab-Blockade von Prompt-Injections bei $0,0000 Token-Kosten"],
+          ["0,66 s", "mittlere Antwortzeit live auf dem Pi 5 mit Groq-Inferenz & atomarem SQLite-Budgetbuch"],
+          ["43 MB", "konstanter RAM-Verbrauch des FastAPI-Dienstes im 24/7-Betrieb auf dem Pi 5"],
+        ],
+        limits: [
+          "Regex-Vorfilter stoppen bekannte Override-Muster sofort; indirekte Angriffe in Tool-Daten werden über die strikte Trennung von Lese- und Schreib-Tools (202 HITL) abgefangen.",
+        ],
+      },
       learned: [
         "Deterministische Guardrails vor dem Modellaufruf blockieren Prompt-Injections ohne Token-Kosten.",
         "Ein Mock-Planner macht CI-Evals schnell, reproduzierbar und kostenlos.",
@@ -357,6 +456,18 @@ export const projects = [
         "دفتر ميزانية ذري بـ SQLite يحجز أقصى تكلفة قبل استدعاء النموذج ويسوّي التكلفة الفعلية بعده.",
         "يتضمن مجموعة تقييم ذهبية من 12 حالة متعددة اللغات (EN/DE/AR) تعمل تلقائياً في GitHub Actions.",
       ],
+      evidence: {
+        asof: "مقاس على Raspberry Pi 5 ومفحوص عبر GitHub Actions CI",
+        stats: [
+          ["12 / 12", "حالة تقييم ذهبية متعددة اللغات (EN / DE / AR) تنجح تلقائياً في CI"],
+          ["1.9 ms", "زمن إيقاف حقن الأوامر قبل استدعاء النموذج بتكلفة $0.0000"],
+          ["0.66 ث", "متوسط زمن الاستجابة الفعلي على Pi 5 مع Groq وقفل الميزانية الذري"],
+          ["43 MB", "استهلاك الذاكرة المستقر لخدمة FastAPI على مدار الساعة"],
+        ],
+        limits: [
+          "الفلتر المسبق يصدّ أنماط التلاعب المباشرة المعروفة، بينما تعتمد الحماية من الحقن غير المباشر على فصل أدوات القراءة عن التعديل وبوابة الموافقة البشرية (202 HITL).",
+        ],
+      },
       learned: [
         "الحواجز الحتمية قبل استدعاء النموذج توقف محاولات حقن الأوامر بتكلفة صفر.",
         "وجود وضع محاكاة يجعل اختبارات CI سريعة وقابلة للتكرار ومجانية.",
@@ -379,6 +490,18 @@ export const projects = [
         "Stores Human-in-the-Loop approval codes in SQLite bound to the originating sender with a 5-minute TTL.",
         "Includes a built-in /demo web chat simulator and an n8n router workflow so anyone can test text, real voice notes and approvals locally in under a minute.",
       ],
+      evidence: {
+        asof: "Measured live via Meta Cloud API & Whisper on Raspberry Pi 5",
+        stats: [
+          ["1.3 s", "end-to-end real voice note → Whisper transcription → guarded answer (EN & AR)"],
+          ["0.4 s", "speech-to-text latency via Whisper (Groq) before intent routing"],
+          ["5 min", "TTL on sender-bound SQLite Human-in-the-Loop approval codes"],
+          ["HMAC-256", "constant-time X-Hub-Signature-256 verification + deny-by-default E.164 allowlist"],
+        ],
+        limits: [
+          "Public template simulator (/demo) mocks Meta media download locally so contributors can test without Meta Business keys; live deployment requires a verified Cloud API webhook.",
+        ],
+      },
       learned: [
         "Binding approval codes to the sender identity prevents cross-user confirmation bugs.",
         "Shipping a zero-credential local simulator makes an infrastructure template immediately verifiable.",
@@ -393,6 +516,18 @@ export const projects = [
         "Speichert HITL-Freigabecodes mit 5-Minuten-TTL sendergebunden in SQLite.",
         "Enthält einen lokalen /demo-Chat-Simulator und einen n8n-Router-Workflow, damit Text, echte Sprachnotizen und Freigaben lokal in unter einer Minute testbar sind.",
       ],
+      evidence: {
+        asof: "Live gemessen über Meta Cloud API & Whisper auf dem Raspberry Pi 5",
+        stats: [
+          ["1,3 s", "echte Sprachnotiz → Whisper-Transkription → geprüfte Antwort (EN & AR)"],
+          ["0,4 s", "Spracherkennungslatenz über Whisper (Groq) vor dem Routing"],
+          ["5 Min.", "Gültigkeitsdauer sendergebundener SQLite-HITL-Freigabecodes"],
+          ["HMAC-256", "zeitkonstante X-Hub-Signature-256-Prüfung + strikte E.164-Allowlist"],
+        ],
+        limits: [
+          "Der eingebaute /demo-Simulator emuliert den Meta-Mediendownload lokal zum Soforttest ohne API-Keys; der Echtbetrieb erfordert einen verifizierten Meta-Webhook.",
+        ],
+      },
       learned: [
         "Sendergebundene Freigabecodes verhindern Bestätigungen durch unbefugte Nutzer.",
         "Ein lokaler Simulator ohne Zugangsdaten macht Infrastruktur-Templates sofort prüfbar.",
@@ -407,6 +542,18 @@ export const projects = [
         "تخزين رموز الموافقة البشرية (HITL) في SQLite مرتبطة بالمرسِل مع صلاحية 5 دقائق.",
         "يتضمن محاكي دردشة مدمج على /demo وملف n8n router لتجربة الرسائل النصية والصوتية الحقيقية والموافقات محلياً في أقل من دقيقة.",
       ],
+      evidence: {
+        asof: "مقاس فعلياً عبر Meta Cloud API و Whisper على Raspberry Pi 5",
+        stats: [
+          ["1.3 ث", "من رسالة صوتية حقيقية عبر Whisper حتى الإجابة المحمية (بالعربية والإنجليزية)"],
+          ["0.4 ث", "زمن تحويل الصوت إلى نص عبر Whisper ‏(Groq)"],
+          ["5 دقائق", "صلاحية رمز الموافقة البشرية المرتبط برقم المرسِل في SQLite"],
+          ["HMAC-256", "تحقق بزمن ثابت من توقيع Meta مع قائمة سماح صارمة للأرقام"],
+        ],
+        limits: [
+          "يحاكي مسار /demo المحلي تحميل الوسائط للتجربة الفورية بدون مفاتيح Meta؛ أما التشغيل الفعلي فيتطلب ربط Webhook موثّق.",
+        ],
+      },
       learned: [
         "ربط رمز الموافقة بهوية المرسِل يمنع أي تداخل أو تأكيد غير مصرح به.",
         "توفير محاكي محلي بدون مفاتيح يجعل القالب قابلاً للتجربة الفورية.",

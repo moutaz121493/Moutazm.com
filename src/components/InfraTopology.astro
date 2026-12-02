@@ -1,0 +1,549 @@
+---
+// Interactive Homelab Topology, Dependency & RAM Budget Bench (moutaz-home).
+// 100% grounded in verified Pi 5 facts: 4.0 GB total RAM (1.8 GB active / 2.2 GB free across 15 containers),
+// 0 inbound router ports, 23 Uptime Kuma monitors (99.99% 30-day uptime across 238,718 checks), 3/3 restic restore drills.
+import uptime from "../content/uptime.json";
+import IsoLabRoom from "./IsoLabRoom.astro";
+
+const { lang = "en", compact = false } = Astro.props;
+const loc = lang === "de" ? "de-DE" : "en-US";
+const upPct = uptime.uptime.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const T = {
+  en: {
+    fig: "FIG. 02 — ZERO-TRUST TOPOLOGY, DEPENDENCY CHAIN & 4.0 GB MEMORY BUDGET",
+    hint: "Select a layer to inspect dependencies & failure mitigations",
+    ramLbl: "Pi 5 Memory Budget (4.0 GB LPDDR4X)",
+    ramUsed: "1.8 GB allocated · 15 containers",
+    ramFree: "2.2 GB headroom free",
+    upTitle: "30-Day Uptime Kuma Telemetry",
+    upDef: `${uptime.checks.toLocaleString("en-US")} automated checks across ${uptime.monitors} monitors · hover or tap any day to inspect.`,
+    depsLbl: "Feeds into",
+    guardLbl: "Failure Mitigation",
+    layers: [
+      {
+        id: "L01",
+        code: "01 · INGRESS",
+        name: "Tailscale & Cloudflare Access",
+        metric: "0 open ports",
+        role: "Identity-gated mesh VPN (WireGuard) for admin/SSH and Cloudflare Access + Tunnel for mobile web apps.",
+        deps: "02 · Reverse Proxy & TLS",
+        guard: "Router drops 100% of inbound WAN packets; compromised public scanner sees zero listening sockets.",
+        ram: "64 MB",
+      },
+      {
+        id: "L02",
+        code: "02 · ROUTING",
+        name: "Reverse Proxy, HSTS & Local DNS",
+        metric: "TLS 1.3 · DNSSEC",
+        role: "Terminates internal TLS, enforces frame/CSP security headers, and resolves local *.home routes via Pi-hole.",
+        deps: "03 · 15 Bounded Containers",
+        guard: "Single-file bind mounts edited in-place; local DNS stays reachable on LAN even if ISP WAN drops.",
+        ram: "190 MB",
+      },
+      {
+        id: "L03",
+        code: "03 · WORKLOADS",
+        name: "15 Docker & systemd Services",
+        metric: "1.8 / 4.0 GB RAM",
+        role: "Vaultwarden, Paperless-ngx (on-demand OCR/AI), Actual Budget, FileBrowser, and internal ops dashboards.",
+        deps: "04 · Watchdog · 05 · Restic Vaults",
+        guard: "systemd MemorySwapMax caps (added after Nov 30 swap storm) + heavy OCR/AI jobs run strictly on demand.",
+        ram: "1.32 GB",
+      },
+      {
+        id: "L04",
+        code: "04 · WATCHDOG",
+        name: "Uptime Kuma + diag-agent",
+        metric: `${upPct}% · 23 probes`,
+        role: "23 HTTP/TCP/DNS monitors check services every 60s; sustained outages trigger read-only AI root-cause diagnosis.",
+        deps: "Push alert to phone (2-min anti-flap)",
+        guard: "2-minute re-verification suppresses transient blips; diag-agent has 0 write/exec tools and scrubs secrets.",
+        ram: "175 MB",
+      },
+      {
+        id: "L05",
+        code: "05 · BACKUPS",
+        name: "3-2-1 Encrypted Restic + Restore Drill",
+        metric: "3 / 3 restores OK",
+        role: "Nightly deduplicated AES-256/Poly1305 snapshots across NVMe boot SSD, local HDD, and two off-site cloud remotes.",
+        deps: "Automated monthly verification",
+        guard: "Untested backups count as zero: automated restore verification unpacks and checksums real snapshots.",
+        ram: "55 MB (scheduled)",
+      },
+    ],
+    dips: {
+      "2026-11-05": "Planned NVMe SSD boot migration window",
+      "2026-11-20": "Paperless HTTP 400 (ALLOWED_HOSTS) — caught & diagnosed by diag-agent",
+      "2026-11-30": "Swap storm — permanently resolved via systemd MemorySwapMax caps",
+    } as Record<string, string>,
+  },
+  de: {
+    fig: "ABB. 02 — ZERO-TRUST-TOPOLOGIE, ABHÄNGIGKEITEN & 4,0-GB-RAM-BUDGET",
+    hint: "Ebene wählen, um Abhängigkeiten & Schutzmechanismen zu prüfen",
+    ramLbl: "Pi-5-Speicherbudget (4,0 GB LPDDR4X)",
+    ramUsed: "1,8 GB belegt · 15 Container",
+    ramFree: "2,2 GB Reserve frei",
+    upTitle: "30-Tage-Telemetrie (Uptime Kuma)",
+    upDef: `${uptime.checks.toLocaleString("de-DE")} Prüfungen über ${uptime.monitors} Monitore · Tag berühren für Details.`,
+    depsLbl: "Versorgt",
+    guardLbl: "Fehlerschutz",
+    layers: [
+      {
+        id: "L01",
+        code: "01 · ZUGANG",
+        name: "Tailscale & Cloudflare Access",
+        metric: "0 offene Ports",
+        role: "Identitätsgeprüftes WireGuard-Mesh für Admin/SSH sowie Cloudflare Access + Tunnel für Web-Apps.",
+        deps: "02 · Reverse Proxy & TLS",
+        guard: "Router verwirft 100 % eingehender WAN-Pakete; von außen existieren null offene Ports.",
+        ram: "64 MB",
+      },
+      {
+        id: "L02",
+        code: "02 · ROUTING",
+        name: "Reverse Proxy, HSTS & lokales DNS",
+        metric: "TLS 1.3 · DNSSEC",
+        role: "Terminiert TLS, setzt Sicherheits-Header (CSP/HSTS) und löst interne *.home-Namen lokal auf.",
+        deps: "03 · 15 begrenzte Container",
+        guard: "Lokale Dienste bleiben im Heimnetz auch bei komplettem Internet-Ausfall erreichbar.",
+        ram: "190 MB",
+      },
+      {
+        id: "L03",
+        code: "03 · DIENSTE",
+        name: "15 Docker- & systemd-Workloads",
+        metric: "1,8 / 4,0 GB RAM",
+        role: "Vaultwarden, Paperless-ngx (OCR/KI auf Abruf), Actual Budget, FileBrowser und System-Dashboards.",
+        deps: "04 · Watchdog · 05 · Restic-Backups",
+        guard: "MemorySwapMax-Limits (seit Swap-Sturm am 30.11.) + rechenintensive KI-Jobs nur bei Bedarf.",
+        ram: "1,32 GB",
+      },
+      {
+        id: "L04",
+        code: "04 · WATCHDOG",
+        name: "Uptime Kuma + diag-agent",
+        metric: `${upPct} % · 23 Checks`,
+        role: "23 Monitore im 60-Sekunden-Takt; bestätigte Ausfälle starten die isolierte Nur-Lesen-KI-Diagnose.",
+        deps: "Push-Meldung aufs Handy (nach 2 Min.)",
+        guard: "2-Minuten-Flapping-Filter + strikte Secret-Schwärzung ohne Ausführungsrechte.",
+        ram: "175 MB",
+      },
+      {
+        id: "L05",
+        code: "05 · BACKUPS",
+        name: "3-2-1 Restic verschlüsselt + Restore-Test",
+        metric: "3 / 3 Restores OK",
+        role: "Nächtliche verschlüsselte Backups auf NVMe-SSD, lokaler HDD und zwei externen Cloud-Zielen.",
+        deps: "Regelmäßige Wiederherstellungsprobe",
+        guard: "Automatisierte Restore-Tests entpacken und prüfen echte Snapshots statt blindem Vertrauen.",
+        ram: "55 MB (geplant)",
+      },
+    ],
+    dips: {
+      "2026-11-05": "Geplantes Wartungsfenster: Umzug auf NVMe-SSD-Boot",
+      "2026-11-20": "Paperless HTTP 400 (ALLOWED_HOSTS) — erkannt & gelöst mit diag-agent",
+      "2026-11-30": "Swap-Sturm — dauerhaft behoben durch systemd MemorySwapMax",
+    } as Record<string, string>,
+  },
+  ar: {
+    fig: "شكل 02 — طوبولوجيا Zero-Trust وترابط الخدمات وميزانية ذاكرة 4.0 GB",
+    hint: "اختر أي طبقة لفحص الترابطات الهندسية وحواجز الأعطال",
+    ramLbl: "ميزانية ذاكرة Raspberry Pi 5 ‏(4.0 GB)",
+    ramUsed: "1.8 GB مستخدمة · 15 حاوية",
+    ramFree: "2.2 GB متاحة كاحتياطي",
+    upTitle: "قياس التوافر لآخر 30 يوماً (Uptime Kuma)",
+    upDef: `${uptime.checks.toLocaleString("en-US")} فحصاً آلياً عبر ${uptime.monitors} مراقباً · المس أي يوم لعرض التفاصيل.`,
+    depsLbl: "تغذّي الطبقة",
+    guardLbl: "حاجز الأمان والتعافي",
+    layers: [
+      {
+        id: "L01",
+        code: "01 · بوابة الدخول",
+        name: "Tailscale و Cloudflare Access",
+        metric: "0 منافذ مفتوحة",
+        role: "شبكة WireGuard مشفّرة للإدارة ونفق Cloudflare محمي بالهوية لتطبيقات الهاتف.",
+        deps: "02 · الموجه العكسي و TLS",
+        guard: "الراوتر يرفض كل اتصال خارجي مباشر؛ لا توجد أي منافذ عامة مكشوفة.",
+        ram: "64 MB",
+      },
+      {
+        id: "L02",
+        code: "02 · التوجيه",
+        name: "الموجه العكسي و HSTS و DNS المحلي",
+        metric: "TLS 1.3 · DNSSEC",
+        role: "إنهاء التشفير محلياً وفرض ترويسات الأمان وحل النطاقات الداخلية عبر Pi-hole.",
+        deps: "03 · 15 حاوية مضبوطة",
+        guard: "تستمر الخدمات بالعمل داخل الشبكة المنزلية حتى عند انقطاع الإنترنت الخارجي.",
+        ram: "190 MB",
+      },
+      {
+        id: "L03",
+        code: "03 · الخدمات",
+        name: "15 حاوية وخدمة مضبوطة الذاكرة",
+        metric: "1.8 / 4.0 GB RAM",
+        role: "Vaultwarden و Paperless-ngx (عند الطلب) و Actual Budget و FileBrowser ولوحة المراقبة.",
+        deps: "04 · المراقبة · 05 · خزائن النسخ",
+        guard: "حدود MemorySwapMax لعزل أي ارتفاع في الذاكرة مع تشغيل مهام الذكاء الاصطناعي عند الطلب فقط.",
+        ram: "1.32 GB",
+      },
+      {
+        id: "L04",
+        code: "04 · المراقبة",
+        name: "Uptime Kuma + diag-agent",
+        metric: `${upPct}% · 23 فحصاً`,
+        role: "23 فحصاً كل دقيقة؛ وعند استمرار العطل دقيقتين ينطلق التشخيص الآمن للقراءة فقط.",
+        deps: "تنبيه فوري للهاتف مع السبب والحل",
+        guard: "تأخير دقيقتين لمنع الإنذارات الكاذبة + حذف الأسرار ومنع تنفيذ أي أمر.",
+        ram: "175 MB",
+      },
+      {
+        id: "L05",
+        code: "05 · النسخ الاحتياطي",
+        name: "نسخ 3-2-1 مشفّر بـ restic + فحص استعادة",
+        metric: "3 / 3 استعادة ناجحة",
+        role: "نسخ يومية مشفّرة عبر قرص NVMe وقرص خارجي محلي ووحدتي تخزين سحابيتين.",
+        deps: "اختبار استعادة دوري موثّق",
+        guard: "فك تشفير واستعادة فعلية لعينات من النسخ شهرياً للتثبّت من سلامتها.",
+        ram: "55 MB (مجدول)",
+      },
+    ],
+    dips: {
+      "2026-11-05": "نافذة مجدولة لنقل الإقلاع إلى قرص NVMe SSD",
+      "2026-11-20": "خطأ Paperless HTTP 400 ‏(ALLOWED_HOSTS) — شخّصه diag-agent",
+      "2026-11-30": "عاصفة swap — عُولجت جذرياً بإضافة حدود MemorySwapMax",
+    } as Record<string, string>,
+  },
+}[lang];
+const simCopy = {
+  en: {
+    lbl: "Digital Twin Fault Simulator:",
+    modes: [
+      { id: "nom", btn: "✓ Nominal (99.99%)", hotLayer: -1, status: "ALL 15 SERVICES HEALTHY · 0 OPEN WAN PORTS", msg: "Steady state: 1.8 GB / 4.0 GB RAM active, 23 checks polling every 60s, nightly 3-2-1 encrypted restic snapshots verified." },
+      { id: "http400", btn: "⚡ Paperless HTTP 400", hotLayer: 3, status: "CONTAINED · 14 / 15 SERVICES UNAFFECTED", msg: "20 Nov outage simulation: Paperless returns HTTP 400 (DisallowedHost) -> Uptime Kuma waits 120s flap guard -> diag-agent scrubs secrets & pinpoints ALLOWED_HOSTS with 0 shell access." },
+      { id: "swap", btn: "⚡ Swap Spike Cap", hotLayer: 2, status: "MEMORYSWAPMAX GUARD · HOST PROTECTED", msg: "30 Nov memory spike simulation: OCR container hits systemd MemorySwapMax ceiling -> kernel isolates the single cgroup while Vaultwarden, DNS, and proxy stay 100% responsive." },
+    ],
+  },
+  de: {
+    lbl: "Digital-Twin-Fehlersimulation:",
+    modes: [
+      { id: "nom", btn: "✓ Normalbetrieb (99,99 %)", hotLayer: -1, status: "ALLE 15 DIENSTE GESUND · 0 WAN-PORTS", msg: "Stabiler Betrieb: 1,8 / 4,0 GB RAM belegt, 23 Monitore im 60s-Takt, nächtliche 3-2-1-Restic-Backups verifiziert." },
+      { id: "http400", btn: "⚡ Paperless HTTP 400", hotLayer: 3, status: "ISOLIERT · 14 / 15 DIENSTE UNBERÜHRT", msg: "Simulation 20.11.: Paperless liefert HTTP 400 -> 120s Flapping-Schutz -> diag-agent schwärzt Secrets & meldet ALLOWED_HOSTS ohne Shell-Rechte." },
+      { id: "swap", btn: "⚡ Swap-Limit-Test", hotLayer: 2, status: "MEMORYSWAPMAX AKTIV · HOST GESCHÜTZT", msg: "Simulation 30.11.: Einzelner Container erreicht MemorySwapMax -> cgroup wird hart begrenzt, alle anderen 14 Dienste laufen verzögerungsfrei weiter." },
+    ],
+  },
+  ar: {
+    lbl: "محاكي أعطال التوأم الرقمي:",
+    modes: [
+      { id: "nom", btn: "✓ التشغيل الطبيعي (99.99%)", hotLayer: -1, status: "جميع الحاويات الـ 15 سليمة · 0 منافذ عامة", msg: "الحالة المستقرة: استهلاك 1.8 من 4.0 GB، و23 فحصاً كل دقيقة، ونسخ احتياطي مشفّر 3-2-1 مُختبر." },
+      { id: "http400", btn: "⚡ عطل Paperless 400", hotLayer: 3, status: "معزول · 14 / 15 خدمة لم تتأثر", msg: "محاكاة عطل 20 نوفمبر: خطأ HTTP 400 في Paperless ← تأكيد بعد 120 ثانية ← يشخّص diag-agent متغير ALLOWED_HOSTS دون أي صلاحية تنفيذ." },
+      { id: "swap", btn: "⚡ سقف الذاكرة Swap", hotLayer: 2, status: "حاجز MEMORYSWAPMAX · حماية النواة", msg: "محاكاة 30 نوفمبر: حاوية تصل لسقف الذاكرة فيعزلها systemd فوراً بينما تبقى 14 خدمة وDNS والموجه العكسي بأداء كامل." },
+    ],
+  },
+}[lang];
+---
+<figure class="fig itop" data-itop data-layers={JSON.stringify(T.layers)} data-sims={JSON.stringify(simCopy.modes)}>
+  <figcaption class="it-cap">
+    <span class="mono">{T.fig}</span>
+    <span class="it-hint">{T.hint}</span>
+  </figcaption>
+
+  <!-- Interactive Digital Twin Fault Simulator Bar (user-ref-01.jpg lab twin) -->
+  <div class="it-simbar">
+    <div class="its-top">
+      <span class="its-lbl">{simCopy.lbl}</span>
+      <div class="its-btns" role="tablist">
+        {simCopy.modes.map((m, idx) => (
+          <button type="button" role="tab" class:list={["its-btn", { on: idx === 0, fault: idx > 0 }]} data-it-sim={idx} aria-selected={idx === 0 ? "true" : "false"}>
+            {m.btn}
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="its-readout" data-it-simbox>
+      <span class="mono its-badge ok" data-it-simstat>{simCopy.modes[0].status}</span>
+      <p data-it-simmsg>{simCopy.modes[0].msg}</p>
+    </div>
+  </div>
+
+  <!-- 5-Layer Interactive Dependency Rail -->
+  <div class="it-rail dotmatrix" role="tablist" aria-label={T.fig}>
+    {T.layers.map((L, idx) => (
+      <button
+        type="button"
+        role="tab"
+        class:list={["it-node", { on: idx === 2 }]}
+        data-it-idx={idx}
+        aria-selected={idx === 2 ? "true" : "false"}
+      >
+        <span class="it-code mono">{L.code}</span>
+        <b class="it-name">{L.name}</b>
+        <span class="it-met mono" dir="ltr">{L.metric}</span>
+      </button>
+    ))}
+  </div>
+
+  <!-- Active Layer Dependency & Failure-Mitigation Inspector -->
+  <div class="it-insp" aria-live="polite">
+    <div class="it-insp-main">
+      <div class="it-insp-head">
+        <span class="datum-tag"><b data-it-code>{T.layers[2].code}</b><span dir="ltr" data-it-ram>{T.layers[2].ram}</span></span>
+        <h4 data-it-title>{T.layers[2].name}</h4>
+      </div>
+      <p class="it-role" data-it-role>{T.layers[2].role}</p>
+    </div>
+    <dl class="it-meta">
+      <div>
+        <dt>{T.depsLbl}</dt>
+        <dd class="mono" data-it-deps>{T.layers[2].deps}</dd>
+      </div>
+      <div>
+        <dt>{T.guardLbl}</dt>
+        <dd data-it-guard>{T.layers[2].guard}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <!-- Split Telemetry Deck: 4.0 GB RAM Allocation + 30-Day Uptime Kuma Scrubber -->
+  <div class="it-tele">
+    <div class="it-ram">
+      <div class="it-subhead">
+        <span>{T.ramLbl}</span>
+        <b class="mono" dir="ltr">45% · 1.8 / 4.0 GB</b>
+      </div>
+      <div class="ram-bar" dir="ltr" role="img" aria-label="1.8 GB allocated out of 4.0 GB total RAM, 2.2 GB free">
+        <span class="seg s-ing" style="width:4%" title="Ingress & DNS: 0.16 GB"></span>
+        <span class="seg s-prx" style="width:6%" title="Proxy & Watchdog: 0.24 GB"></span>
+        <span class="seg s-wrk" style="width:35%" title="15 Containers: 1.40 GB"></span>
+        <span class="seg s-free" style="width:55%" title="Free Headroom: 2.20 GB"></span>
+      </div>
+      <div class="ram-leg mono">
+        <span><i class="c-wrk"></i>{T.ramUsed}</span>
+        <span><i class="c-ok"></i>{T.ramFree}</span>
+      </div>
+    </div>
+
+    {!compact && (
+      <div class="it-up" data-it-updef={`${upPct} %`}>
+        <div class="it-subhead">
+          <span>{T.upTitle}</span>
+          <b class="mono" dir="ltr" data-it-upval>{upPct} %</b>
+        </div>
+        <div class="it-days" dir="ltr">
+          {uptime.days.map(([d, u]) => (
+            <i
+              data-day={d}
+              data-u={u.toFixed(3).replace(/\.?0+$/, (m) => (m === ".000" ? ".0" : ""))}
+              data-note={T.dips[d] || ""}
+              style={`--h:${Math.max(0.08, (u - 99.5) / 0.5).toFixed(3)}`}
+              class:list={{ dip: u < 99.95 }}
+              title={`${d} · ${u}%`}
+            ></i>
+          ))}
+        </div>
+        <p class="it-upnote" data-it-upnote data-def={T.upDef}>{T.upDef}</p>
+      </div>
+    )}
+  </div>
+</figure>
+
+{!compact && (
+  <div style="margin-top: 20px">
+    <IsoLabRoom lang={lang} />
+  </div>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-itop]").forEach((root) => {
+    const layers = JSON.parse(root.dataset.layers || "[]");
+    const sims = JSON.parse(root.dataset.sims || "[]");
+    const btns = [...root.querySelectorAll<HTMLButtonElement>("[data-it-idx]")];
+    const simBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-it-sim]")];
+    const simStat = root.querySelector<HTMLElement>("[data-it-simstat]");
+    const simMsg = root.querySelector<HTMLElement>("[data-it-simmsg]");
+    const elCode = root.querySelector<HTMLElement>("[data-it-code]");
+    const elRam = root.querySelector<HTMLElement>("[data-it-ram]");
+    const elTitle = root.querySelector<HTMLElement>("[data-it-title]");
+    const elRole = root.querySelector<HTMLElement>("[data-it-role]");
+    const elDeps = root.querySelector<HTMLElement>("[data-it-deps]");
+    const elGuard = root.querySelector<HTMLElement>("[data-it-guard]");
+
+    simBtns.forEach((sb) => {
+      sb.addEventListener("click", () => {
+        const si = Number(sb.dataset.itSim || 0);
+        const m = sims[si];
+        if (!m) return;
+        simBtns.forEach((x, i) => {
+          x.classList.toggle("on", i === si);
+          x.setAttribute("aria-selected", String(i === si));
+        });
+        btns.forEach((nb, i) => nb.classList.toggle("fault-hot", i === m.hotLayer));
+        if (simStat) {
+          simStat.textContent = m.status;
+          simStat.className = `mono its-badge ${si === 0 ? "ok" : "warn"}`;
+        }
+        if (simMsg) simMsg.textContent = m.msg;
+        if (m.hotLayer >= 0) select(m.hotLayer);
+      });
+    });
+
+    function select(idx: number) {
+      const L = layers[idx];
+      if (!L) return;
+      btns.forEach((b, i) => {
+        const on = i === idx;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      if (elCode) elCode.textContent = L.code;
+      if (elRam) elRam.textContent = L.ram;
+      if (elTitle) elTitle.textContent = L.name;
+      if (elRole) elRole.textContent = L.role;
+      if (elDeps) elDeps.textContent = L.deps;
+      if (elGuard) elGuard.textContent = L.guard;
+    }
+
+    btns.forEach((b) => {
+      b.addEventListener("click", () => select(Number(b.dataset.itIdx || 0)));
+      b.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const cur = Number(b.dataset.itIdx || 0);
+          const dir = document.documentElement.dir === "rtl" ? -1 : 1;
+          const next = (cur + (e.key === "ArrowRight" ? dir : -dir) + btns.length) % btns.length;
+          btns[next].focus();
+          select(next);
+        }
+      });
+    });
+
+    // 30-day uptime bar scrubber
+    const upBox = root.querySelector<HTMLElement>("[data-it-updef]");
+    if (upBox) {
+      const valEl = upBox.querySelector<HTMLElement>("[data-it-upval]");
+      const noteEl = upBox.querySelector<HTMLElement>("[data-it-upnote]");
+      const bars = [...upBox.querySelectorAll<HTMLElement>(".it-days i")];
+      const defVal = upBox.dataset.itUpdef || "";
+      const defNote = noteEl?.dataset.def || "";
+      const daysWrap = upBox.querySelector<HTMLElement>(".it-days");
+
+      const showBar = (el: HTMLElement | null) => {
+        bars.forEach((b) => b.classList.toggle("hot", b === el));
+        if (!el) {
+          if (valEl) valEl.textContent = defVal;
+          if (noteEl) { noteEl.textContent = defNote; noteEl.classList.remove("hot"); }
+          return;
+        }
+        if (valEl) valEl.textContent = `${el.dataset.day} · ${el.dataset.u}%`;
+        if (noteEl) {
+          const n = el.dataset.note;
+          noteEl.textContent = n ? `${el.dataset.day} (${el.dataset.u}%): ${n}` : defNote;
+          noteEl.classList.toggle("hot", !!n);
+        }
+      };
+
+      daysWrap?.addEventListener("pointermove", (e) => {
+        const r = daysWrap.getBoundingClientRect();
+        const i = Math.max(0, Math.min(bars.length - 1, Math.floor(((e.clientX - r.left) / r.width) * bars.length)));
+        showBar(bars[i]);
+      });
+      daysWrap?.addEventListener("pointerleave", () => showBar(null));
+      daysWrap?.addEventListener("click", (e) => {
+        const t = (e.target as HTMLElement).closest<HTMLElement>(".it-days i");
+        if (t) showBar(t);
+      });
+    }
+  });
+</script>
+
+<style>
+  .itop { margin-top: 14px; box-shadow: var(--shadow-instrument); }
+  .it-cap { align-items: center; flex-wrap: wrap; }
+  .it-hint { font-family: var(--f-body); font-size: 11.5px; color: var(--fg-muted); letter-spacing: 0; }
+
+  .it-simbar {
+    padding: 12px 18px; background: var(--bg-well); border-bottom: 1px solid var(--border-hairline);
+    display: grid; gap: 10px;
+  }
+  .its-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .its-lbl { font-size: 12px; color: var(--fg-secondary); font-weight: 500; }
+  .its-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .its-btn {
+    font: 500 12px var(--f-body); padding: 5px 11px; border-radius: var(--r-xs);
+    border: 1px solid var(--border-hairline); background: var(--bg-surface); color: var(--fg-secondary);
+    cursor: pointer; transition: all .15s var(--ease);
+  }
+  .its-btn.on { border-color: var(--signal-ok); background: var(--accent-subtle); color: var(--fg-primary); }
+  .its-btn.fault.on { border-color: var(--signal-warn); background: rgba(242, 169, 59, 0.14); color: var(--fg-primary); }
+  .its-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+  .its-badge { font-size: 10.5px; padding: 2px 8px; border-radius: 3px; font-weight: 600; }
+  .its-badge.ok { background: var(--accent-subtle); color: var(--signal-ok); border: 1px solid rgba(85, 214, 194, 0.4); }
+  .its-badge.warn { background: rgba(242, 169, 59, 0.15); color: var(--signal-warn); border: 1px solid rgba(242, 169, 59, 0.45); }
+  :global(:root[lang="ar"]) .its-badge { font-family: var(--f-body); font-size: 11.5px; }
+  .its-readout p { margin: 0; font-size: 12.5px; color: var(--fg-secondary); line-height: 1.5; flex: 1; min-width: 220px; }
+  .it-node.fault-hot { box-shadow: inset 0 2px 0 0 var(--signal-warn); background: rgba(242, 169, 59, 0.08); }
+
+  .it-rail {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px;
+    background: var(--border-hairline); border-bottom: 1px solid var(--border-hairline);
+  }
+  .it-node {
+    display: grid; gap: 5px; align-content: start; text-align: start; padding: 14px;
+    border: 0; background: var(--bg-surface); color: var(--fg-secondary); font: inherit; cursor: pointer;
+    transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+  }
+  .it-node:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+  .it-node.on { background: var(--bg-active); color: var(--fg-primary); box-shadow: inset 0 2px 0 0 var(--accent-primary); }
+  .it-code { font-size: 10.5px; color: var(--accent-primary); letter-spacing: .04em; }
+  :global(:root[lang="ar"]) .it-code, :global(:root[lang="ar"]) .ram-leg { font-family: var(--f-body); letter-spacing: 0; font-size: 11.5px; }
+  .it-name { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--fg-primary); }
+  .it-met { font-size: 11px; color: var(--signal-ok); }
+
+  .it-insp {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px 32px;
+    padding: 18px 20px; background: var(--bg-well); border-bottom: 1px solid var(--border-hairline);
+  }
+  .it-insp-main { display: grid; gap: 8px; align-content: start; }
+  .it-insp-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .it-insp-head h4 { margin: 0; font-size: 16px; font-weight: 600; color: var(--fg-primary); }
+  .it-role { font-size: 14px; line-height: 1.55; color: var(--fg-secondary); }
+  .it-meta { margin: 0; display: grid; gap: 10px; align-content: start; }
+  .it-meta > div { display: grid; gap: 2px; }
+  .it-meta dt { font: 500 10.5px var(--f-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--fg-muted); }
+  :global(:root[lang="ar"]) .it-meta dt { font-family: var(--f-body); letter-spacing: 0; font-size: 12px; }
+  .it-meta dd { margin: 0; font-size: 13px; line-height: 1.48; color: var(--fg-primary); }
+
+  .it-tele { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; background: var(--border-hairline); }
+  .it-ram, .it-up { background: var(--bg-surface); padding: 16px 20px; display: grid; gap: 10px; align-content: start; }
+  .it-subhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12.5px; color: var(--fg-secondary); }
+  .it-subhead b { font-size: 12.5px; color: var(--fg-primary); }
+  .ram-bar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; border: 1px solid var(--border-strong); background: var(--bg-well); gap: 1px; }
+  .ram-bar .seg { display: block; height: 100%; }
+  .s-ing { background: #5a8dee; }
+  .s-prx { background: #83b5ff; }
+  .s-wrk { background: var(--accent-primary); opacity: .82; }
+  .s-free { background: rgba(95, 211, 154, .22); }
+  .ram-leg { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--fg-muted); }
+  .ram-leg span { display: inline-flex; align-items: center; gap: 6px; }
+  .ram-leg i { width: 8px; height: 8px; border-radius: 2px; }
+  .ram-leg .c-wrk { background: var(--accent-primary); }
+  .ram-leg .c-ok { background: var(--signal-ok); }
+
+  .it-days { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 42px; align-items: end; cursor: crosshair; }
+  .it-days i { display: block; height: calc(var(--h) * 100%); min-height: 4px; background: var(--signal-ok); border-radius: 1.5px 1.5px 0 0; opacity: .85; transition: opacity .12s var(--ease), background .12s var(--ease); }
+  .it-days i.dip { background: var(--signal-warn); }
+  .it-days i.hot { opacity: 1; background: var(--accent-primary); }
+  .it-days i.dip.hot { background: var(--signal-fault); }
+  .it-upnote { font-size: 12px; line-height: 1.45; color: var(--fg-muted); }
+  .it-upnote.hot { color: var(--fg-primary); }
+
+  @media (max-width: 920px) {
+    .it-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .it-insp { grid-template-columns: minmax(0, 1fr); }
+    .it-hint { display: none; }
+  }
+  @media (max-width: 480px) {
+    .it-rail { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (pointer: coarse) { .it-node { min-height: 44px; } }
+</style>

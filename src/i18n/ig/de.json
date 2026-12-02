@@ -116,7 +116,7 @@
   "eval_line": "Getestet mit {n} Fragen auf Englisch, Deutsch und Arabisch. Stichwort- plus Vektorsuche bringt die richtige Quelle bei {p} % davon unter die ersten 5, Stichwortsuche allein bei {pk} %.",
   "eval_hybrid": "Hybrid (BM25 + Vektoren + RRF), hier live im Einsatz",
   "eval_kw": "Reine Stichwortsuche (BM25)",
-  "eval_foot": "Recall@5 = die richtige Quelle ist unter den Top 5 · MRR = wie nah sie an Platz 1 landet · n = 18",
+  "eval_foot": "Recall@5 = die richtige Quelle ist unter den Top 5 · MRR = wie nah sie an Platz 1 landet · n = 60",
   "unknown": "Dieses Detail steht nicht auf meinen öffentlichen Seiten. Schreiben Sie mir an moutaz@moutazm.com und ich antworte persönlich.",
   "rate": "Anfragelimit erreicht, damit dieser öffentliche Worker schnell und im Budgetrahmen bleibt. Bitte versuchen Sie es in einer Minute erneut.",
   "offline": "Der Live-Worker ist derzeit nicht erreichbar. Alles, was er weiß, findet sich auch auf den Projektseiten und im Lebenslauf.",

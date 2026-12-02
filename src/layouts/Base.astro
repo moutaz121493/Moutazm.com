@@ -26,13 +26,13 @@ const home = href(path(lang, "/"));
 // schema.org Person: lets search engines show a proper profile result for the name (data = the public CV)
 const person = {
   "@context": "https://schema.org", "@type": "Person", name: "Moutaz Mohammad", url: site + "/",
-  jobTitle: "Test Engineer (CAN / CAN FD)", description: V3.en.meta.desc, email: `mailto:${LINKS.email}`, image: `${site}/og/en.png`,
+  jobTitle: "Applied AI & Embedded Systems Engineer", description: V3.en.meta.desc, email: `mailto:${LINKS.email}`, image: `${site}/og/en.png`,
   address: { "@type": "PostalAddress", addressLocality: "Wolfenbüttel", addressCountry: "DE" },
   sameAs: [LINKS.linkedin, LINKS.github],
   worksFor: experience.filter((e) => !e.to).map((e) => ({ "@type": "Organization", name: e.org, url: e.url })),
   alumniOf: education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school.replace(/ \(online\)$/, "") })),
   knowsLanguage: languages.map((x) => x.name.en),
-  knowsAbout: ["CAN FD", "Embedded systems", "Automotive networks", "Linux", "Retrieval-augmented generation", "Applied AI"],
+  knowsAbout: ["Applied AI", "Retrieval-augmented generation", "Agentic AI", "CAN FD", "ISO 16845-1", "Embedded systems", "Linux"],
 };
 ---
 <!doctype html>
@@ -63,9 +63,9 @@ const person = {
   {route === "/" && <script type="application/ld+json" set:html={JSON.stringify(person).replace(/</g, "\\u003c")} />}
   <script is:inline>
     document.documentElement.classList.add("js");
-    /* saved choice first, otherwise follow the device setting (dark = HUD stays the default) */
-    try { const s = localStorage.getItem("theme"); document.documentElement.dataset.theme = s === "light" || s === "dark" ? s : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; } catch (e) {}
-    document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "light" ? "#f6f7f9" : "#090b0f";
+    /* saved choice in v4 lab key; Pitch-Black Obsidian Lab (#040609) is always the default entry experience */
+    try { const s = localStorage.getItem("mm_lab_theme"); document.documentElement.dataset.theme = s === "light" ? "light" : "dark"; } catch (e) {}
+    document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "light" ? "#f6f7f9" : "#040609";
   </script>
 </head>
 <body>
@@ -117,13 +117,14 @@ const person = {
     </div>
   </footer>
 
-  <CmdK lang={lang} />
+  <CmdK lang={lang} route={route} />
   <script>import "../scripts/fx.js"; import "../scripts/nav.js";</script>
 </body>
 </html>
 
 <style>
-  header.site { position: sticky; top: 0; z-index: 20; background: var(--bg-canvas); border-bottom: 1px solid var(--border-hairline); }
+  header.site { position: sticky; top: 0; z-index: 40; background: rgba(4, 6, 9, 0.80); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.06); view-transition-name: site-header; }
+  :root[data-theme="light"] header.site { background: rgba(244, 246, 249, 0.88); border-bottom-color: var(--border-hairline); }
   .bar { display: flex; align-items: center; gap: 24px; height: 56px; }
   .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; white-space: nowrap; }
   .logo .name { font: 600 15px var(--f-display); letter-spacing: -.01em; }
@@ -182,7 +183,7 @@ const person = {
   @media (pointer: coarse) {
     .langs a { min-width: 34px; min-height: 44px; display: grid; place-items: center; padding-block: 0; }
     .theme, .menu { width: 44px; height: 44px; } .cvbtn { height: 44px; }
-    .flinks a { display: inline-block; padding-block: 10px; }
+    .flinks a { min-height: 44px; display: inline-flex; align-items: center; padding-block: 0; }
     .logo { min-height: 44px; }
   }
   @media (pointer: coarse) and (max-width: 420px) { .langs a { min-width: 30px; min-height: 44px; padding-inline: 5px; } .tools { gap: 5px; } }

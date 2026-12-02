@@ -7,9 +7,9 @@ const GROUP = (f) => (/^D\d+$/.test(f) ? "DATA" : ["RRS", "IDE", "FDF", "res", "
 const L = 72;           // left margin for lane labels (time runs left -> right in every language)
 
 /** seq: [{v, f, kind, phase, t0, t1, sp, tag}], events: [{t, text, kind:'ok'|'fault'|'info'}] */
-export function createScope(canvas, { onRead } = {}) {
+export function createScope(canvas, { onRead, labels = {} } = {}) {
   const ctx = canvas.getContext("2d");
-  let seq = [], events = [], span = [0, 1], view = [0, 1], cur = -1, dpr = 1, W = 0, H = 0;
+  let seq = [], events = [], span = [0, 1], view = [0, 1], cur = -1, dpr = 1, W = 0, H = 0, sweep = 1;
 
   const size = () => {
     const r = canvas.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
@@ -25,12 +25,22 @@ export function createScope(canvas, { onRead } = {}) {
     const C = { fg: css("--fg-primary"), sec: css("--fg-secondary"), mu: css("--fg-muted"), hair: css("--border-hairline"), strong: css("--border-strong"),
       sub: css("--bg-subtle"), bus: css("--signal-bus"), ok: css("--signal-ok"), warn: css("--signal-warn"), fault: css("--signal-fault"), surf: css("--bg-surface") };
     const mono = css("--f-mono") || "monospace";
+    const bodyFont = css("--f-body") || "sans-serif";
+    const isAr = (s) => /[\u0600-\u06FF]/.test(s);
+    const setFont = (s, px = 10.5, wt = 500) => {
+      const ar = isAr(s);
+      ctx.font = `${wt} ${ar ? px + 1 : px}px ${ar ? bodyFont : mono}`;
+      ctx.direction = ar ? "rtl" : "ltr";
+    };
     const rib = { y: 10, h: 26 }, bus = { y: 56, h: H - 56 - 78 }, rx = { y: H - 60, h: 30 }, axisY = H - 14;
     ctx.textBaseline = "middle";
 
     // lane labels
-    ctx.font = `500 10.5px ${mono}`; ctx.fillStyle = C.mu; ctx.textAlign = "left";
-    ctx.fillText("DECODE", 8, rib.y + rib.h / 2); ctx.fillText("H−L", 8, bus.y + bus.h / 2); ctx.fillText("RX2", 8, rx.y + rx.h / 2);
+    const decLbl = labels.decode || "DECODE";
+    setFont(decLbl); ctx.fillStyle = C.mu; ctx.textAlign = "left";
+    ctx.fillText(decLbl, 8, rib.y + rib.h / 2);
+    ctx.font = `500 10.5px ${mono}`; ctx.direction = "ltr";
+    ctx.fillText("H−L", 8, bus.y + bus.h / 2); ctx.fillText("RX2", 8, rx.y + rx.h / 2);
 
     // graticule + time axis
     const step = nice((view[1] - view[0]) / Math.max(3, Math.floor((W - L) / 110)));
@@ -79,7 +89,7 @@ export function createScope(canvas, { onRead } = {}) {
 
     // differential bus: dominant (0) = high, recessive (1) = low; crisp steps
     const yd = bus.y + 6, yr = bus.y + bus.h - 6;
-    ctx.save(); ctx.beginPath(); ctx.rect(L, bus.y - 2, W - L, bus.h + 4); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.rect(L, bus.y - 2, (W - L) * sweep, bus.h + 4); ctx.clip();
     ctx.strokeStyle = C.bus; ctx.lineWidth = 1.5; ctx.lineJoin = "miter"; ctx.beginPath();
     let prevY = yr; ctx.moveTo(L, prevY);
     for (const b of seq) {
@@ -96,10 +106,10 @@ export function createScope(canvas, { onRead } = {}) {
     // RX2 lane: events
     ctx.strokeStyle = C.hair; ctx.beginPath(); ctx.moveTo(L, rx.y + rx.h / 2 + .5); ctx.lineTo(W - 12, rx.y + rx.h / 2 + .5); ctx.stroke();
     // event pills: no overlaps (a pill that would collide slides right; a leader line keeps it tied to its bit)
-    ctx.font = `500 10.5px ${mono}`;
     let right = L;
     const pills = events.filter((ev) => ev.t >= view[0] && ev.t <= view[1]).sort((a, b) => a.t - b.t).map((ev) => {
-      const x = X(ev.t), w = ctx.measureText(ev.text).width + 12; let bx = Math.max(right + 4, x - w / 2, L);
+      setFont(ev.text);
+      const x = X(ev.t), w = ctx.measureText(ev.text).width + 14; let bx = Math.max(right + 4, x - w / 2, L);
       bx = Math.min(bx, W - 12 - w); right = bx + w; return { ev, x, w, bx };
     });
     for (let k = pills.length - 1; k > 0; k--) if (pills[k - 1].bx + pills[k - 1].w + 4 > pills[k].bx) pills[k - 1].bx = pills[k].bx - pills[k - 1].w - 4;
@@ -107,8 +117,9 @@ export function createScope(canvas, { onRead } = {}) {
       const c = ev.kind === "fault" ? C.fault : ev.kind === "ok" ? C.ok : C.sec, py = rx.y + 4;
       ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + .5, bus.y); ctx.lineTo(x + .5, py - 4); ctx.lineTo(bx + w / 2, py); ctx.stroke();
       ctx.fillStyle = C.surf; ctx.fillRect(bx, py, w, rx.h - 8); ctx.strokeStyle = c; ctx.strokeRect(bx + .5, py + .5, w - 1, rx.h - 9);
-      ctx.fillStyle = c; ctx.textAlign = "center"; ctx.fillText(ev.text, bx + w / 2, rx.y + rx.h / 2 + .5);
+      setFont(ev.text); ctx.fillStyle = c; ctx.textAlign = "center"; ctx.fillText(ev.text, bx + w / 2, rx.y + rx.h / 2 + .5);
     }
+    ctx.direction = "ltr";
 
     // crosshair
     if (cur >= 0 && seq[cur]) {
@@ -146,8 +157,25 @@ export function createScope(canvas, { onRead } = {}) {
   new ResizeObserver(size).observe(canvas);
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   return {
-    show(s, ev, focus) { seq = s; events = ev; span = [0, s.length ? s.at(-1).t1 : 1]; cur = -1;
-      if (focus && W < 700) { const w = span[1] * .45; view = [Math.max(0, focus - w / 2), 0]; view[1] = view[0] + w; setView(view[0], view[1]); } else { view = span.slice(); draw(); } onRead?.(null, -1); },
+    show(s, ev, focus, animateSweep = false) {
+      seq = s; events = ev; span = [0, s.length ? s.at(-1).t1 : 1]; cur = -1;
+      if (focus && W < 700) { const w = span[1] * .45; view = [Math.max(0, focus - w / 2), 0]; view[1] = view[0] + w; setView(view[0], view[1]); }
+      else { view = span.slice(); }
+      if (animateSweep && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const t0 = performance.now();
+        const tick = (now) => {
+          sweep = Math.min(1, (now - t0) / 260);
+          draw();
+          if (sweep < 1) requestAnimationFrame(tick);
+        };
+        sweep = 0.05;
+        requestAnimationFrame(tick);
+      } else {
+        sweep = 1;
+        draw();
+      }
+      onRead?.(null, -1);
+    },
     zoom, fit,
   };
 }

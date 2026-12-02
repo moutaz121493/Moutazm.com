@@ -82,6 +82,15 @@ const UI = {
     <span class="hf-t-hint" dir="auto">{UI.hint}</span>
   </div>
 
+  <div class="hf-vernier mono" dir="ltr" aria-hidden="true">
+    <div class="hf-v-track">
+      <div class="hf-v-marks">
+        <span>0 µs</span><span>{(T * 0.25).toFixed(0)} µs</span><span>{(T * 0.5).toFixed(0)} µs</span><span>{(T * 0.75).toFixed(0)} µs</span><span>{T.toFixed(0)} µs</span>
+      </div>
+      <i class="hf-v-pin" data-vpin></i>
+    </div>
+  </div>
+
   <div class="hf-body" dir="ltr" tabindex="0" role="region" aria-label={UI.aria}>
     {lanes.map((l, n) => (
       <div class={`hf-lane ${l.k}`}>
@@ -123,6 +132,8 @@ const UI = {
 </figure>
 
 <script>
+  import { createSpring } from "../scripts/spring.ts";
+
   document.querySelectorAll<HTMLElement>(".hf[data-bits]").forEach((fig) => {
     const bits: [number, number, number, string, number, number][] = JSON.parse(fig.dataset.bits || "[]");
     const T = parseFloat(fig.dataset.t || "100");
@@ -132,6 +143,8 @@ const UI = {
     const tele = fig.querySelector<HTMLElement>("[data-tele]");
     const curLine = fig.querySelector<SVGLineElement>(".cur-line");
     const probe = fig.querySelector<HTMLElement>(".hf-probe i");
+    const vpin = fig.querySelector<HTMLElement>("[data-vpin]");
+    const pinSpring = vpin ? createSpring(0, (pct) => { vpin.style.left = `${pct.toFixed(2)}%`; }, 440) : null;
     const infraNodes = [...fig.querySelectorAll<HTMLElement>('[data-layer="infra"] li')];
     const aiNodes = [...fig.querySelectorAll<HTMLElement>('[data-layer="ai"] li')];
     const defaultTele = tele?.textContent || "";
@@ -167,6 +180,7 @@ const UI = {
       if (probe) {
         probe.style.transform = `translateX(${((clamped - 1) * 100).toFixed(2)}%)`;
       }
+      pinSpring?.set(clamped * 100);
       const dom = v === 0;
       const vStr = fig.dataset.sig === "diff"
         ? (dom ? "CAN_H 3.5V · CAN_L 1.5V (Δ2.0V)" : "CAN_H 2.5V · CAN_L 2.5V (Δ0.0V)")
@@ -253,6 +267,13 @@ const UI = {
   .hf.scrub .hf-t-main { color: var(--accent-primary); }
   .hf-t-hint { font-family: var(--f-body); font-size: 11.5px; color: var(--fg-muted); }
 
+  .hf-vernier { padding: 4px 172px 0 190px; background: var(--bg-well); border-bottom: 1px solid var(--border-hairline); }
+  .hf-v-track { position: relative; height: 18px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 2.5%), repeating-linear-gradient(90deg, var(--fg-muted) 0 1px, transparent 1px 25%); background-size: 100% 4px, 100% 8px; background-position: bottom; background-repeat: repeat-x; }
+  .hf-v-marks { display: flex; justify-content: space-between; font-size: 9.5px; line-height: 1; color: var(--fg-muted); }
+  .hf-v-pin { position: absolute; bottom: -1px; left: 0; width: 7px; height: 7px; border-inline: 1px solid var(--accent-primary); border-bottom: 2px solid var(--accent-primary); background: var(--accent-subtle); transform: translateX(-50%); opacity: 0; transition: opacity .12s var(--ease); pointer-events: none; }
+  .hf.scrub .hf-v-pin { opacity: 1; }
+  @media (max-width: 860px) { .hf-vernier { padding-inline: 16px; } }
+
   .hf-body { position: relative; overflow: hidden; cursor: crosshair; outline: none; touch-action: pan-y; }
   .hf-body:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-primary); }
   .hf-lane { display: grid; grid-template-columns: 150px minmax(0, 1fr) 132px; align-items: center; gap: 20px; padding: 18px 20px; }
@@ -301,7 +322,7 @@ const UI = {
   .hf-probe i::after { content: ""; position: absolute; inset-block: 0; right: 0; width: 1px; background: var(--accent-primary); box-shadow: 0 0 0 2px var(--accent-subtle); }
   @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(0); } }
   @media (pointer: coarse) {
-    .hf-mode button { min-height: 36px; padding-inline: 10px; }
+    .hf-mode button { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 10px; }
   }
   @media (max-width: 860px) {
     .hf-lane { grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; padding: 16px; }

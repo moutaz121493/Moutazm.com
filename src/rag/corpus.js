@@ -21,13 +21,13 @@ export function buildCorpus() {
     add(l, "about", t.about.h, path(l, "/") + "#about", `${t.hero.title} ${t.hero.line} ${t.about.lead} ${t.about.body.join(" ")}`);
     add(l, "contact", t.contact.h, path(l, "/") + "#contact", `${t.contact.body} Email ${LINKS.email}. LinkedIn ${LINKS.linkedin}. GitHub ${LINKS.github}. ${t.hero.kicker}.`);
     experience.forEach((e, i) => add(l, `job${i}`, `${L(e.role, l)} · ${e.org}`, cv,
-      `${L(e.role, l)}, ${e.org}, ${e.from} – ${e.to || L(t.work.present, l)}. ${L(e.place, l) || ""}. ${L(e.desc, l) || ""} ${e.points[l].filter(ok).join(" ")}`));
+      `${L(e.role, l)}, ${e.org}, ${e.from} – ${e.to || L(t.work.present, l)}. ${L(e.place, l) || ""}. ${L(e.blurb, l) || L(e.desc, l) || ""} ${e.points[l].filter(ok).join(" ")}`));
     education.forEach((e, i) => add(l, `edu${i}`, L(e.degree, l), cv,
       `${L(e.degree, l)}, ${e.school}, ${L(e.when, l) || ""}. ${e.note ? L(e.note, l) : ""}`));
     add(l, "languages", t.about.facts?.langs || "Languages", cv, languages.map((x) => `${L(x.name, l)}: ${L(x.level, l)}`).join(", "));
     add(l, "certs", "Certifications", cv, certifications.filter((c) => ok(c.name)).map((c) => `${c.name} (${c.done ? "done" : "in progress"})`).join(". "));
-    skills[l].forEach((g, i) => add(l, `skills${i}`, g.h, path(l, "/") + "#skills", `${g.h}: ${g.items.filter(ok).join(", ")}`));
-    add(l, "now", t.now.h, path(l, "/") + "#now", now[l].map((n) => `${n.k}: ${n.v}`).join(". "));
+    skills[l].forEach((g, i) => add(l, `skills${i}`, g.h, path(l, "/") + "#capabilities", `${g.h}: ${g.items.filter(ok).join(", ")}`));
+    add(l, "now", t.now.h, path(l, "/") + "#about", now[l].map((n) => `${n.k}: ${n.v}`).join(". "));
     for (const p of projects) {
       const c = p[l], url = path(l, `/projects/${p.slug}/`), st = t.projects.status[p.status] || p.status;
       add(l, `${p.slug}:summary`, c.title, url, `${c.title} (${st}). ${c.tagline} ${c.problem || ""} ${(p.tags || []).join(", ")}${p.repo ? ". Code: " + p.repo : ""}`);

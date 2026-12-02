@@ -5,8 +5,8 @@ const themeBtn = document.querySelector(".theme");
 function setTheme(next) {
   const apply = () => {
     doc.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch (e) {}
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f6f7f9" : "#090b0f");
+    try { localStorage.setItem("mm_lab_theme", next); } catch (e) {}
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f6f7f9" : "#040609");
   };
   if (!document.startViewTransition || reduce) return apply();
   document.startViewTransition(apply);

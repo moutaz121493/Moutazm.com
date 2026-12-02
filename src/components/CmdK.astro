@@ -3,7 +3,7 @@
 // Zero dependencies, <dialog>-based focus management, instant fuzzy filter, live Wolfenbüttel CET/CEST lab clock,
 // 1-click grounded AI questions (routes directly to #ask), case studies, tools, PDF CV download, and theme/language actions.
 import { path, LINKS } from "../content/site.js";
-const { lang = "en" } = Astro.props;
+const { lang = "en", route = "/" } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const h = (p: string) => base + path(lang, p);
 const pdfHref = `${base}/cv/moutaz-mohammad-cv-${lang}.pdf`;
@@ -92,7 +92,51 @@ const T = {
 
 const askUrl = (q: string) => `${h("/")}?ask=${encodeURIComponent(q)}#ask`;
 
+const presetCopy = {
+  en: {
+    fab: "Lab Console",
+    gCmd: "Engineering Lab Presets",
+    c1: "Show CAN FD projects & digital oscilloscope",
+    c2: "Explain my AI architecture (Hybrid RAG + Guarded Agents)",
+    c3: "Show real engineering measurements (99.99% · 0.95 R@5)",
+    c4: "Explore my embedded experience (ISO 16845-1 · C&S group)",
+    c5: "Compare my RAG results (BM25 0.83 vs Hybrid 0.95)",
+    c6: "Show my security engineering decisions (0-exec AI boundary)",
+  },
+  de: {
+    fab: "Lab-Konsole",
+    gCmd: "Engineering-Schnellbefehle",
+    c1: "CAN-FD-Projekte & Digital-Oszilloskop öffnen",
+    c2: "Meine KI-Architektur erklären (Hybrid-RAG + Guardrails)",
+    c3: "Echte Messwerte zeigen (99,99 % Uptime · 0,95 R@5)",
+    c4: "Embedded-Erfahrung prüfen (ISO 16845-1 · C&S group)",
+    c5: "RAG-Ergebnisse vergleichen (BM25 0,83 vs. Hybrid 0,95)",
+    c6: "Sicherheits-Architektur zeigen (0-Exec-KI-Isolation)",
+  },
+  ar: {
+    fab: "وحدة الأوامر",
+    gCmd: "أوامر المختبر الهندسي المباشرة",
+    c1: "اعرض مشاريع CAN FD وراسم الإشارة الرقمي",
+    c2: "اشرح معمارية الذكاء الاصطناعي (RAG الهجين والوكلاء المحميون)",
+    c3: "اعرض القياسات الهندسية الموثّقة (99.99% توافر · 0.95 Recall@5)",
+    c4: "استكشف خبرة الأنظمة المدمجة (ISO 16845-1 · C&S group)",
+    c5: "قارن نتائج الاسترجاع (BM25 ‏0.83 مقابل الهجين 0.95)",
+    c6: "اعرض قرارات هندسة الأمان وعزل صلاحيات الذكاء الاصطناعي",
+  },
+}[lang];
+
 const groups = [
+  {
+    h: presetCopy.gCmd,
+    items: [
+      { label: presetCopy.c1, tag: "CAN", href: h("/projects/can-tools/"), kw: "show can fd projects oscilloscope scope" },
+      { label: presetCopy.c2, tag: "ARCH", ask: T.q3, href: askUrl(T.q3), kw: "explain ai architecture rag agents" },
+      { label: presetCopy.c3, tag: "DATA", href: `${h("/")}#telemetry`, kw: "show real engineering measurements telemetry uptime" },
+      { label: presetCopy.c4, tag: "EMB", href: `${h("/")}#experience`, kw: "explore embedded experience iso 16845 c&s" },
+      { label: presetCopy.c5, tag: "EVAL", href: h("/projects/home-rag/"), kw: "compare rag results bm25 hybrid rrf" },
+      { label: presetCopy.c6, tag: "SEC", href: h("/projects/diag-agent/"), kw: "show security engineering decisions containment redaction" },
+    ],
+  },
   {
     h: T.gTools,
     items: [
@@ -113,10 +157,14 @@ const groups = [
   {
     h: T.gWork,
     items: [
-      { label: T.pHome, tag: "CASE", href: h("/projects/moutaz-home/"), kw: "homelab raspberry pi tailscale restic docker" },
       { label: T.pRag, tag: "CASE", href: h("/projects/home-rag/"), kw: "rag embeddings vectors thesis evaluation" },
       { label: T.pDiag, tag: "CASE", href: h("/projects/diag-agent/"), kw: "diag-agent llm security redaction systemd" },
       { label: T.pPaper, tag: "CASE", href: h("/projects/paperless-ai/"), kw: "paperless ocr json schema budget" },
+      { label: T.pHome, tag: "CASE", href: h("/projects/moutaz-home/"), kw: "homelab raspberry pi tailscale restic docker" },
+      { label: lang === "de" ? "Abgesicherter KI-Agent · 12/12 CI-Evals & HITL" : lang === "ar" ? "وكيل ذكاء اصطناعي محمي · 12/12 فحص CI و HITL" : "Guarded AI Agent · 12/12 CI Evals & 202 HITL", tag: "CASE", href: h("/projects/guarded-agent-template/"), kw: "guarded agent fastapi hitl evals budget" },
+      { label: lang === "de" ? "WhatsApp-KI-Agent-Kit · Whisper & HMAC" : lang === "ar" ? "وكيل واتساب الذكي · Whisper و HMAC" : "WhatsApp AI Agent Kit · Whisper & HMAC-SHA256", tag: "CASE", href: h("/projects/whatsapp-agent-kit/"), kw: "whatsapp voice whisper hmac allowlist" },
+      { label: lang === "de" ? "n8n-KI-Stack für Raspberry Pi · ARM64" : lang === "ar" ? "منظومة n8n للذكاء الاصطناعي · ARM64" : "n8n AI Stack for Raspberry Pi · 384 MB Cap", tag: "CASE", href: h("/projects/pi-n8n-ai-stack/"), kw: "n8n workflow automation arm64 docker" },
+      { label: lang === "de" ? "CAN-FD-Werkzeuge · ISO 11898-1 & M_CAN" : lang === "ar" ? "أدوات CAN FD · ISO 11898-1 و M_CAN" : "CAN FD Tools · ISO 11898-1 Encoder & M_CAN", tag: "CASE", href: h("/projects/can-tools/"), kw: "can fd iso 16845 11898 bit timing crc" },
     ],
   },
   {
@@ -125,9 +173,9 @@ const groups = [
       { label: T.dlCv, tag: "PDF", href: pdfHref, download: pdfName, kw: "download pdf cv lebenslauf" },
       { label: T.copyMail, tag: "COPY", action: "copy-email", kw: "email contact mail moutaz" },
       { label: T.theme, tag: "UI", action: "toggle-theme", kw: "dark light mode theme colour" },
-      ...(lang !== "en" ? [{ label: "Switch language → English", tag: "EN", href: base + path("en", "/"), kw: "english language en" }] : []),
-      ...(lang !== "de" ? [{ label: "Sprache wechseln → Deutsch", tag: "DE", href: base + path("de", "/"), kw: "german deutsch de sprache" }] : []),
-      ...(lang !== "ar" ? [{ label: "تغيير اللغة ← العربية", tag: "AR", href: base + path("ar", "/"), kw: "arabic ar عربي" }] : []),
+      ...(lang !== "en" ? [{ label: "Switch language → English", tag: "EN", href: base + path("en", route), kw: "english language en" }] : []),
+      ...(lang !== "de" ? [{ label: "Sprache wechseln → Deutsch", tag: "DE", href: base + path("de", route), kw: "german deutsch de sprache" }] : []),
+      ...(lang !== "ar" ? [{ label: "تغيير اللغة ← العربية", tag: "AR", href: base + path("ar", route), kw: "arabic ar عربي" }] : []),
     ],
   },
 ];
@@ -191,6 +239,12 @@ const groups = [
     </div>
   </div>
 </dialog>
+
+<button type="button" class="cmdk-fab no-print" data-open-cmdk aria-label={T.label}>
+  <span class="cf-dot" aria-hidden="true"></span>
+  <span class="cf-lbl">{presetCopy.fab}</span>
+  <kbd class="mono" dir="ltr">⌘K</kbd>
+</button>
 
 <script>
   const dlg = document.getElementById("cmdk") as HTMLDialogElement | null;
@@ -397,6 +451,49 @@ const groups = [
   .ck-empty { padding: 24px 12px; text-align: center; font-size: 13.5px; color: var(--fg-muted); }
 
   .ck-foot { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--border-hairline); background: var(--bg-canvas); font-size: 11px; color: var(--fg-muted); }
+
+  /* Floating Bottom-Right Lab Console Pill (explicit right: 16px avoids left: 14px #mh-home in all locales) */
+  .cmdk-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 14px;
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: rgba(14, 19, 26, 0.90);
+    color: #f4f7fb;
+    border: 1px solid rgba(85, 214, 194, 0.36);
+    box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font: 500 12px/1 var(--f-body);
+    cursor: pointer;
+    transition: border-color .16s var(--ease), transform .16s var(--ease), background .16s var(--ease);
+  }
+  .cmdk-fab:hover { border-color: #55d6c2; background: #141c26; transform: translateY(-1px); }
+  :global(:root[data-theme="light"]) .cmdk-fab {
+    background: rgba(255, 255, 255, 0.94);
+    color: #0b0f14;
+    border-color: rgba(13, 116, 104, 0.38);
+    box-shadow: 0 8px 22px -8px rgba(11, 15, 20, 0.22);
+  }
+  .cf-dot { width: 6px; height: 6px; border-radius: 50%; background: #55d6c2; box-shadow: 0 0 8px #55d6c2; }
+  .cmdk-fab kbd {
+    font-size: 10.5px; padding: 2px 5px; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #a4b5ce;
+  }
+  :global(:root[data-theme="light"]) .cmdk-fab kbd {
+    background: #eef2f7; border-color: #cbd5e1; color: #3d4b5e;
+  }
   @media (max-width: 760px) { .ck-in { font-size: 16px; } }
-  @media (max-width: 560px) { .ck-clock { display: none; } .ck-foot span:last-child { display: none; } }
+  @media (max-width: 560px) {
+    .ck-clock { display: none; }
+    .ck-foot span:last-child { display: none; }
+    .cmdk-fab kbd { display: none; }
+    .cmdk-fab { height: 40px; padding: 0 13px; }
+  }
 </style>

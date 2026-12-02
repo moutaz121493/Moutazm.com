@@ -1,14 +1,71 @@
 ---
-// CAN FD protocol instrument: one real ISO CAN FD frame (src/scripts/canfd.js) on a protocol-analyzer view
-// (src/scripts/scope.js). The fault switch corrupts one data bit as sampled by receiver RX2; RX2's real decoder
-// finds the CRC mismatch, an error frame follows the ACK delimiter, and the frame is retransmitted.
+// CAN FD protocol instrument: real ISO CAN FD frame (src/scripts/canfd.js) on a digital protocol-analyzer bench
+// (src/scripts/scope.js). Supports live frame transmission from CanFrame.astro ("canfd:tx"), localized EN/DE/AR
+// telemetry, and single-bit RX2 fault injection with ISO 11898-1 error-frame recovery.
 import { IG } from "../content/ig.js";
 import { path } from "../content/site.js";
 const { lang, compact = false } = Astro.props;
 const H = IG[lang].home;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const LBL = {
+  en: {
+    decode: "DECODE",
+    frameOk: "frame OK",
+    bitErr: "✕ bit error",
+    crcMis: "CRC mismatch",
+    errFrame: "ERROR FRAME",
+    resent: "ACK · resent",
+    dstuff: "dynamic stuff bit",
+    fstuff: "fixed stuff bit",
+    errBit: "error frame",
+    dataBit: "data bit",
+    fdUp: "FD data ↑",
+    brsSw: "bit-rate switch",
+    nom: "nominal",
+    rec: "1 recessive",
+    dom: "0 dominant",
+    aria: "CAN FD frame, protocol analyzer view. Use the left and right arrow keys to step through the bits.",
+  },
+  de: {
+    decode: "DEKOD.",
+    frameOk: "Frame OK",
+    bitErr: "✕ Bitfehler",
+    crcMis: "CRC-Fehler",
+    errFrame: "ERROR-FRAME",
+    resent: "ACK · wiederholt",
+    dstuff: "dyn. Stuff-Bit",
+    fstuff: "festes Stuff-Bit",
+    errBit: "Error-Frame",
+    dataBit: "Datenbit",
+    fdUp: "FD-Daten ↑",
+    brsSw: "BRS-Umschaltung",
+    nom: "nominal",
+    rec: "1 rezessiv",
+    dom: "0 dominant",
+    aria: "CAN-FD-Frame, Protokollanalysator. Pfeiltasten links/rechts zum Prüfen einzelner Bits nutzen.",
+  },
+  ar: {
+    decode: "فك ترميز",
+    frameOk: "إطار سليم",
+    bitErr: "✕ خطأ بِت",
+    crcMis: "عدم تطابق CRC",
+    errFrame: "إطار خطأ",
+    resent: "ACK · أُعيد الإرسال",
+    dstuff: "حشو ديناميكي",
+    fstuff: "حشو ثابت",
+    errBit: "إطار خطأ",
+    dataBit: "بِت بيانات",
+    fdUp: "بيانات FD ↑",
+    brsSw: "تبديل BRS",
+    nom: "اسمي",
+    rec: "1 متنحٍ",
+    dom: "0 مهيمن",
+    aria: "محلل بروتوكول CAN FD. استخدم الأسهم يميناً ويساراً لفحص كل بِت.",
+  },
+}[lang];
 ---
-<section class:list={["canscope", { compact }]} id={compact ? undefined : "can-scope"}>
+<section class:list={["canscope", { compact }]} id={compact ? undefined : "can-scope"} data-lbl={JSON.stringify(LBL)}>
   <div class={compact ? "" : "wrap"}>
     {!compact && (
       <div class="sec-head">
@@ -25,7 +82,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           <span class="s-lbl"><i aria-hidden="true"></i><span>{H.sw_off}</span></span>
         </button>
       </div>
-      <canvas class="s-canvas" tabindex="0" aria-label="CAN FD frame, protocol analyzer view. Use the left and right arrow keys to step through the bits."></canvas>
+      <canvas class="s-canvas" dir="ltr" tabindex="0" aria-label={LBL.aria}></canvas>
       <div class="s-bar mono">
         <span class="s-read" aria-live="polite">—</span>
         <span class="s-zoom"><button type="button" data-z=".5" aria-label="Zoom in">+</button><button type="button" data-z="2" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Fit">⤢</button></span>
@@ -38,56 +95,97 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 <script>
   import { encode, receive, timeline } from "../scripts/canfd.js";
   import { createScope } from "../scripts/scope.js";
-  document.querySelectorAll(".canscope").forEach((root) => {
-    const cv = root.querySelector(".s-canvas"), sw = root.querySelector(".s-switch"), read = root.querySelector(".s-read"), meta = root.querySelector("[data-meta]");
-    const fr = encode(0x1a4, Array.from(new TextEncoder().encode("Hello, CAN FD"))), tl = timeline(fr), raw = fr.bits.map((b) => b.v);
-    const at = (t0, tag) => fr.bits.map((b, k) => ({ ...b, t0: tl[k].t0 + t0, t1: tl[k].t1 + t0, sp: tl[k].sp + t0, tag }));
-    const nominal = (f, v, n, t0) => Array.from({ length: n }, (_, k) => ({ v, f, kind: "bit", phase: "n", t0: t0 + k * 2, t1: t0 + (k + 1) * 2, sp: t0 + k * 2 + 1.6, tag: "err" }));
-    const idx = (f, from = 0) => fr.bits.findIndex((b, k) => k >= from && b.f === f);
-    const mid = (s, i) => (s[i].t0 + s[i].t1) / 2;
-    // the corrupted bit: a data bit near the middle whose flip RX2 detects as a CRC error (deterministic)
-    const data = fr.bits.map((b, k) => [b, k]).filter(([b]) => /^D\d+$/.test(b.f) && b.kind === "bit").map(([, k]) => k);
-    let flip = data[Math.floor(data.length / 2)], rxErr = null;
-    for (const k of data.slice(Math.floor(data.length / 2))) { const c = raw.slice(); c[k] ^= 1; const r = receive(c); if (!r.ok && r.error.type === "CRC error") { flip = k; rxErr = r; break; } }
 
-    function build(fault) {
-      const ev = [];
+  document.querySelectorAll<HTMLElement>(".canscope").forEach((root) => {
+    const L = JSON.parse(root.dataset.lbl || "{}");
+    const cv = root.querySelector<HTMLCanvasElement>(".s-canvas")!;
+    const sw = root.querySelector<HTMLButtonElement>(".s-switch")!;
+    const read = root.querySelector<HTMLElement>(".s-read")!;
+    const meta = root.querySelector<HTMLElement>("[data-meta]")!;
+
+    let curId = 0x1a4;
+    let curBytes = Array.from(new TextEncoder().encode("Hello, CAN FD"));
+    let fr = encode(curId, curBytes);
+    let tl = timeline(fr);
+    let flip = 0;
+    let rxErr: any = null;
+
+    function recomputeFrame(id: number, bytes: number[]) {
+      curId = id;
+      curBytes = bytes;
+      fr = encode(curId, curBytes);
+      tl = timeline(fr);
+      const raw = fr.bits.map((b: any) => b.v);
+      const data = fr.bits.map((b: any, k: number) => [b, k] as const).filter(([b]) => /^(D\d+|DLC|ID)$/.test(b.f) && b.kind === "bit").map(([, k]) => k);
+      flip = data[Math.floor(data.length / 2)] || 12;
+      rxErr = null;
+      for (const k of data.slice(Math.floor(data.length / 2))) {
+        const c = raw.slice(); c[k] ^= 1;
+        const r = receive(c);
+        if (!r.ok) { flip = k; rxErr = r; break; }
+      }
+    }
+    recomputeFrame(curId, curBytes);
+
+    const at = (t0: number, tag: string) => fr.bits.map((b: any, k: number) => ({ ...b, t0: tl[k].t0 + t0, t1: tl[k].t1 + t0, sp: tl[k].sp + t0, tag }));
+    const nominal = (f: string, v: number, n: number, t0: number) => Array.from({ length: n }, (_, k) => ({ v, f, kind: "bit", phase: "n", t0: t0 + k * 2, t1: t0 + (k + 1) * 2, sp: t0 + k * 2 + 1.6, tag: "err" }));
+    const idx = (f: string, from = 0) => fr.bits.findIndex((b: any, k: number) => k >= from && b.f === f);
+    const mid = (s: any[], i: number) => (s[i].t0 + s[i].t1) / 2;
+
+    function build(fault: boolean) {
+      const ev: any[] = [];
       if (!fault) {
         const s = at(0, "frame");
-        ev.push({ t: mid(s, idx("CRCdel")), text: "CRC ✓", kind: "ok" }, { t: mid(s, idx("ACK")), text: "ACK", kind: "ok" }, { t: mid(s, idx("EOF") + 3), text: "frame OK", kind: "ok" });
+        ev.push({ t: mid(s, idx("CRCdel")), text: "CRC ✓", kind: "ok" }, { t: mid(s, idx("ACK")), text: "ACK", kind: "ok" }, { t: mid(s, idx("EOF") + 3), text: L.frameOk, kind: "ok" });
         return { s, ev, focus: mid(s, idx("CRCdel")) };
       }
       const ackDel = idx("ACKdel"), s = at(0, "frame").slice(0, ackDel + 1);
-      s.forEach((b) => { if (b.f === "CRC") b.crcBad = true; });
+      s.forEach((b: any) => { if (b.f === "CRC") b.crcBad = true; });
       let t = s.at(-1).t1;
       const errAt = t;
       s.push(...nominal("FLAG", 0, 6, t)); t += 12; s.push(...nominal("DELIM", 1, 8, t)); t += 16; s.push(...nominal("IFS", 1, 3, t)); t += 6;
       const retx = at(t, "retx"), r0 = s.length; s.push(...retx);
-      ev.push({ t: mid(s, flip), text: "✕ bit error", kind: "fault" }, { t: mid(s, idx("CRCdel")), text: "CRC mismatch", kind: "fault" },
-        { t: errAt + 6, text: "ERROR FRAME", kind: "fault" }, { t: mid(s, r0 + idx("CRCdel")), text: "CRC ✓", kind: "ok" }, { t: mid(s, r0 + idx("ACK")), text: "ACK · resent", kind: "ok" });
+      ev.push({ t: mid(s, flip), text: L.bitErr, kind: "fault" }, { t: mid(s, idx("CRCdel")), text: L.crcMis, kind: "fault" },
+        { t: errAt + 6, text: L.errFrame, kind: "fault" }, { t: mid(s, r0 + idx("CRCdel")), text: "CRC ✓", kind: "ok" }, { t: mid(s, r0 + idx("ACK")), text: L.resent, kind: "ok" });
       return { s, ev, focus: errAt };
     }
-    const scope = createScope(cv, { onRead: (b, i) => {
-      if (!b) { read.textContent = "—"; return; }
-      const kind = b.kind === "dstuff" ? "dynamic stuff bit" : b.kind === "fstuff" ? "fixed stuff bit" : b.tag === "err" ? "error frame" : "data bit";
-      const phase = b.phase === "d" ? "FD data ↑" : b.phase === "brs" || b.phase === "crcdel" ? "bit-rate switch" : "nominal";
-      read.textContent = `bit #${i} · ${b.f} · ${b.v ? "1 recessive" : "0 dominant"} · ${kind} · ${phase} · ${b.t0.toFixed(2)} µs`;
-    } });
-    const stuffed = fr.dynStuff, fixed = fr.bits.filter((b) => b.kind === "fstuff").length;
-    function render() {
+
+    const scope = createScope(cv, {
+      labels: { decode: L.decode },
+      onRead: (b: any, i: number) => {
+        if (!b) { read.textContent = "—"; return; }
+        const kind = b.kind === "dstuff" ? L.dstuff : b.kind === "fstuff" ? L.fstuff : b.tag === "err" ? L.errBit : L.dataBit;
+        const phase = b.phase === "d" ? L.fdUp : b.phase === "brs" || b.phase === "crcdel" ? L.brsSw : L.nom;
+        read.textContent = `bit #${i} · ${b.f} · ${b.v ? L.rec : L.dom} · ${kind} · ${phase} · ${b.t0.toFixed(2)} µs`;
+      },
+    });
+
+    function render(animateSweep = false) {
+      const stuffed = fr.dynStuff, fixed = fr.bits.filter((b: any) => b.kind === "fstuff").length;
       const on = sw.getAttribute("aria-checked") === "true", { s, ev, focus } = build(on);
-      scope.show(s, ev, on ? focus : null);
-      meta.textContent = `ID 0x1A4 · ${fr.payload.length} B · ${fr.bits.length} bits · ${stuffed} dyn + ${fixed} fixed stuff · CRC-${fr.crcWidth} 0x${fr.crcValue.toString(16)}` +
+      scope.show(s, ev, on ? focus : null, animateSweep);
+      const idHex = "0x" + curId.toString(16).toUpperCase().padStart(3, "0");
+      meta.textContent = `ID ${idHex} · ${fr.payload.length} B · ${fr.bits.length} bits · ${stuffed} dyn + ${fixed} fixed stuff · CRC-${fr.crcWidth} 0x${fr.crcValue.toString(16)}` +
         (on && rxErr ? ` · RX2: ${rxErr.error.detail}` : "");
     }
+
     sw.addEventListener("click", () => {
       const on = sw.getAttribute("aria-checked") !== "true";
       sw.setAttribute("aria-checked", String(on));
-      sw.querySelector(".s-lbl span").textContent = on ? sw.dataset.on : sw.dataset.off;
-      render();
+      sw.querySelector(".s-lbl span")!.textContent = (on ? sw.dataset.on : sw.dataset.off) || "";
+      render(false);
     });
-    root.querySelectorAll("[data-z]").forEach((b) => b.addEventListener("click", () => { const z = +b.dataset.z; z ? scope.zoom(z) : scope.fit(); }));
-    render();
+
+    // Live bus coupling from CanFrame.astro!
+    window.addEventListener("canfd:tx", ((e: CustomEvent) => {
+      if (!e.detail) return;
+      recomputeFrame(e.detail.id, e.detail.data);
+      render(true);
+      root.scrollIntoView({ behavior: "smooth", block: "center" });
+    }) as EventListener);
+
+    root.querySelectorAll<HTMLElement>("[data-z]").forEach((b) => b.addEventListener("click", () => { const z = +(b.dataset.z || 0); z ? scope.zoom(z) : scope.fit(); }));
+    render(false);
   });
 </script>
 

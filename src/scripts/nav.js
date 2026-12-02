@@ -1,23 +1,33 @@
-/* Top bar: phone menu, sliding pill highlight + scroll-spy for home sections, compact shadow once scrolled. */
+/* Top bar: phone menu, critically-damped spring pill highlight + scroll-spy for home sections. */
+import { createSpring } from "./spring.ts";
+
 const header = document.querySelector("header.site");
 const nav = document.getElementById("nav");
 const btn = header?.querySelector(".menu");
 const pill = nav?.querySelector(".nav-pill");
 
-/* ---------- sliding nav pill ---------- */
+/* ---------- sliding nav pill (critically damped spring, zero overshoot) ---------- */
 let hoverTarget = null;
-function syncPill() {
-  if (!nav || !pill) return;
+let initialized = false;
+const spX = pill ? createSpring(0, (x) => { pill.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`; }) : null;
+const spW = pill ? createSpring(0, (w) => { pill.style.width = `${Math.max(0, w).toFixed(1)}px`; }) : null;
+
+function syncPill(immediate = false) {
+  if (!nav || !pill || !spX || !spW) return;
   const target = hoverTarget || nav.querySelector("a.on, a[aria-current='page']");
   if (!target || !target.offsetWidth) {
     nav.classList.remove("pill-on");
+    initialized = false;
     return;
   }
-  pill.style.width = `${target.offsetWidth}px`;
-  pill.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
+  const snap = immediate || !initialized;
+  spX.set(target.offsetLeft, snap);
+  spW.set(target.offsetWidth, snap);
+  initialized = true;
   nav.classList.add("pill-on");
 }
 if (nav && pill) {
+  pill.style.transition = "opacity .14s var(--ease)";
   nav.querySelectorAll("a").forEach((a) => {
     a.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "touch") return;
@@ -29,7 +39,7 @@ if (nav && pill) {
     hoverTarget = null;
     syncPill();
   });
-  addEventListener("resize", syncPill, { passive: true });
+  addEventListener("resize", () => syncPill(true), { passive: true });
 }
 
 /* ---------- phone menu ---------- */
@@ -43,7 +53,7 @@ if (header && nav && btn) {
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && header.classList.contains("open")) { set(false); btn.focus(); } });
   document.addEventListener("pointerdown", (e) => { if (header.classList.contains("open") && !header.contains(e.target)) set(false); });
-  matchMedia("(min-width: 861px)").addEventListener("change", (m) => m.matches && set(false));
+  matchMedia("(min-width: 761px)").addEventListener("change", (m) => m.matches && set(false));
 }
 
 /* ---------- scrolled state ---------- */
@@ -67,4 +77,4 @@ if (secs.length && "IntersectionObserver" in window) {
   }, { rootMargin: "-45% 0px -50% 0px", threshold: [0, 0.01] });
   secs.forEach((s) => io.observe(s));
 }
-requestAnimationFrame(syncPill);
+requestAnimationFrame(() => syncPill(true));
