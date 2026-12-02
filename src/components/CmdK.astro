@@ -240,12 +240,6 @@ const groups = [
   </div>
 </dialog>
 
-<button type="button" class="cmdk-fab no-print" data-open-cmdk aria-label={T.label}>
-  <span class="cf-dot" aria-hidden="true"></span>
-  <span class="cf-lbl">{presetCopy.fab}</span>
-  <kbd class="mono" dir="ltr">⌘K</kbd>
-</button>
-
 <script>
   const dlg = document.getElementById("cmdk") as HTMLDialogElement | null;
   if (dlg) {
@@ -452,48 +446,9 @@ const groups = [
 
   .ck-foot { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--border-hairline); background: var(--bg-canvas); font-size: 11px; color: var(--fg-muted); }
 
-  /* Floating Bottom-Right Lab Console Pill (explicit right: 16px avoids left: 14px #mh-home in all locales) */
-  .cmdk-fab {
-    position: fixed;
-    right: 16px;
-    bottom: 14px;
-    z-index: 90;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 999px;
-    background: rgba(14, 19, 26, 0.90);
-    color: #f4f7fb;
-    border: 1px solid rgba(85, 214, 194, 0.36);
-    box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    font: 500 12px/1 var(--f-body);
-    cursor: pointer;
-    transition: border-color .16s var(--ease), transform .16s var(--ease), background .16s var(--ease);
-  }
-  .cmdk-fab:hover { border-color: #55d6c2; background: #141c26; transform: translateY(-1px); }
-  :global(:root[data-theme="light"]) .cmdk-fab {
-    background: rgba(255, 255, 255, 0.94);
-    color: #0b0f14;
-    border-color: rgba(13, 116, 104, 0.38);
-    box-shadow: 0 8px 22px -8px rgba(11, 15, 20, 0.22);
-  }
-  .cf-dot { width: 6px; height: 6px; border-radius: 50%; background: #55d6c2; box-shadow: 0 0 8px #55d6c2; }
-  .cmdk-fab kbd {
-    font-size: 10.5px; padding: 2px 5px; border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #a4b5ce;
-  }
-  :global(:root[data-theme="light"]) .cmdk-fab kbd {
-    background: #eef2f7; border-color: #cbd5e1; color: #3d4b5e;
-  }
   @media (max-width: 760px) { .ck-in { font-size: 16px; } }
   @media (max-width: 560px) {
     .ck-clock { display: none; }
     .ck-foot span:last-child { display: none; }
-    .cmdk-fab kbd { display: none; }
-    .cmdk-fab { height: 40px; padding: 0 13px; }
   }
 </style>

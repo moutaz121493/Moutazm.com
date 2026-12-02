@@ -615,7 +615,7 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
         canvas: cvCanvas,
         kind: "hero",
         getKind: () => cvScene,
-        getExplode: () => true,
+        getExplode: () => cvScene === "hero",
       });
     }
 
@@ -799,6 +799,7 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
   }
   .cv-id { display: grid; gap: 12px; }
   .cv-id .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-primary); }
+  :root[lang="ar"] .cv-id .eyebrow { letter-spacing: 0; }
   .cv-title-metal {
     font-size: clamp(36px, 5vw, 58px);
     line-height: 1.02;
@@ -1012,6 +1013,7 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
 
   @media (pointer: coarse) {
     .m-btn { min-height: 44px; padding-inline: 10px; flex: 1 1 auto; }
+    .cv3-modes button { min-height: 40px; padding-inline: 11px; display: inline-flex; align-items: center; }
     .sk-chip { min-height: 44px; padding-inline: 12px; }
     .xray-clear, .print-btn { min-height: 44px; }
     .repo-link, .contact a, .pcard h3 a, .at a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -43,7 +43,7 @@
   --ease-out: cubic-bezier(.22, 1, .36, 1); --ease: var(--ease-out); --ease-detent: cubic-bezier(.2, 0, 0, 1); --ease-in: cubic-bezier(.32, 0, .67, 0); --spring: var(--ease-out);
   --f-display: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --f-body: var(--f-display);
-  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --f-mono: "IBM Plex Mono", "IBM Plex Sans Arabic", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --r-xs: 3px; --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r: var(--r-md);
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px; --s7: 96px; --s8: 128px;
   --wrap: 1200px;
@@ -61,13 +61,21 @@ body {
 :root[lang="ar"] body { font-size: 17px; line-height: 1.75; letter-spacing: 0; }
 :root[lang="de"] body { hyphens: auto; overflow-wrap: break-word; }
 img, svg, canvas { display: block; max-width: 100%; }
+svg[dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
+section[id], div[id], figure[id] { scroll-margin-top: 72px; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 ::selection { background: var(--accent-primary); color: var(--fg-on-accent); }
 :focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: var(--r-xs); }
 
 .wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
 .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-variant-ligatures: none; letter-spacing: 0; }
-:root[lang="ar"] .mono:not([dir="ltr"]) { font-variant-ligatures: normal; }
+:root[lang="ar"] .mono:not([dir="ltr"]):not(pre):not(code),
+:root[lang="ar"] .chip:not([dir="ltr"]) {
+  font-family: var(--f-body);
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: normal;
+  letter-spacing: 0;
+}
 /* labels: sentence case, quiet. (No more uppercase mono labels everywhere.) */
 .label { font: 500 13px/1.4 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--fg-muted); }
 :root[lang="ar"] .label { font-size: 14px; }

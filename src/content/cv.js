@@ -14,13 +14,13 @@ export default {
     },
     "title": {
       "en": "Applied AI & Embedded Systems Engineer",
-      "de": "Ingenieur für Angewandte KI & Embedded-Systeme",
+      "de": "Ingenieur für angewandte KI & Embedded-Systeme",
       "ar": "مهندس ذكاء اصطناعي تطبيقي وأنظمة مدمجة"
     },
     "line": {
-      "en": "measured RAG pipelines, guarded AI agents, and ISO-tested networks.",
-      "de": "gemessene RAG-Pipelines, abgesicherte KI-Agenten und ISO-geprüfte Netzwerke.",
-      "ar": "أنظمة RAG مقيسة، ووكلاء ذكاء اصطناعي محميون، وشبكات معتمدة وفق ISO."
+      "en": "measured RAG pipelines, guarded AI agents, and networks tested to ISO 16845-1.",
+      "de": "gemessene RAG-Pipelines, abgesicherte KI-Agenten und nach ISO 16845-1 geprüfte Netzwerke.",
+      "ar": "أنظمة RAG مقيسة، ووكلاء ذكاء اصطناعي محميون، وشبكات مُختبَرة وفق \u2066ISO 16845-1\u2069."
     },
     "keys": [
       {
@@ -48,14 +48,14 @@ export default {
     },
     "body": [
       {
-        "en": "I build production-minded AI systems with the test discipline of automotive engineering: cross-lingual hybrid RAG pipelines (BM25 + dense multilingual embeddings + reciprocal rank fusion, 0.95 Recall@5), zero-tool diagnostic agents with secret redaction, strict JSON-schema extraction, Human-in-the-Loop approval gates, atomic SQLite cost caps, and automated CI evaluations.",
-        "de": "Ich entwickle produktionsreife KI-Systeme mit der Prüfdisziplin aus dem Automotive-Engineering: sprachübergreifende hybride RAG-Pipelines (BM25 + mehrsprachige Embeddings + Reciprocal Rank Fusion, 0,95 Recall@5), isolierte Diagnose-Agenten ohne Tools mit Secret-Schwärzung, strikte JSON-Schema-Extraktion, Human-in-the-Loop-Freigaben, atomare SQLite-Kostenlimits und automatisierte CI-Evals.",
-        "ar": "أبني أنظمة ذكاء اصطناعي جاهزة للإنتاج بانضباط اختبارات الأنظمة المدمجة: مسارات RAG هجينة عابرة للغات (BM25 + متجهات متعددة اللغات + دمج RRF بدقة 0.95 Recall@5)، ووكلاء تشخيص بلا أدوات مع إخفاء الأسرار، ومخرجات JSON صارمة، وبوابات موافقة بشرية (HITL)، وسقوف تكلفة ذرية بـ SQLite، وتقييمات آلية في CI."
+        "en": "I build production-minded AI systems with the test discipline of automotive engineering: cross-lingual hybrid RAG pipelines (BM25 + dense multilingual embeddings + Reciprocal Rank Fusion k = 60, 0.95 Recall@5 on 60 queries), zero-tool diagnostic agents with secret redaction, strict JSON-schema extraction, Human-in-the-Loop approval gates, atomic SQLite budget reservations, and automated CI evaluations.",
+        "de": "Ich entwickle produktionsreife KI-Systeme mit der Prüfdisziplin aus dem Automotive-Engineering: sprachübergreifende hybride RAG-Pipelines (BM25 + mehrsprachige Embeddings + Reciprocal Rank Fusion k = 60, 0,95 Recall@5 auf 60 Fragen), Diagnose-Agenten ohne Tool-Zugriff mit Secret-Maskierung, strikte JSON-Schema-Extraktion, Human-in-the-Loop-Freigaben, atomare SQLite-Budgetreservierung und automatisierte CI-Evals.",
+        "ar": "أبني أنظمة ذكاء اصطناعي جاهزة للإنتاج بانضباط اختبارات الأنظمة المدمجة: مسارات RAG هجينة عابرة للغات (BM25 + تضمينات متعددة اللغات + دمج الرتب التبادلي \u2066RRF (k = 60)\u2069 بنسبة استرجاع \u2066Recall@5 = 0.95\u2069 على 60 سؤالاً)، ووكلاء تشخيص بلا أدوات مع إخفاء الأسرار، ومخرجات JSON صارمة، وبوابات موافقة بشرية (HITL)، وحجز ميزانية ذري عبر SQLite، وتقييمات آلية في CI."
       },
       {
-        "en": "In my day job since 2022 at an ISO/IEC 17025 accredited lab in Germany, I test CAN / CAN FD controllers against ISO 16845-1, debug microcontroller drivers on the wire, and write Python test-analysis tooling.",
-        "de": "Hauptberuflich teste ich seit 2022 in einem nach ISO/IEC 17025 akkreditierten Prüflabor in Deutschland CAN-/CAN-FD-Controller nach ISO 16845-1, debugge Mikrocontroller-Treiber bis auf Bit-Ebene und entwickle Python-Analysewerkzeuge.",
-        "ar": "في عملي الأساسي منذ 2022 في مختبر معتمد وفق ISO/IEC 17025 في ألمانيا، أختبر متحكمات CAN / CAN FD وفق ISO 16845-1، وأصلح أعطال تعريفات المتحكمات، وأطوّر أدوات تحليل بـ Python."
+        "en": "In my day job since 2022 at an ISO/IEC 17025-accredited lab in Germany, I test CAN / CAN FD controllers against ISO 16845-1, debug microcontroller drivers on the wire, and write Python test-analysis tooling.",
+        "de": "Hauptberuflich prüfe ich seit 2022 in einem nach ISO/IEC 17025 akkreditierten Prüflabor in Deutschland CAN-/CAN-FD-Controller nach ISO 16845-1, debugge Mikrocontroller-Treiber auf Bitebene und entwickle Python-Analysewerkzeuge.",
+        "ar": "في عملي الأساسي منذ 2022 في مختبر معتمد وفق \u2066ISO/IEC 17025\u2069 في ألمانيا، أختبر وحدات تحكم \u2066CAN/CAN FD\u2069 وفق \u2066ISO 16845-1\u2069، وأُصلح أعطال مشغّلات (Drivers) المتحكمات الدقيقة، وأطوّر أدوات تحليل بـ Python."
       },
       {
         "en": "Across both worlds my rule is the same: measure retrieval and failure modes against a benchmark, enforce hard safety and cost boundaries in code, and ship systems that keep running unattended.",
@@ -67,7 +67,7 @@ export default {
   "contact": {
     "body": {
       "en": "Open to Applied AI, AI Infrastructure, and Intelligent Embedded roles in Germany.",
-      "de": "Offen für Positionen in Angewandter KI, KI-Infrastruktur und Intelligent Embedded Systems in Deutschland.",
+      "de": "Offen für Positionen in angewandter KI, KI-Infrastruktur und Intelligent Embedded Systems in Deutschland.",
       "ar": "متاح لأدوار الذكاء الاصطناعي التطبيقي وبنية الذكاء الاصطناعي والأنظمة المدمجة الذكية في ألمانيا."
     }
   },
@@ -79,8 +79,8 @@ export default {
       "to": "",
       "role": {
         "en": "Test Engineer",
-        "de": "Testingenieur",
-        "ar": "مهندس اختبار"
+        "de": "Prüf- & Testingenieur",
+        "ar": "مهندس اختبار ومطابقة"
       },
       "place": {
         "en": "Wolfenbüttel, Germany",
@@ -88,20 +88,20 @@ export default {
         "ar": "فولفنبوتل، ألمانيا"
       },
       "blurb": {
-        "en": "Test house and consultancy for automotive in-vehicle networks (ISO/IEC 17025 accredited lab).",
-        "de": "Prüfhaus und Beratung für Fahrzeugnetzwerke (nach ISO/IEC 17025 akkreditiertes Labor).",
-        "ar": "مختبر اختبار واستشارات لشبكات السيارات الداخلية (مختبر معتمد وفق ISO/IEC 17025)."
+        "en": "Test house and consultancy for automotive in-vehicle networks (ISO/IEC 17025-accredited lab).",
+        "de": "Prüfhaus und Beratung für Fahrzeugnetzwerke (nach ISO/IEC 17025 akkreditiertes Prüflabor).",
+        "ar": "مختبر اختبار واستشارات لشبكات السيارات الداخلية (مختبر معتمد وفق \u2066ISO/IEC 17025\u2069)."
       },
       "points": [
         {
           "en": "CAN / CAN FD conformance testing of the data link layer (ISO 16845-1).",
           "de": "Konformitätstests von CAN / CAN FD auf der Sicherungsschicht (ISO 16845-1).",
-          "ar": "اختبارات المطابقة لـ CAN / CAN FD على طبقة ربط البيانات (ISO 16845-1)."
+          "ar": "اختبارات المطابقة لـ \u2066CAN/CAN FD\u2069 على طبقة ربط البيانات (\u2066ISO 16845-1\u2069)."
         },
         {
           "en": "Bring-up, debugging and fixing of CAN / CAN FD controller drivers on automotive microcontrollers: RX/TX paths, mailbox handling and race conditions, bus-off handling, FD bit timing, transmitter delay compensation, clock configuration.",
-          "de": "Inbetriebnahme, Debugging und Fehlerbehebung von CAN-/CAN-FD-Controllertreibern auf Automotive-Mikrocontrollern: RX/TX-Pfade, Mailbox-Handling und Race Conditions, Bus-Off-Handling, FD-Bit-Timing, Transmitter Delay Compensation, Takt-Konfiguration.",
-          "ar": "تشغيل وتتبّع أعطال وإصلاح تعريفات متحكمات CAN / CAN FD على متحكمات السيارات: مسارات الإرسال والاستقبال، إدارة الـ mailboxes وحالات التسابق، حالة bus-off، توقيت بِتّات FD، تعويض تأخير المرسِل، وإعداد الساعة."
+          "de": "Inbetriebnahme, Debugging und Fehlerbehebung von CAN-/CAN-FD-Controller-Treibern auf Automotive-Mikrocontrollern: RX/TX-Pfade, Mailbox-Handling und Race Conditions, Bus-Off-Handling, FD-Bit-Timing, Transmitter Delay Compensation, Taktkonfiguration.",
+          "ar": "تشغيل وتتبّع أعطال وإصلاح مشغّلات (Drivers) وحدات تحكم \u2066CAN/CAN FD\u2069 على المتحكمات الدقيقة للسيارات: مسارات الإرسال والاستقبال، إدارة الـ mailboxes وحالات التسابق، حالة bus-off، توقيت بِتّات FD، تعويض تأخير المرسِل (TDC)، وإعداد الساعة."
         },
         {
           "en": "Python tooling that automates test-result analysis and reporting.",
@@ -198,33 +198,33 @@ export default {
     {
       "h": {
         "en": "Applied AI, RAG & Agentic Systems",
-        "de": "Angewandte KI, RAG & Agenten-Systeme",
+        "de": "Angewandte KI, RAG & Agentensysteme",
         "ar": "الذكاء الاصطناعي التطبيقي و RAG والوكلاء"
       },
       "items": [
         {
           "en": "Hybrid & cross-lingual RAG (BM25 + vectors + RRF)",
           "de": "Hybrides & sprachübergreifendes RAG (BM25 + Vektoren + RRF)",
-          "ar": "RAG هجين وعابر للغات (BM25 + متجهات + RRF)"
+          "ar": "استرجاع RAG هجين وعابر للغات (\u2066BM25 + Embeddings + RRF\u2069)"
         },
         {
-          "en": "Multilingual embeddings (bge-m3, local int8 CPU)",
-          "de": "Mehrsprachige Embeddings (bge-m3, lokal int8 CPU)",
-          "ar": "متجهات متعددة اللغات (bge-m3، وتشغيل محلي int8)"
+          "en": "Multilingual embeddings (bge-m3, INT8 CPU)",
+          "de": "Mehrsprachige Embeddings (bge-m3, INT8-quantisiert, CPU)",
+          "ar": "تضمينات متعددة اللغات (\u2066bge-m3\u2069، مُكمَّم INT8 على CPU)"
         },
         {
           "en": "Automated LLM & RAG evals (Recall@k, MRR, faithfulness)",
           "de": "Automatisierte LLM- & RAG-Evals (Recall@k, MRR, Faithfulness)",
-          "ar": "تقييم آلي لـ LLM و RAG (Recall@k و MRR والأمانة للمصادر)"
+          "ar": "تقييم آلي لـ LLM و RAG (\u2066Recall@k, MRR\u2069 والالتزام بالمصادر)"
         },
         {
           "en": "Prompt-injection guardrails & PII/secret redaction",
-          "de": "Prompt-Injection-Guardrails & Secret-Schwärzung",
+          "de": "Prompt-Injection-Guardrails & Secret-Maskierung",
           "ar": "حواجز حقن الأوامر وإخفاء الأسرار والبيانات الحساسة"
         },
         {
           "en": "Agentic AI & Human-in-the-Loop (HITL) gates",
-          "de": "Agentic AI & Human-in-the-Loop-Freigaben (HITL)",
+          "de": "Agentische KI & Human-in-the-Loop-Freigaben (HITL)",
           "ar": "وكلاء الذكاء الاصطناعي وبوابات الموافقة البشرية (HITL)"
         },
         {
@@ -233,19 +233,19 @@ export default {
           "ar": "واجهات LLM بمخرجات JSON schema صارمة"
         },
         {
-          "en": "Atomic SQLite cost locks & budget caps",
-          "de": "Atomare SQLite-Kostenkontrolle & Budgetlimits",
-          "ar": "ضبط ذري للتكلفة وسقوف ميزانية عبر SQLite"
+          "en": "Atomic SQLite budget reservation & cost caps",
+          "de": "Atomare SQLite-Budgetreservierung & Kostenlimits",
+          "ar": "حجز ذري للميزانية وسقوف تكلفة عبر SQLite"
         },
         {
           "en": "Cloudflare Workers AI & FastAPI SSE streaming",
           "de": "Cloudflare Workers AI & FastAPI-SSE-Streaming",
-          "ar": "بث مباشر عبر Cloudflare Workers AI و FastAPI"
+          "ar": "بث SSE عبر FastAPI و Cloudflare Workers AI"
         },
         {
           "en": "n8n & WhatsApp Cloud API automation",
           "de": "n8n- & WhatsApp-Cloud-API-Automatisierung",
-          "ar": "أتمتة n8n ووكلاء WhatsApp Cloud API"
+          "ar": "أتمتة n8n وواجهة WhatsApp Cloud API"
         }
       ]
     },
@@ -301,24 +301,24 @@ export default {
       },
       "items": [
         {
-          "en": "CAN / CAN FD",
-          "de": "CAN / CAN FD",
-          "ar": "CAN / CAN FD"
+          "en": "CAN / CAN FD (ISO 11898-1)",
+          "de": "CAN / CAN FD (ISO 11898-1)",
+          "ar": "\u2066CAN/CAN FD (ISO 11898-1)\u2069"
         },
         {
           "en": "ISO 16845-1 conformance",
-          "de": "ISO-16845-1-Konformität",
-          "ar": "مطابقة ISO 16845-1"
+          "de": "Konformität nach ISO 16845-1",
+          "ar": "مطابقة \u2066ISO 16845-1\u2069"
         },
         {
-          "en": "Controller drivers on MCUs",
-          "de": "Controllertreiber auf MCUs",
-          "ar": "تعريفات المتحكمات على MCUs"
+          "en": "CAN FD controller drivers on MCUs",
+          "de": "CAN-FD-Controller-Treiber auf MCUs",
+          "ar": "مشغّلات متحكمات CAN FD على MCUs"
         },
         {
-          "en": "Bit timing & TDC",
-          "de": "Bit-Timing & TDC",
-          "ar": "توقيت البِتّات و TDC"
+          "en": "Bit timing & Transmitter Delay Compensation (TDC)",
+          "de": "Bit-Timing & Transmitter Delay Compensation (TDC)",
+          "ar": "توقيت البِتّات وتعويض تأخير المرسِل (TDC)"
         },
         {
           "en": "Oscilloscope / bus analysis",
@@ -356,8 +356,8 @@ export default {
         },
         {
           "en": "Zero Trust (Cloudflare Access, Tailscale)",
-          "de": "Zero Trust (Cloudflare Access, Tailscale)",
-          "ar": "Zero Trust (Cloudflare Access، Tailscale)"
+          "de": "Zero-Trust-Zugriff (Cloudflare Access, Tailscale)",
+          "ar": "بنية Zero Trust (\u2066Cloudflare Access, Tailscale\u2069)"
         },
         {
           "en": "Backups & restore tests (restic)",

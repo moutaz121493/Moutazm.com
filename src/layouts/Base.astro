@@ -2,7 +2,9 @@
 import "@fontsource-variable/geist";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import "@fontsource/ibm-plex-sans-arabic/400.css";
+import "@fontsource/ibm-plex-sans-arabic/500.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "../styles/global.css";
 // preloaded: the hero title + body fonts, so they are ready before first paint (no swap jump)
@@ -85,7 +87,11 @@ const person = {
         <button class="mob-only mob-cmdk" type="button" data-open-cmdk>{lang === "de" ? "Suche & KI fragen…" : lang === "ar" ? "بحث وسؤال الذكاء الاصطناعي…" : "Search & Ask AI…"}</button>
       </nav>
       <div class="tools">
-        <button class="cmdk-btn mono" type="button" data-open-cmdk aria-label="Command palette (Ctrl+K)" title="⌘K / Ctrl+K">⌘K</button>
+        <button class="cmdk-btn" type="button" data-open-cmdk aria-label="Lab Console (Ctrl+K)" title="⌘K / Ctrl+K">
+          <span class="ck-dot" aria-hidden="true"></span>
+          <span class="ck-txt">{lang === "de" ? "Konsole" : lang === "ar" ? "الأوامر" : "Console"}</span>
+          <kbd class="mono" dir="ltr">⌘K</kbd>
+        </button>
         <a class="btn cvbtn" href={href(path(lang, "/cv"))} aria-current={route === "/cv" ? "page" : undefined}><span class="full">{t.nav.cv}</span><span class="short" aria-hidden="true">{lang === "ar" ? "السيرة" : "CV"}</span></a>
         <div class="langs" role="group" aria-label={t.langSwitch}>
           {LANGS.map((l) => (
@@ -135,8 +141,11 @@ const person = {
   .links a { position: relative; z-index: 1; text-decoration: none; color: var(--fg-secondary); padding: 6px 10px; border-radius: var(--r-sm); transition: color .15s var(--ease); }
   .links a:hover, .links a.on, .links a[aria-current="page"] { color: var(--fg-primary); }
   .tools { display: flex; align-items: center; gap: 8px; }
-  .cmdk-btn { height: 32px; padding-inline: 9px; border-radius: var(--r-sm); border: 1px solid var(--border-hairline); background: var(--bg-subtle); color: var(--fg-muted); font-size: 11.5px; cursor: pointer; transition: color .15s var(--ease), border-color .15s var(--ease); }
-  .cmdk-btn:hover { color: var(--fg-primary); border-color: var(--border-strong); }
+  .cmdk-btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding-inline: 10px 8px; border-radius: var(--r-sm); border: 1px solid var(--border-hairline); background: var(--bg-subtle); color: var(--fg-secondary); font: 500 12.5px var(--f-body); cursor: pointer; transition: color .15s var(--ease), border-color .15s var(--ease), background .15s var(--ease); }
+  .cmdk-btn:hover { color: var(--fg-primary); border-color: var(--accent-primary); background: var(--bg-surface); }
+  .cmdk-btn .ck-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal-ok); box-shadow: 0 0 8px var(--signal-ok); flex: none; }
+  .cmdk-btn kbd { font-size: 10.5px; color: var(--fg-muted); padding: 1px 5px; border-radius: 3px; background: var(--bg-canvas); border: 1px solid var(--border-hairline); }
+  @media (max-width: 1080px) { .cmdk-btn .ck-txt, .cmdk-btn .ck-dot { display: none; } .cmdk-btn { padding-inline: 7px; } }
   @media (max-width: 860px) { .cmdk-btn { display: none; } }
   @media (pointer: coarse) { .cmdk-btn { min-width: 44px; height: 44px; } }
   .cvbtn { height: 32px; padding-inline: 12px; font-size: 13.5px; }

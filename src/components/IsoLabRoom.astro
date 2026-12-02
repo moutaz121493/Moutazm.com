@@ -183,7 +183,7 @@ const T = {
           <line x1="510" y1="186" x2="550" y2="206" stroke="#ffb042" stroke-width="2.4" />
           <line x1="510" y1="210" x2="550" y2="230" stroke="#38f2d8" stroke-width="2.4" />
           <line x1="510" y1="234" x2="550" y2="254" stroke="#ffb042" stroke-width="2.4" />
-          <text x="478" y="60" text-anchor="middle" fill="#55d6c2" font-family="IBM Plex Mono, monospace" font-size="10.5">01 · SERVER RACK (15 SVCS)</text>
+          <text x="478" y="60" text-anchor="middle" fill="#55d6c2" font-family="Geist Variable, IBM Plex Mono, sans-serif" font-weight="600" font-size="10.5">{lang === "de" ? "01 · SERVERSCHRANK (15 DIENSTE)" : lang === "ar" ? "01 · خزانة الخوادم (15 خدمة)" : "01 · SERVER RACK (15 SVCS)"}</text>
         </g>
 
         <!-- STATION 2 (LEFT): WARM WOOD DESK + GLOWING CYAN CAD/WAVEFORM MONITOR + BENCH SCOPE -->
@@ -199,12 +199,12 @@ const T = {
           <circle cx="233" cy="327" r="3" fill="#38f2d8" />
           <!-- Ultrawide Glowing Cyan Schematic Monitor (exact user-ref-01.jpg!) -->
           <polygon points="145,152 268,90 268,176 145,238" fill="#092428" stroke="#55d6c2" stroke-width="2" />
-          <!-- Animated CAD / CAN FD Waveform on Screen -->
-          <rect x="158" y="148" width="38" height="24" transform="skewY(-26.5)" fill="none" stroke="#55d6c2" stroke-width="1.2" />
-          <path d="M156,208 L174,199 L174,185 L190,177 L190,191 L212,180 L212,166 L228,158 L228,172 L256,158" fill="none" stroke="#6cf7e4" stroke-width="2" />
+          <!-- Isometric CAD Window + CAN FD Waveform cleanly inside Monitor Screen -->
+          <polygon points="158,158 194,140 194,160 158,178" fill="none" stroke="#55d6c2" stroke-width="1.2" opacity="0.78" />
+          <path d="M156,212 L174,203 L174,189 L190,181 L190,195 L212,184 L212,170 L228,162 L228,176 L256,162" fill="none" stroke="#6cf7e4" stroke-width="2" />
           <!-- Keyboard -->
           <polygon points="186,254 258,218 274,226 202,262" fill="#1b2432" stroke="#55d6c2" stroke-width="0.9" />
-          <text x="206" y="84" text-anchor="middle" fill="#64a8ff" font-family="IBM Plex Mono, monospace" font-size="10.5">02 · CAN FD &amp; SILICON BENCH</text>
+          <text x="206" y="78" text-anchor="middle" fill="#64a8ff" font-family="Geist Variable, IBM Plex Mono, sans-serif" font-weight="600" font-size="10.5">{lang === "de" ? "02 · CAN-FD- & SILIZIUM-MESSPLATZ" : lang === "ar" ? "02 · طاولة CAN FD والأنظمة المدمجة" : "02 · CAN FD & SILICON BENCH"}</text>
         </g>
 
         <!-- STATION 3 (RIGHT): AI TERMINAL MONITOR + WARM GOLDEN DESK LAMP (user-ref-01.jpg!) -->
@@ -222,7 +222,7 @@ const T = {
           <circle cx="734" cy="264" r="54" fill="url(#lampWarmGlow)" />
           <line x1="734" y1="268" x2="734" y2="302" stroke="#cbd5e1" stroke-width="2.5" />
           <polygon points="720,270 748,270 740,246 728,246" fill="#fff2c6" stroke="#ffb042" stroke-width="1.2" />
-          <text x="682" y="152" text-anchor="middle" fill="#ffb042" font-family="IBM Plex Mono, monospace" font-size="10.5">03 · AI &amp; DIAG-AGENT DESK</text>
+          <text x="682" y="152" text-anchor="middle" fill="#ffb042" font-family="Geist Variable, IBM Plex Mono, sans-serif" font-weight="600" font-size="10.5">{lang === "de" ? "03 · KI-DIAGNOSE & RAG-PLATZ" : lang === "ar" ? "03 · وحدة التشخيص الذكي و RAG" : "03 · AI & DIAG-AGENT DESK"}</text>
         </g>
 
         <!-- Foreground Edge Node + Animated Floor Cable Telemetry Pulses -->
@@ -363,13 +363,15 @@ const T = {
     display: grid;
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     gap: 18px;
-    align-items: center;
+    align-items: stretch;
   }
   .il-stage {
     border-radius: 14px;
     background: radial-gradient(60% 60% at 50% 48%, #121a28 0%, #05080e 100%);
     border: 1px solid #19263a;
     overflow: hidden;
+    display: grid;
+    align-items: center;
   }
   .il-svg { width: 100%; height: auto; display: block; }
   .il-zone { opacity: 0.78; transition: opacity .2s var(--ease), filter .2s var(--ease); }
@@ -386,11 +388,12 @@ const T = {
   .il-wrap.is-fault .il-ops-screen { stroke: #ffb042; }
 
   .il-card {
-    padding: 22px;
+    padding: 24px;
     border-radius: 14px;
     background: #0b111c;
     border: 1px solid #1b2940;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
   }
   .il-wrap.is-fault .il-card { border-color: rgba(255, 176, 66, 0.55); }
@@ -398,7 +401,7 @@ const T = {
   :root[lang="ar"] .ilc-tag { font-family: var(--f-body); letter-spacing: 0; font-size: 12px; }
   .il-card h4 { margin: 0; font-size: 20px; color: #f4f7fb; line-height: 1.25; }
   .ilc-met {
-    justify-self: start;
+    align-self: flex-start;
     padding: 4px 10px;
     border-radius: 6px;
     background: rgba(85, 214, 194, 0.12);
@@ -409,19 +412,22 @@ const T = {
   .ilc-desc { margin: 0; font-size: 14px; line-height: 1.6; color: #a3b4cc; }
   .il-wrap.is-fault .ilc-desc { color: #ffd494; }
 
-  .ilc-tabs { display: flex; gap: 6px; padding-top: 4px; }
+  .ilc-tabs { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
   .ilc-tab {
     all: unset;
     cursor: pointer;
-    padding: 5px 12px;
+    padding: 5px 13px;
     border-radius: 6px;
+    font-family: var(--f-body);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
     font-size: 11.5px;
     background: #070b12;
     border: 1px solid #1d2c44;
     color: #8296b2;
   }
   .ilc-tab.on { border-color: #55d6c2; color: #ffffff; background: rgba(85, 214, 194, 0.14); }
-  .ilc-link { justify-self: start; margin-top: 4px; color: #55d6c2; }
+  .ilc-link { align-self: flex-start; margin-top: 2px; color: #55d6c2; }
 
   @media (max-width: 940px) {
     .il-grid { grid-template-columns: minmax(0, 1fr); }

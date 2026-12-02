@@ -59,7 +59,7 @@ const rows = [
     cat: "sec",
     col: "#38bdf8",
     glow: "rgba(56,189,248,0.22)",
-    name: lang === "de" ? "Self-Diagnosing Server (diag-agent)" : lang === "ar" ? "التشخيص الذاتي الآمن (diag-agent)" : "Self-Diagnosing Server (diag-agent)",
+    name: lang === "de" ? "Self-Diagnosing Server (diag-agent)" : lang === "ar" ? "التشخيص الذاتي الآمن \u2066(diag\u2011agent)\u2069" : "Self-Diagnosing Server (diag-agent)",
     sub: "Pre-LLM Secret Sieve · 0 Tools · 54 Outage Reports",
     stages: ["KUMA", "REDACT", "LLM 0-EXEC", "JSON"],
     branches: ["31/54 Hi-Conf", "0 Shell Cmds", "15 Unclear"],
@@ -104,68 +104,93 @@ const rows = [
   },
 ];
 
-const events = [
-  { ic: "!", col: "#ff6b6b", txt: "12 / 12 prompt-injection attacks blocked in 1.9 ms ($0.0000)", href: href("/projects/guarded-agent-template/") },
-  { ic: "i", col: "#38bdf8", txt: "bge-m3 1024-d cross-lingual embed median: 166 ms on Workers AI", href: href("/projects/home-rag/") },
-  { ic: "⚠", col: "#fbbf24", txt: "20 Nov Paperless HTTP 400 root-caused by diag-agent (< 60s fix)", href: href("/projects/diag-agent/") },
-  { ic: "✓", col: "#34d399", txt: "3 / 3 monthly encrypted restic restore drills verified checksum-OK", href: href("/projects/moutaz-home/") },
-  { ic: "⚡", col: "#2dd4bf", txt: "1,000 / 1,000 randomized CAN FD frames matched bit-for-bit (C99 ↔ JS)", href: href("/projects/can-tools/") },
-];
+const events = {
+  en: [
+    { ic: "!", col: "#ff6b6b", txt: "12 / 12 prompt-injection attacks blocked in 1.9 ms ($0.0000)", href: href("/projects/guarded-agent-template/") },
+    { ic: "i", col: "#38bdf8", txt: "bge-m3 1024-d cross-lingual embed median: 166 ms on Workers AI", href: href("/projects/home-rag/") },
+    { ic: "⚠", col: "#fbbf24", txt: "20 Nov Paperless HTTP 400 diagnosed by diag-agent (< 60s fix)", href: href("/projects/diag-agent/") },
+    { ic: "✓", col: "#34d399", txt: "3 / 3 monthly encrypted restic restore drills verified SHA-256 OK", href: href("/projects/moutaz-home/") },
+    { ic: "⚡", col: "#2dd4bf", txt: "1,000 / 1,000 seeded CAN FD frames matched bit-for-bit (C99 ↔ JS)", href: href("/projects/can-tools/") },
+  ],
+  de: [
+    { ic: "!", col: "#ff6b6b", txt: "12 / 12 Prompt-Injections in 1,9 ms blockiert ($0,0000 Kosten)", href: href("/projects/guarded-agent-template/") },
+    { ic: "i", col: "#38bdf8", txt: "bge-m3 1024-d Embedding-Median: 166 ms auf Workers AI", href: href("/projects/home-rag/") },
+    { ic: "⚠", col: "#fbbf24", txt: "20. Nov.: Paperless HTTP 400 durch diag-agent diagnostiziert (< 60 s)", href: href("/projects/diag-agent/") },
+    { ic: "✓", col: "#34d399", txt: "3 / 3 monatliche verschlüsselte Restic-Restore-Tests SHA-256-geprüft", href: href("/projects/moutaz-home/") },
+    { ic: "⚡", col: "#2dd4bf", txt: "1.000 / 1.000 CAN-FD-Frames bitidentisch abgeglichen (C99 ↔ JS)", href: href("/projects/can-tools/") },
+  ],
+  ar: [
+    { ic: "!", col: "#ff6b6b", txt: "حجب 12 / 12 محاولة حقن أوامر خلال 1.9 ms بتكلفة $0.0000", href: href("/projects/guarded-agent-template/") },
+    { ic: "i", col: "#38bdf8", txt: "وسيط زمن تضمين bge-m3 العابر للغات: 166 ms على Workers AI", href: href("/projects/home-rag/") },
+    { ic: "⚠", col: "#fbbf24", txt: "تشخيص عطل Paperless HTTP 400 عبر diag-agent ومعالجته في أقل من دقيقة", href: href("/projects/diag-agent/") },
+    { ic: "✓", col: "#34d399", txt: "نجاح 3 / 3 اختبارات استعادة شهرية مشفّرة (restic) مع تحقق SHA-256", href: href("/projects/moutaz-home/") },
+    { ic: "⚡", col: "#2dd4bf", txt: "تطابق 1,000 / 1,000 إطار CAN FD عشوائي بتّاً ببت بين C99 و JS", href: href("/projects/can-tools/") },
+  ],
+}[lang];
 
 const gantt = [
-  { yr: "2022", col: "#34d399", left: 2, w: 30, lbl: "ISO 16845-1 Lab · C&S group" },
-  { yr: "2023", col: "#38bdf8", left: 18, w: 36, lbl: "MCU CAN FD Drivers & TDCO" },
-  { yr: "2024", col: "#a78bfa", left: 36, w: 34, lbl: "Python Test Tools & C99 Codec" },
-  { yr: "2025", col: "#fbbf24", left: 54, w: 32, lbl: "Zero-Trust Pi 5 · 15 Containers" },
-  { yr: "2026", col: "#2dd4bf", left: 66, w: 32, lbl: "Hybrid RAG (0.95) & Guarded AI" },
+  { yr: "2022", col: "#34d399", left: 0, w: 50, lbl: lang === "de" ? "ISO-16845-1-Prüflabor · C&S" : "ISO 16845-1 Lab · C&S group" },
+  { yr: "2023", col: "#38bdf8", left: 12, w: 52, lbl: lang === "de" ? "CAN-FD-Treiber & TDCO" : "MCU CAN FD Drivers & TDCO" },
+  { yr: "2024", col: "#a78bfa", left: 24, w: 52, lbl: lang === "de" ? "Python-Tools & C99-Codec" : "Python Tools & C99 Codec" },
+  { yr: "2025", col: "#fbbf24", left: 36, w: 52, lbl: lang === "de" ? "Zero-Trust Pi 5 · 15 Dienste" : "Zero-Trust Pi 5 · 15 Svcs" },
+  { yr: "2026", col: "#2dd4bf", left: 46, w: 54, lbl: lang === "de" ? "Hybrid-RAG (0,95) & KI-Guard" : "Hybrid RAG (0.95) & Guard" },
 ];
+
+const micros = {
+  en: [["99.99%", "30d Uptime"], ["0.95", "Recall@5"], ["0 EXEC", "AI Shell"], ["1,000", "FD Frames"]],
+  de: [["99,99\u00A0%", "30T Uptime"], ["0,95", "Recall@5"], ["0 EXEC", "KI-Shell"], ["1.000", "FD-Frames"]],
+  ar: [["99.99%", "توافر 30 يوماً"], ["0.95", "Recall@5"], ["0 EXEC", "أوامر آلية"], ["1,000", "إطار CAN FD"]],
+}[lang];
 
 const codeTabs = [
   {
     id: "rag",
     tab: "worker/rag.js · RRF",
     lines: [
-      "01  // Reciprocal Rank Fusion (k = 60): BM25 + 1024-d bge-m3",
-      "02  export function fuseRRF(bm25Ids, vecIds, k = 60) {",
-      "03    const score = new Map();",
-      "04    bm25Ids.forEach((id, r) => score.set(id, (score.get(id) || 0) + 1 / (k + r + 1)));",
-      "05    vecIds.forEach((id, r)  => score.set(id, (score.get(id) || 0) + 1 / (k + r + 1)));",
-      "06    return [...score.entries()].sort((a, b) => b[1] - a[1]); // 0.95 Recall@5",
-      "07  }",
+      "01 // Reciprocal Rank Fusion (k = 60): BM25 + bge-m3",
+      "02 export function fuseRRF(bm25, vec, k = 60) {",
+      "03   const s = new Map();",
+      "04   const add = (id, r) =>",
+      "05     s.set(id, (s.get(id) || 0) + 1 / (k + r + 1));",
+      "06   bm25.forEach(add); vec.forEach(add);",
+      "07   return [...s.entries()].sort((a, b) => b[1] - a[1]);",
+      "08 }",
     ],
   },
   {
     id: "diag",
     tab: "diag-agent · sieve.py",
     lines: [
-      "01  # Host-side deterministic secret redaction BEFORE unprivileged LLM call",
-      "02  PATTERNS = [(r'(?:api|secret|token)_\\w{16,}', '[REDACTED:SECRET]'),",
-      "03              (r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+', '[REDACTED:EMAIL]')]",
-      "04  def scrub_logs(raw: str) -> str:",
-      "05      for pat, repl in PATTERNS: raw = re.sub(pat, repl, raw)",
-      "06      return call_airgapped_llm(raw, tools=[])  # 0 shell / 0 exec!",
+      "01 # Host secret masking BEFORE zero-tool LLM call",
+      "02 RULES = [(r'(?:api|secret|token)_\\w{16,}', '[MASKED]'),",
+      "03          (r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+', '[MASKED:MAIL]')]",
+      "04 def scrub_logs(raw: str) -> str:",
+      "05   for pat, repl in RULES: raw = re.sub(pat, repl, raw)",
+      "06   return call_airgapped_llm(raw, tools=[]) # 0 exec",
     ],
   },
   {
     id: "can",
     tab: "canfd.c · ISO CRC-21",
     lines: [
-      "01  /* ISO 11898-1:2015 CAN FD CRC-21 (payload > 16 bytes, stuff-bit aware) */",
-      "02  uint32_t canfd_crc21(const uint8_t *bits, size_t len) {",
-      "03    uint32_t crc = 0x100000u; /* initial seed + stuff count */",
-      "04    for (size_t i = 0; i < len; ++i)",
-      "05      crc = ((crc << 1) ^ (((crc >> 20) ^ bits[i]) ? 0x102899u : 0)) & 0x1FFFFFu;",
-      "06    return crc; /* 1,000 / 1,000 C99 <-> JS frames bit-identical */",
+      "01 /* ISO 11898-1:2015 CRC-21: G(x) = x^21 + 0x102899 */",
+      "02 uint32_t canfd_crc21(const uint8_t *bits, size_t n) {",
+      "03   uint32_t crc = 1u << 20; /* ISO CAN FD MSB seed */",
+      "04   for (size_t i = 0; i < n; ++i) {",
+      "05     uint32_t fb = ((crc >> 20) ^ bits[i]) & 1u;",
+      "06     crc = ((crc << 1) & 0x1FFFFFu) ^ (fb ? 0x102899u : 0u);",
+      "07   } return crc; /* 1,000/1,000 C99 <-> JS exact */",
+      "08 }",
     ],
   },
 ];
 
 const diffs = [
-  { lbl: "DE Paraphrase", bad: 25, good: 95, meta: "BM25 75% → Hybrid 95%" },
-  { lbl: "AR Cross-Lingual", bad: 15, good: 95, meta: "BM25 85% → Hybrid 95%" },
-  { lbl: "Injection Guard", bad: 88, good: 100, meta: "12 / 12 blocked pre-LLM" },
-  { lbl: "Secret Airlock", bad: 80, good: 100, meta: "100% host-scrubbed" },
-  { lbl: "Spend Bound", bad: 72, good: 100, meta: "$20/mo SQLite atomic cap" },
+  { lbl: lang === "de" ? "DE-Paraphrase" : "DE Paraphrase", bad: 25, good: 95, meta: "BM25 75% → Hybrid 95%" },
+  { lbl: lang === "de" ? "AR-Sprachbrücke" : "AR Cross-Lingual", bad: 15, good: 95, meta: "BM25 85% → Hybrid 95%" },
+  { lbl: lang === "de" ? "Injection-Schutz" : "Injection Guard", bad: 88, good: 100, meta: "12 / 12 blocked pre-LLM" },
+  { lbl: lang === "de" ? "Secret-Maskierung" : "Secret Airlock", bad: 80, good: 100, meta: "100% host-scrubbed" },
+  { lbl: lang === "de" ? "Kostenlimit" : "Spend Bound", bad: 72, good: 100, meta: "$20/mo SQLite atomic cap" },
 ];
 
 const graphNodes = [
@@ -296,10 +321,12 @@ const graphNodes = [
             </div>
 
             <div class="cc-micros" dir="ltr">
-              <div class="ccm-tile" style="--tc:#34d399"><b class="mono">99.99%</b><span>30d Uptime</span></div>
-              <div class="ccm-tile" style="--tc:#38bdf8"><b class="mono">0.95</b><span>Recall@5</span></div>
-              <div class="ccm-tile" style="--tc:#fbbf24"><b class="mono">0 EXEC</b><span>AI Shell</span></div>
-              <div class="ccm-tile" style="--tc:#a78bfa"><b class="mono">1,000</b><span>FD Frames</span></div>
+              {["#34d399", "#38bdf8", "#fbbf24", "#a78bfa"].map((tc, mi) => (
+                <div class="ccm-tile" style={`--tc:${tc}`}>
+                  <b class="mono">{micros[mi][0]}</b>
+                  <span dir="auto">{micros[mi][1]}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -510,10 +537,10 @@ const graphNodes = [
   .ccp-row {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(150px, 1.05fr) minmax(175px, 1.15fr) 142px minmax(112px, 0.85fr);
+    grid-template-columns: minmax(174px, 1.15fr) minmax(182px, 1.16fr) 118px minmax(98px, 0.74fr);
     align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: 10px;
+    padding: 11px 13px;
     border-bottom: 1px solid #131f31;
     border-inline-start: 3px solid var(--rc);
     text-decoration: none;
@@ -535,13 +562,15 @@ const graphNodes = [
     border: 1px solid var(--rc);
     display: grid;
     place-items: center;
+    font-family: var(--f-body);
+    font-variant-numeric: tabular-nums;
     font-size: 11px;
     font-weight: 600;
     color: var(--rc);
   }
   .ccr-meta { display: grid; gap: 2px; min-width: 0; }
-  .ccr-meta b { font-size: 13px; color: #f1f5fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ccr-meta span { font-size: 10px; color: #7488a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ccr-meta b { font-size: 13px; line-height: 1.25; color: #f1f5fb; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ccr-meta span { font-size: 10px; color: #7b90ac; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .ccr-stages { display: flex; align-items: center; gap: 3px; min-width: 0; }
   .ccs-pill {
@@ -562,10 +591,10 @@ const graphNodes = [
     place-items: center;
     font-size: 9px;
   }
-  .ccs-pill small { font-size: 8.5px; color: #7e92ad; }
+  .ccs-pill small { font-size: 8px; color: #7e92ad; white-space: nowrap; }
   .ccs-wire {
     flex: 1;
-    min-width: 10px;
+    min-width: 5px;
     height: 1.5px;
     background: #1b2c44;
     position: relative;
@@ -587,7 +616,7 @@ const graphNodes = [
   }
   @media (prefers-reduced-motion: reduce) { .ccs-wire em { animation: none; left: 35%; } }
 
-  .ccr-island { width: 142px; height: 70px; flex: none; }
+  .ccr-island { width: 118px; height: 62px; flex: none; }
   .isl-svg { width: 100%; height: 100%; display: block; transition: transform .2s var(--ease); }
   .ccp-row:hover .isl-svg { transform: translateY(-2px) scale(1.03); }
 
@@ -619,7 +648,13 @@ const graphNodes = [
     border: 1px solid var(--ec); color: var(--ec);
     display: grid; place-items: center; font-size: 10px; font-weight: 700;
   }
-  .ccf-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ccf-txt {
+    line-height: 1.38;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
   .ccf-go { color: #647894; font-size: 14px; }
 
   .ccg-grid { padding: 10px 12px; display: grid; gap: 7px; }
@@ -670,7 +705,7 @@ const graphNodes = [
   }
   .ccc-tab.on { color: #38bdf8; border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
   .ccc-pre {
-    margin: 0; padding: 12px 14px; font-size: 11px; line-height: 1.62;
+    margin: 0; padding: 12px 13px; font-size: 10.5px; line-height: 1.62;
     color: #9ec5ff; background: #050911; overflow-x: auto;
   }
 

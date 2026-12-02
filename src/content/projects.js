@@ -14,7 +14,7 @@ export const projects = [
       problem: "I wanted my passwords, documents and budget at home instead of in a dozen clouds, without opening my home network to the internet and without a setup that breaks silently.",
       decisions: [
         "Zero Trust instead of open ports: private services are only reachable over Tailscale; the one public entry sits behind Cloudflare Tunnel + Access with country and bot rules.",
-        "3-2-1 encrypted backups (local HDD, Google Drive, Cloudflare R2) plus a monthly automatic restore test that compares checksums. A backup is only real once it was restored.",
+        "3-2-1 encrypted backups (local HDD, Google Drive, Cloudflare R2) plus a monthly automatic restore test that compares SHA-256 hashes. A backup is only real once it was restored.",
         "Network-wide ad and tracker blocking with a recursive DNS resolver, pushed to every device through the VPN.",
         "Monitoring with push alerts split into two channels: things that are broken, and everything else.",
       ],
@@ -34,7 +34,7 @@ export const projects = [
         "Netzwerkweites Blockieren von Werbung und Trackern mit rekursivem DNS-Resolver, per VPN an jedes Gerät verteilt.",
         "Monitoring mit Push-Benachrichtigungen in zwei Kanälen: Dinge, die kaputt sind – und alles andere.",
       ],
-      evidence: {"asof": "Gemessen am 30.11.2026", "stats": [["99,99 %", "Verfügbarkeit über 14 Web-, DNS- und Port-Checks in den letzten 30 Tagen (238.718 Checks)"], ["3 / 3", "Backup-Kopien bestanden den letzten monatlichen Restore-Test (1.11.2026)"], ["23", "Health-Checks in Uptime Kuma"], ["2,2 GB", "von 4 GB RAM frei bei 15 laufenden Containern"]], "limits": ["Der Restore-Test stellt 20 zufällige Dateien pro Kopie wieder her, vergleicht ihre Hashes und prüft die Datenbank des Passwort-Tresors. Er prüft Stichproben, nicht alles.", "Schwächster Dienst der letzten 30 Tage: Paperless mit 99,89 %.", "Am 30.11.2026 hat ein Swap-Sturm den Pi eingefroren. Jeder Dienst mit RAM-Limit hat jetzt auch ein Swap-Limit.", "Ein Raspberry Pi, keine Hardware-Redundanz: Die getesteten Backups sind das Sicherheitsnetz."]},
+      evidence: {"asof": "Gemessen am 30.11.2026", "stats": [["99,99\u00A0%", "Verfügbarkeit über 14 Web-, DNS- und Port-Checks in den letzten 30 Tagen (238.718 Checks)"], ["3 / 3", "Backup-Kopien bestanden den letzten monatlichen Restore-Test (01.11.2026)"], ["23", "Health-Checks in Uptime Kuma"], ["2,2\u00A0GB", "von 4\u00A0GB RAM frei bei 15 laufenden Containern"]], "limits": ["Der Restore-Test stellt 20 zufällige Dateien pro Kopie wieder her, vergleicht ihre SHA-256-Hashes und prüft die Datenbank des Passwort-Tresors. Er prüft Stichproben, nicht alles.", "Schwächster Dienst der letzten 30 Tage: Paperless mit 99,89\u00A0%.", "Am 30.11.2026 hat Swap-Thrashing den Pi eingefroren. Jeder Dienst mit RAM-Limit hat jetzt auch ein Swap-Limit.", "Ein Raspberry Pi, keine Hardware-Redundanz: Die getesteten Backups sind das Sicherheitsnetz."]},
       learned: [
         "Zuverlässigkeit besteht vor allem aus langweiligen Details: Netzteile, USB-Platten, die sich trennen, und Timer, die sich nicht überschneiden dürfen.",
         "Jede Entscheidung aufschreiben. Die Dokumentation ist Teil des Systems.",
@@ -50,7 +50,7 @@ export const projects = [
         "حجب الإعلانات والمتتبّعات على مستوى الشبكة مع خادم DNS تكراري، يصل لكل جهاز عبر الـ VPN.",
         "مراقبة مع إشعارات على قناتين: ما هو معطّل، وكل ما عداه.",
       ],
-      evidence: {"asof": "قيست في 30 تشرين الثاني 2026", "stats": [["99.99%", "نسبة التشغيل عبر 14 فحصاً للويب وDNS والمنافذ خلال آخر 30 يوماً (238,718 فحصاً)"], ["3 / 3", "نسخ احتياطية نجحت في آخر اختبار استرجاع شهري (1 تشرين الثاني 2026)"], ["23", "فحصاً للصحة في Uptime Kuma"], ["2.2 GB", "متاحة من 4 GB ذاكرة مع 15 حاوية تعمل"]], "limits": ["اختبار الاسترجاع يستعيد 20 ملفاً عشوائياً من كل نسخة، يقارن بصماتها، ويفحص قاعدة بيانات خزنة كلمات السر. إنه عيّنة، لا استرجاع كامل.", "أضعف خدمة خلال آخر 30 يوماً: Paperless بنسبة 99.89%.", "في 30 تشرين الثاني 2026 جمّدت عاصفة swap الجهاز. كل خدمة لها حد للذاكرة صار لها حد للـ swap أيضاً.", "جهاز Raspberry Pi واحد بلا عتاد احتياطي: النسخ الاحتياطية المختبَرة هي شبكة الأمان."]},
+      evidence: {"asof": "قيست في 30 تشرين الثاني 2026", "stats": [["99.99%", "نسبة التشغيل عبر 14 فحصاً للويب وDNS والمنافذ خلال آخر 30 يوماً (238,718 فحصاً)"], ["3 / 3", "نسخ احتياطية نجحت في آخر اختبار استرجاع شهري (1 تشرين الثاني 2026)"], ["23", "فحصاً للصحة في Uptime Kuma"], ["2.2 GB", "متاحة من 4 GB ذاكرة مع 15 حاوية تعمل"]], "limits": ["اختبار الاسترجاع يستعيد 20 ملفاً عشوائياً من كل نسخة، يقارن بصمات SHA-256، ويفحص قاعدة بيانات مدير كلمات المرور. إنه عيّنة، لا استرجاع كامل.", "أضعف خدمة خلال آخر 30 يوماً: Paperless بنسبة \u206699.89%\u2069.", "في 30 تشرين الثاني 2026 جمّدت عاصفة swap الجهاز. كل خدمة لها حد للذاكرة صار لها حد للـ swap أيضاً.", "جهاز Raspberry Pi واحد بلا عتاد احتياطي: النسخ الاحتياطية المختبَرة هي شبكة الأمان."]},
       learned: [
         "الاعتمادية في الغالب تفاصيل مملّة: مزوّدات الطاقة، أقراص USB تنفصل، ومؤقّتات يجب ألا تتداخل.",
         "اكتب كل قرار. التوثيق جزء من النظام.",
@@ -132,7 +132,7 @@ export const projects = [
       evidence: {
         asof: "مُتحقّق منه في التشغيل الفعلي على Raspberry Pi 5",
         stats: [
-          ["استدعاء 1", "تمريرة JSON schema منظمة واحدة بلا أي أدوات لكل مستند ممسوح"],
+          ["استدعاء واحد", "تمريرة JSON schema منظمة واحدة بلا أي أدوات لكل مستند ممسوح"],
           ["0 أدوات", "يُعامل نص OCR كبيانات خاملة تماماً وليس كأوامر قابلة للتنفيذ"],
           ["$20 / شهر", "سقف ميزانية ذري مشترك بـ SQLite يُحجز مسبقاً قبل كل استدعاء"],
           ["0", "تعديلات يدوية تم الكتابة فوقها (الحقول المصححة يدوياً محمية دائماً)"],
@@ -175,12 +175,12 @@ export const projects = [
       tagline: "Fällt ein Dienst aus, sammelt der Server Belege, ein LLM stellt die Diagnose, und ich bekomme eine Nachricht mit Ursache und Lösung.",
       problem: "Ein Alarm, der um 3 Uhr nachts nur \"DOWN\" sagt, startet eine lange Suche in Logs. Ich wollte die ersten zehn Minuten dieser Suche erledigt haben, bevor ich aufs Handy schaue.",
       decisions: [
-        "Rechtetrennung: Ein deterministischer Collector führt eine feste Whitelist von Lesebefehlen aus; die Konfiguration wählt nur eingebaute Checks, niemals Befehle.",
+        "Privilegientrennung: Ein deterministischer Collector führt eine feste Whitelist von Lesebefehlen aus; die Konfiguration wählt nur eingebaute Checks, niemals Befehle.",
         "Geheimnisse werden geschwärzt, bevor etwas den Collector verlässt (Tokens, Passwörter, E-Mail-Adressen, Push-Topics, lange Blobs) – mit Tests für die Schwärzung.",
         "Das Modell läuft als unprivilegierter Nutzer ohne Tools. Es diagnostiziert nur und führt nie eine Lösung aus.",
         "Flapping-Schutz, Ratenlimits und ein eigenes Monatslimit innerhalb des gemeinsamen KI-Budgets.",
       ],
-      evidence: {"asof": "Gemessen am 30.11.2026", "stats": [["54", "Diagnoseberichte in 40 Tagen (21.10. – 30.11.2026)"], ["~14", "unterschiedliche Probleme dahinter"], ["31 / 54", "Berichte mit Ursache in hoher Sicherheit"], ["0", "Befehle durch die KI ausgeführt: sie diagnostiziert nur"]], "incident": {"h": "Ein echter Vorfall · 20.11.2026", "steps": [["Alarm", "Uptime Kuma: Paperless DOWN, HTTP 400."], ["Belege", "Der Container war gesund, aber Django meldete DisallowedHost: Die private Adresse des Servers fehlte in ALLOWED_HOSTS. Der Container war 8 Minuten vorher neu erstellt worden."], ["Diagnose", "Hohe Sicherheit: Adresse in PAPERLESS_ALLOWED_HOSTS eintragen und den Container neu erstellen, ohne Wildcard, damit die Host-Header-Prüfung aktiv bleibt. Sie verknüpfte auch einen fehlschlagenden Suchindex-Job mit derselben Ursache."], ["Lösung", "Genau so habe ich es von Hand umgesetzt. Der Agent selbst hat nichts verändert."]]}, "limits": ["Solange ein Problem andauert, diagnostiziert er alle 30 Minuten neu: Ein erschöpftes API-Kontingent erzeugte 21 fast gleiche Berichte. Nächster Schritt: ein Bericht pro Vorfall.", "15 von 54 Berichten enden mit „Ursache unklar“ und niedriger Sicherheit. Das ist gewollt: Er sagt es, statt zu raten.", "Zwei frühe Diagnosen hielten eine gesunde Platte für schreibgeschützt, weil der abgeschottete Agent seine eigene schreibgeschützte Sicht sah. Jetzt liest er die Mount-Tabelle des Hosts."]},
+      evidence: {"asof": "Gemessen am 30.11.2026", "stats": [["54", "Diagnoseberichte in 40 Tagen (21.10. – 30.11.2026)"], ["~14", "unterschiedliche Probleme dahinter"], ["31 / 54", "Berichte mit Ursache in hoher Konfidenz"], ["0", "Befehle durch die KI ausgeführt: sie diagnostiziert nur"]], "incident": {"h": "Ein echter Vorfall · 20.11.2026", "steps": [["Alarm", "Uptime Kuma: Paperless DOWN, HTTP 400."], ["Belege", "Der Container war gesund, aber Django meldete DisallowedHost: Die private Adresse des Servers fehlte in ALLOWED_HOSTS. Der Container war 8 Minuten vorher neu erstellt worden."], ["Diagnose", "Hohe Konfidenz: Adresse in PAPERLESS_ALLOWED_HOSTS eintragen und den Container neu erstellen, ohne Wildcard, damit die Host-Header-Prüfung aktiv bleibt. Sie verknüpfte auch einen fehlschlagenden Suchindex-Job mit derselben Ursache."], ["Lösung", "Genau so habe ich es von Hand umgesetzt. Der Agent selbst hat nichts verändert."]]}, "limits": ["Solange ein Problem andauert, diagnostiziert er alle 30 Minuten neu: Ein erschöpftes API-Kontingent erzeugte 21 fast gleiche Berichte. Nächster Schritt: ein Bericht pro Vorfall.", "15 von 54 Berichten enden mit „Ursache unklar“ und niedriger Konfidenz. Das ist gewollt: Er sagt es, statt zu raten.", "Zwei frühe Diagnosen hielten eine gesunde Platte für schreibgeschützt, weil der abgeschottete Agent seine eigene schreibgeschützte Sicht sah. Jetzt liest er die Mount-Tabelle des Hosts."]},
       learned: [
         "Ein LLM im Betrieb einzusetzen ist sicher, wenn das System drumherum so gebaut ist, dass es nichts tun kann.",
         "Gute Belege sind wichtiger als ein größeres Modell: Logs auf Warnungen und Fehler zu filtern halbierte den Input und verbesserte die Antworten.",

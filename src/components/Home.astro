@@ -1108,6 +1108,7 @@ const recentDays = uptime.days.slice(-14);
         b.classList.toggle("on", on);
         b.setAttribute("aria-selected", String(on));
       });
+      capGrid?.classList.toggle("is-filtered", f !== "all");
       capGrid?.querySelectorAll<HTMLElement>("[data-cap-grp]").forEach((tile) => {
         const match = f === "all" || tile.dataset.capGrp === f;
         tile.style.display = match ? "" : "none";
@@ -1497,6 +1498,11 @@ const recentDays = uptime.days.slice(-14);
   /* ---------- 04 Capabilities Bento ---------- */
   .cap-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; }
   .cap-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .cap-bento:not(.is-filtered) .cap-tile:first-child {
+    grid-column: 1 / -1;
+    border-color: color-mix(in srgb, var(--accent-primary) 34%, var(--border-hairline));
+  }
+  .cap-bento.is-filtered { grid-template-columns: minmax(0, 1fr); }
   .cap-tile {
     padding: 22px; border-radius: 14px; border: 1px solid var(--border-hairline);
     background: var(--bg-surface); box-shadow: var(--shadow-surface); display: grid; gap: 14px; align-content: start;

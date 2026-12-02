@@ -288,10 +288,10 @@ const defaultIdx = Math.min(3, Math.max(0, nodes.length - 1));
     background: color-mix(in srgb, var(--accent-subtle) 65%, var(--bg-surface));
     box-shadow: 0 0 0 1px var(--accent-primary);
   }
-  .bp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10.5px; color: var(--fg-muted); }
-  .pin-id { color: var(--accent-primary); font-weight: 500; }
+  .bp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10.5px; color: var(--fg-muted); min-width: 0; }
+  .pin-id { color: var(--accent-primary); font-weight: 500; flex: none; }
   .bp-node.on .pin-id { color: var(--signal-ok); }
-  .pin-b { font-family: var(--f-body); font-size: 10.5px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pin-b { font-family: var(--f-body); font-size: 10.5px; color: var(--fg-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bp-t { font-size: 13.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
   .v-link { display: none; }
 
