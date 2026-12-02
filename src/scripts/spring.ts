@@ -13,7 +13,7 @@ export function createSpring(initial: number, onUpdate: (val: number) => void, s
   let raf = 0;
   let last = 0;
   const damping = 2 * Math.sqrt(stiffness); // exact critical damping (zeta = 1.0)
-  const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = typeof document !== "undefined" && document.documentElement.dataset.motion === "reduce";
 
   function step(now: number) {
     const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));

@@ -191,7 +191,7 @@ const baseHref = import.meta.env.BASE_URL.replace(/\/$/, "");
     // project pages link here with ?ask=<question>: run it once, then clean the address bar
     root.querySelector(".a-own")?.addEventListener("click", () => { stopReplay(); reset(true); input.focus(); });
     input.addEventListener("focus", () => { if (root.classList.contains("replaying")) { stopReplay(); reset(true); } });
-    if (root.dataset.replay && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (root.dataset.replay && document.documentElement.dataset.motion !== "reduce") {
       const rec = JSON.parse(root.dataset.replay); let played = false;
       new IntersectionObserver(([e], io) => { if (e.isIntersecting && !played && !busy) { played = true; io.disconnect(); playReplay(rec); } }, { threshold: .4 }).observe(root);
     }

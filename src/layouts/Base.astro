@@ -19,6 +19,7 @@ interface Props { lang: string; route?: string; title: string; description: stri
 const { lang, route = "/", title, description, noindex = false } = Astro.props;
 const t = ui[lang];
 const N = V3[lang].nav;
+const MOT = { en: { on: "Motion: on", off: "Motion: off" }, de: { on: "Bewegung: an", off: "Bewegung: aus" }, ar: { on: "الحركة: تعمل", off: "الحركة: متوقفة" } }[lang];
 const site = Astro.site?.toString().replace(/\/$/, "") ?? "";
 const canonical = site + path(lang, route);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -38,7 +39,7 @@ const person = {
 };
 ---
 <!doctype html>
-<html lang={lang} dir={DIR[lang]} data-theme="dark">
+<html lang={lang} dir={DIR[lang]} data-theme="dark" data-motion="full">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -67,6 +68,8 @@ const person = {
     document.documentElement.classList.add("js");
     /* saved choice in v4 lab key; Pitch-Black Obsidian Lab (#040609) is always the default entry experience */
     try { const s = localStorage.getItem("mm_lab_theme"); document.documentElement.dataset.theme = s === "light" ? "light" : "dark"; } catch (e) {}
+    /* motion: saved choice ("full"/"reduce") wins, else follow the OS "Reduce motion" setting */
+    try { const m = localStorage.getItem("mm_motion"); document.documentElement.dataset.motion = m === "full" || m === "reduce" ? m : (matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduce" : "full"); } catch (e) { document.documentElement.dataset.motion = "full"; }
     document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "light" ? "#f6f7f9" : "#040609";
   </script>
 </head>
@@ -117,6 +120,7 @@ const person = {
       <span>© {new Date().getFullYear()} Moutaz Mohammad</span>
       <span class="colophon">{t.footer.built}</span>
       <span class="flinks">
+        <button class="motion-btn" type="button" aria-pressed="true" data-on={MOT.on} data-off={MOT.off}><span class="mo-dot" aria-hidden="true"></span><span data-mo-label>{MOT.on}</span></button>
         <a href={href(path(lang, "/impressum"))}>{t.footer.imprint}</a>
         <a href={href(path(lang, "/privacy"))}>{t.footer.privacy}</a>
       </span>
@@ -189,10 +193,14 @@ const person = {
   .foot { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; }
   .flinks { display: flex; gap: 16px; flex-wrap: wrap; }
   .flinks a { text-decoration: none; } .flinks a:hover { color: var(--fg-primary); }
+  .motion-btn { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+  .motion-btn:hover { color: var(--fg-primary); }
+  .mo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-muted); }
+  .motion-btn[aria-pressed="true"] .mo-dot { background: var(--accent-primary); }
   @media (pointer: coarse) {
     .langs a { min-width: 34px; min-height: 44px; display: grid; place-items: center; padding-block: 0; }
     .theme, .menu { width: 44px; height: 44px; } .cvbtn { height: 44px; }
-    .flinks a { min-height: 44px; display: inline-flex; align-items: center; padding-block: 0; }
+    .flinks a, .motion-btn { min-height: 44px; display: inline-flex; align-items: center; padding-block: 0; }
     .logo { min-height: 44px; }
   }
   @media (pointer: coarse) and (max-width: 420px) { .langs a { min-width: 30px; min-height: 44px; padding-inline: 5px; } .tools { gap: 5px; } }

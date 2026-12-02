@@ -317,7 +317,5 @@ const defaultIdx = Math.min(3, Math.max(0, nodes.length - 1));
   @media (pointer: coarse) {
     button.bp-node { min-height: 48px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .pkt, .v-link i { animation: none; opacity: 0; }
-  }
+  :global(:root[data-motion="reduce"]) .pkt, :global(:root[data-motion="reduce"]) .v-link i { animation: none; opacity: 0; }
 </style>

@@ -54,7 +54,11 @@ export function mountKinetic3d(opts: KineticOpts) {
   const ctx = cv.getContext("2d", { alpha: true });
   if (!ctx) return;
 
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Reduced motion (site switch, see Base.astro): no autoplay, but the scene still follows the user's own input,
+  // rendering for a short window after each interaction and then stopping.
+  let reduce = document.documentElement.dataset.motion === "reduce";
+  let wakeUntil = 0;
+  const wake = (ms = 1400) => { wakeUntil = Math.max(wakeUntil, performance.now() + ms); start(); };
   let w = 1, h = 1, dpr = 1, ready = false;
 
   function resize() {
@@ -154,7 +158,7 @@ export function mountKinetic3d(opts: KineticOpts) {
     velYaw = stepY;
     velPitch = stepP;
     lx = e.clientX; ly = e.clientY;
-    if (reduce) drawFrame(0.016);
+    if (reduce) wake();
   }, { passive: true });
 
   const endDrag = () => { dragging = false; };
@@ -1035,7 +1039,7 @@ export function mountKinetic3d(opts: KineticOpts) {
   }
 
   function loop(now: number) {
-    if (!visible || reduce) { running = false; return; }
+    if (!visible || (reduce && !dragging && now > wakeUntil)) { running = false; return; }
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     elapsed += dt;
@@ -1044,7 +1048,7 @@ export function mountKinetic3d(opts: KineticOpts) {
   }
 
   function start() {
-    if (running || reduce) return;
+    if (running || (reduce && performance.now() > wakeUntil)) return;
     running = true;
     last = performance.now();
     requestAnimationFrame(loop);
@@ -1063,10 +1067,19 @@ export function mountKinetic3d(opts: KineticOpts) {
   }, { rootMargin: "140px" });
   io.observe(cv);
 
+  // hover/tap also wake the scene in reduced mode; the motion toggle switches live
+  cv.addEventListener("pointermove", () => { if (reduce) wake(); }, { passive: true });
+  cv.addEventListener("pointerdown", () => { if (reduce) wake(); }, { passive: true });
+  cv.addEventListener("pointerleave", () => { if (reduce) wake(); }, { passive: true });
+  document.addEventListener("mm:motion", () => {
+    reduce = document.documentElement.dataset.motion === "reduce";
+    if (reduce) drawFrame(0.016); else if (visible) start();
+  });
+
   return {
     redraw: () => {
       drawFrame(0.016);
-      if (visible) start();
+      if (visible) { if (reduce) wake(); else start(); }
     },
   };
 }

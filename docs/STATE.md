@@ -16,6 +16,7 @@ Current facts only (no diary). Agents update this at the end of every task.
 - AI: Worker RAG on Workers AI (`worker/index.js` + `rag.js`), static index `public/rag/index.json` (`node scripts/rag-index.mjs`).
 - RAG eval (`scripts/rag-eval.mjs`): 60 questions (20 EN/DE/AR) + guard set (12 attacks, 6 harmless look-alikes). Hybrid against live; keyword baseline via local dev worker with `NO_AI=1` + `OUT=bm25`. 1 Dec 2026: hybrid 0.95 / MRR 0.91, keyword 0.83, guard 12/12 blocked, 1/6 false positive ("act as").
 - CAN check: `scripts/can-crosscheck.mjs` (1,000 seeded frames, both site encoders + receiver + one bit flip per frame); Python reference = `~/projects/web/github-profile/scripts/canfd.py` (CRC-17 only). Results in `projects.js` `can-tools` evidence.
+- Motion: `html[data-motion="full"|"reduce"]` is the single switch (set in `Base.astro` head: saved `mm_motion` wins, else the OS "Reduce motion" setting). CSS uses `:global(:root[data-motion=…])`, JS reads `dataset.motion`; footer "Motion: on/off" button + Cmd+K action toggle it live (`fx.js`, event `mm:motion`). In reduce mode `kinetic3d.ts` has no autoplay but still renders ~1.4 s after each drag/hover/stage click (decision 0008).
 - Touch targets: 44 px height under `(pointer: coarse)`; header lang buttons stay 30–34 px wide at `<=420 px` so the AR header never overflows.
 - Build here: `nice -n 19 docker run --rm -u "$(id -u):$(id -g)" -v /home/pi/moutazm.com:/app -w /app node:22-alpine npm run build`.
 

@@ -430,10 +430,8 @@ const T = {
     50% { opacity: 1; }
     100% { transform: translateY(18px); opacity: 0.1; }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .ac-star { animation: starBreathe 3.2s ease-in-out infinite; }
-    .ac-drop { animation: dropFall 2.2s linear infinite; }
-  }
+  :global(:root[data-motion="full"]) .ac-star { animation: starBreathe 3.2s ease-in-out infinite; }
+  :global(:root[data-motion="full"]) .ac-drop { animation: dropFall 2.2s linear infinite; }
 
   .ac-inspector {
     padding: 24px;

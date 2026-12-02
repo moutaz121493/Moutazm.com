@@ -34,6 +34,7 @@ const T = {
     copyMail: "Copy Email · moutaz@moutazm.com",
     copied: "✓ Copied moutaz@moutazm.com",
     theme: "Toggle Dark / Light Theme",
+    motion: "Turn Animations On / Off",
     navHint: "↑↓ navigate · ↵ select · esc close",
   },
   de: {
@@ -60,6 +61,7 @@ const T = {
     copyMail: "E-Mail kopieren · moutaz@moutazm.com",
     copied: "✓ Kopiert: moutaz@moutazm.com",
     theme: "Dunkles / Helles Design umschalten",
+    motion: "Animationen ein- / ausschalten",
     navHint: "↑↓ wählen · ↵ öffnen · esc schließen",
   },
   ar: {
@@ -86,6 +88,7 @@ const T = {
     copyMail: "نسخ البريد · moutaz@moutazm.com",
     copied: "✓ تم النسخ: moutaz@moutazm.com",
     theme: "تبديل المظهر الداكن / الفاتح",
+    motion: "تشغيل / إيقاف الحركة",
     navHint: "↑↓ للتنقل · ↵ للفتح · esc للإغلاق",
   },
 }[lang];
@@ -173,6 +176,7 @@ const groups = [
       { label: T.dlCv, tag: "PDF", href: pdfHref, download: pdfName, kw: "download pdf cv lebenslauf" },
       { label: T.copyMail, tag: "COPY", action: "copy-email", kw: "email contact mail moutaz" },
       { label: T.theme, tag: "UI", action: "toggle-theme", kw: "dark light mode theme colour" },
+      { label: T.motion, tag: "UI", action: "toggle-motion", kw: "motion animation animations reduce bewegung animationen حركة" },
       ...(lang !== "en" ? [{ label: "Switch language → English", tag: "EN", href: base + path("en", route), kw: "english language en" }] : []),
       ...(lang !== "de" ? [{ label: "Sprache wechseln → Deutsch", tag: "DE", href: base + path("de", route), kw: "german deutsch de sprache" }] : []),
       ...(lang !== "ar" ? [{ label: "تغيير اللغة ← العربية", tag: "AR", href: base + path("ar", route), kw: "arabic ar عربي" }] : []),
@@ -384,6 +388,9 @@ const groups = [
         if (!act) { dlg.close(); return; }
         if (act === "toggle-theme") {
           document.querySelector<HTMLButtonElement>("button.theme")?.click();
+          dlg.close();
+        } else if (act === "toggle-motion") {
+          document.querySelector<HTMLButtonElement>("button.motion-btn")?.click();
           dlg.close();
         } else if (act === "copy-email") {
           const email = dlg.dataset.email || "moutaz@moutazm.com";

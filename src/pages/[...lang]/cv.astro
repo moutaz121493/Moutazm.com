@@ -885,7 +885,7 @@ const isProGroup = (h: string) => /Embedded|Fahrzeug|الأنظمة|Python|با�
   .cvb-wires.dim { opacity: 0.12; }
   .cvb-wires path { stroke-dasharray: 7 4; animation: bpFlow 1.8s linear infinite; }
   @keyframes bpFlow { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
-  @media (prefers-reduced-motion: reduce) { .cvb-wires path { animation: none; } }
+  :global(:root[data-motion="reduce"]) .cvb-wires path { animation: none; }
 
   .cv-kpis {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;

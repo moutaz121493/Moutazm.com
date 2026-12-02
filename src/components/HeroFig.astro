@@ -340,5 +340,5 @@ const UI = {
     .hf-nodes li { display: flex; align-items: center; }
     .hf-fields span { font-size: 9px; }
   }
-  @media (prefers-reduced-motion: reduce) { .hf-probe { display: none; } .hf-nodes span { animation: none; } }
+  :global(:root[data-motion="reduce"]) .hf-probe { display: none; } :global(:root[data-motion="reduce"]) .hf-nodes span { animation: none; }
 </style>

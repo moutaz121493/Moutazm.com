@@ -161,7 +161,7 @@ export function createScope(canvas, { onRead, labels = {} } = {}) {
       seq = s; events = ev; span = [0, s.length ? s.at(-1).t1 : 1]; cur = -1;
       if (focus && W < 700) { const w = span[1] * .45; view = [Math.max(0, focus - w / 2), 0]; view[1] = view[0] + w; setView(view[0], view[1]); }
       else { view = span.slice(); }
-      if (animateSweep && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (animateSweep && document.documentElement.dataset.motion !== "reduce") {
         const t0 = performance.now();
         const tick = (now) => {
           sweep = Math.min(1, (now - t0) / 260);

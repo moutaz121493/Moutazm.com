@@ -382,7 +382,7 @@ const T = {
     from { stroke-dashoffset: 18; }
     to { stroke-dashoffset: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .il-cable { animation: none; } }
+  :global(:root[data-motion="reduce"]) .il-cable { animation: none; }
 
   .il-wrap.is-fault .il-fault-bay { stroke: #ff6464; fill: rgba(96, 20, 24, 0.75); }
   .il-wrap.is-fault .il-ops-screen { stroke: #ffb042; }

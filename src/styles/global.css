@@ -158,11 +158,10 @@ a.card:hover, a.tile:hover, .card.link:hover { border-color: var(--border-strong
 
 /* content is always visible (no scroll reveals) */
 .reveal { opacity: 1 !important; transform: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .led { opacity: 1; }
-}
+/* motion: html[data-motion] is set in Base.astro (saved choice, else the OS setting); footer + Cmd+K toggle it */
+:root[data-motion="reduce"] { scroll-behavior: auto; }
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+:root[data-motion="reduce"] .led { opacity: 1; }
 
 /* ---- v3 editorial system ---- */
 /* section header: numbered rule (01 — Name) + large editorial heading */
