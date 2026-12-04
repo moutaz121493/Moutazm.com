@@ -18,6 +18,9 @@ Current facts only (no diary). Agents update this at the end of every task.
 - CAN check: `scripts/can-crosscheck.mjs` (1,000 seeded frames, both site encoders + receiver + one bit flip per frame); Python reference = `~/projects/web/github-profile/scripts/canfd.py` (CRC-17 only). Results in `projects.js` `can-tools` evidence.
 - Motion: `html[data-motion="full"|"reduce"]` is the single switch (set in `Base.astro` head: saved `mm_motion` wins, else the OS "Reduce motion" setting). CSS uses `:global(:root[data-motion=…])`, JS reads `dataset.motion`; footer "Motion: on/off" button + Cmd+K action toggle it live (`fx.js`, event `mm:motion`). In reduce mode `kinetic3d.ts` has no autoplay but still renders ~1.4 s after each drag/hover/stage click (decision 0008).
 - Home 06 "How I work": 4 rule tiles + a full-width learning-pattern strip (learn → build → measure; copy in `about.learn` of `src/i18n/v3/*.json`, Arabic Latin terms wrapped in LRI/PDI). The chat's "Learning" line in `cv.js` says the same.
+- diag-agent numbers (67 reports, 33/67 high-confidence, 15/67 unclear, ~16 problems, 42 days; measured 4 Dec 2026 from `~/reports/site/incidents/incidents.json`) are hard-coded in 11 files: projects.js, i18n/v3 + i18n/ig (all langs), Home, Cinema, AiCinema, AmberContainmentScene, DiagInspector, LabConsoleMatrix, Flow, scripts/build-cv-pdf.mjs. Refresh all together.
+- CV PDFs: the Docker build reuses `public/cv/*.pdf` (no Playwright inside). After CV text changes: `node scripts/build-cv-pdf.mjs --html-only /out` in Docker, then render the 3 HTML files to `public/cv/` with `~/tools/shotenv/bin/python` (A4, print_background, prefer_css_page_size).
+- After any text change: `node scripts/rag-index.mjs` (incremental) so no RAG chunk is stale.
 - Touch targets: 44 px height under `(pointer: coarse)`; header lang buttons stay 30–34 px wide at `<=420 px` so the AR header never overflows.
 - Build here: `nice -n 19 docker run --rm -u "$(id -u):$(id -g)" -v /home/pi/moutazm.com:/app -w /app node:22-alpine npm run build`.
 
@@ -28,6 +31,4 @@ Current facts only (no diary). Agents update this at the end of every task.
 - Nothing planned.
 
 ## Known problems
-- diag-agent page limitation text says "re-diagnoses every 30 min" until the one-report-per-incident fix is installed on the Pi.
 - Guard blocks harmless "act as …" questions (role-hijack rule); shown as a limitation, not fixed.
-- M.Sc. date reads "Expected Jul/Aug 2027" (`cv.js`, owner data): owner should pick one month.

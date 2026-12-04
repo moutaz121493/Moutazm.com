@@ -122,9 +122,9 @@ const archive = ["diag-agent", "paperless-ai", "guarded-agent-template", "whatsa
 
 const bentoStats = {
   "diag-agent": {
-    en: { nom: [["54", "outage reports · 40d"], ["31 / 54", "high-confidence causes"]], sec: [["0", "AI commands executed"], ["~14", "distinct root issues"]] },
-    de: { nom: [["54", "Diagnosen · 40 Tage"], ["31 / 54", "Ursachen hoch-konfident"]], sec: [["0", "ausgeführte KI-Befehle"], ["~14", "erkannte Fehlermuster"]] },
-    ar: { nom: [["54", "تقرير تشخيص · 40 يوماً"], ["31 / 54", "سبب جذري بثقة عالية"]], sec: [["0", "أوامر نفّذها النموذج"], ["~14", "عطل مختلف مكتشف"]] },
+    en: { nom: [["67", "outage reports · 42d"], ["33 / 67", "high-confidence causes"]], sec: [["0", "AI commands executed"], ["~16", "distinct root issues"]] },
+    de: { nom: [["67", "Diagnosen · 42 Tage"], ["33 / 67", "Ursachen hoch-konfident"]], sec: [["0", "ausgeführte KI-Befehle"], ["~16", "erkannte Fehlermuster"]] },
+    ar: { nom: [["67", "تقرير تشخيص · 42 يوماً"], ["33 / 67", "سبب جذري بثقة عالية"]], sec: [["0", "أوامر نفّذها النموذج"], ["⁦~16⁩", "عطل مختلف مكتشف"]] },
   },
   "paperless-ai": {
     en: { nom: [["1 call", "JSON-schema pass / doc"], ["0", "manual edits overwritten"]], sec: [["0 tools", "OCR quarantined as data"], ["$20 / mo", "atomic SQLite spend cap"]] },
@@ -238,7 +238,7 @@ const telemetryCopy = {
       { lbl: "Active Monitoring", val: "23 checks", sub: "14 services + 9 cron/backup", href: href("/projects/moutaz-home/"), kind: "wave" },
       { lbl: "Backup Verification", val: "3 / 3 OK", sub: "3-2-1 encrypted restic drills", href: href("/projects/moutaz-home/"), kind: "vaults" },
       { lbl: "RAG Evaluation", val: `${num(hyb.all.recall5)} R@5`, sub: `MRR ${num(hyb.all.mrr)} · 60 EN/DE/AR`, href: "#flag-b", kind: "rag" },
-      { lbl: "Diagnostic Reports", val: "54 reports", sub: "31 hi-conf · 0 AI commands", href: href("/projects/diag-agent/"), kind: "ops" },
+      { lbl: "Diagnostic Reports", val: "67 reports", sub: "33 hi-conf · 0 AI commands", href: href("/projects/diag-agent/"), kind: "ops" },
     ],
   },
   de: {
@@ -249,7 +249,7 @@ const telemetryCopy = {
       { lbl: "Aktives Monitoring", val: "23 Checks", sub: "14 Dienste + 9 Cron/Backup", href: href("/projects/moutaz-home/"), kind: "wave" },
       { lbl: "Backup-Prüfung", val: "3 / 3 OK", sub: "3-2-1 Restic-Restore-Tests", href: href("/projects/moutaz-home/"), kind: "vaults" },
       { lbl: "RAG-Evaluation", val: `${num(hyb.all.recall5)} R@5`, sub: `MRR ${num(hyb.all.mrr)} · 60 EN/DE/AR`, href: "#flag-b", kind: "rag" },
-      { lbl: "Diagnose-Berichte", val: "54 Reports", sub: "31 hoch-konf. · 0 KI-Befehle", href: href("/projects/diag-agent/"), kind: "ops" },
+      { lbl: "Diagnose-Berichte", val: "67 Reports", sub: "33 hoch-konf. · 0 KI-Befehle", href: href("/projects/diag-agent/"), kind: "ops" },
     ],
   },
   ar: {
@@ -260,7 +260,7 @@ const telemetryCopy = {
       { lbl: "فحوص المراقبة النشطة", val: "23 فحصاً", sub: "14 خدمة + 9 مهام نسخ احتياطي", href: href("/projects/moutaz-home/"), kind: "wave" },
       { lbl: "التحقق من النسخ الاحتياطي", val: "3 / 3 ناجحة", sub: "استعادة مشفرة 3-2-1 بـ restic", href: href("/projects/moutaz-home/"), kind: "vaults" },
       { lbl: "تقييم الاسترجاع RAG", val: `${num(hyb.all.recall5)} R@5`, sub: `MRR ${num(hyb.all.mrr)} · 60 سؤالاً`, href: "#flag-b", kind: "rag" },
-      { lbl: "تقارير التشخيص الآلي", val: "54 تقريراً", sub: "31 بثقة عالية · 0 أوامر منفذة", href: href("/projects/diag-agent/"), kind: "ops" },
+      { lbl: "تقارير التشخيص الآلي", val: "67 تقريراً", sub: "33 بثقة عالية · 0 أوامر منفذة", href: href("/projects/diag-agent/"), kind: "ops" },
     ],
   },
 }[lang];
@@ -308,7 +308,7 @@ const timelineCopy = {
         title: "Cross-Lingual Hybrid RAG & Air-Gapped AI Agents",
         tech: "bge-m3 · BM25 + RRF · Cloudflare Workers AI · FastAPI · SQLite",
         prob: "Bridging Arabic/German/English retrieval gaps while guaranteeing AI agents cannot leak secrets, execute shell commands, or overrun cost.",
-        res: "0.95 Recall@5 (+14% vs BM25) · 54 diag-agent outage reports with 0 AI commands · $20/mo atomic spend lock.",
+        res: "0.95 Recall@5 (+14% vs BM25) · 67 diag-agent outage reports with 0 AI commands · $20/mo atomic spend lock.",
         href: href("/projects/diag-agent/"),
       },
     ],
@@ -355,7 +355,7 @@ const timelineCopy = {
         title: "Sprachübergreifendes Hybrid-RAG & isolierte KI-Agenten",
         tech: "bge-m3 · BM25 + RRF · Cloudflare Workers AI · FastAPI · SQLite",
         prob: "AR/DE/EN-Suche präzise fusionieren und KI-Agenten ohne Shell-Zugriff, Secret-Leaks oder Kostenrisiko betreiben.",
-        res: "0,95 Recall@5 (+14 % ggü. BM25) · 54 diag-agent-Berichte mit 0 KI-Befehlen · $20/Mo. SQLite-Limit.",
+        res: "0,95 Recall@5 (+14 % ggü. BM25) · 67 diag-agent-Berichte mit 0 KI-Befehlen · $20/Mo. SQLite-Limit.",
         href: href("/projects/diag-agent/"),
       },
     ],
@@ -402,7 +402,7 @@ const timelineCopy = {
         title: "استرجاع RAG الهجين العابر للغات ووكلاء الذكاء المعزولون",
         tech: "bge-m3 · BM25 + RRF · Cloudflare Workers AI · FastAPI · SQLite",
         prob: "دمج البحث الدلالي والمعجمي بالعربية والألمانية والإنجليزية مع منع تسرب الأسرار أو تنفيذ أي أوامر.",
-        res: "دقة 0.95 Recall@5 · ‏54 تقرير تشخيص آلي بـ 0 أوامر منفذة · سقف ميزانية $20/شهر.",
+        res: "دقة 0.95 Recall@5 · ‏67 تقرير تشخيص آلي بـ 0 أوامر منفذة · سقف ميزانية $20/شهر.",
         href: href("/projects/diag-agent/"),
       },
     ],

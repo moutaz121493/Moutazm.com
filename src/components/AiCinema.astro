@@ -93,7 +93,7 @@ const DATA: Record<string, Record<string, ProjCopy>> = {
         ["01 · INCIDENT TRIGGER", "Monitor detects DOWN + 2-min flap filter", "Uptime Kuma flags HTTP/DNS/port failure and re-verifies after 2 minutes inside a shared monthly budget.", "23 monitors"],
         ["02 · RO COLLECTOR", "Whitelisted checks + deterministic redaction", "Runs fixed read-only host checks (including mount table) and scrubs secrets before logs leave the collector.", "Read-only"],
         ["03 · AIR-GAPPED LLM", "Unprivileged diagnosis with zero tools", "Analyzes warning/error-filtered evidence with zero execution privileges; says 'unclear' when confidence is low.", "0 tools · 0 exec"],
-        ["04 · CAUSE + FIX", "Actionable root cause pushed to phone", "31 of 54 real incidents diagnosed with high confidence (e.g. Paperless ALLOWED_HOSTS); human applies fix.", "31 / 54 hi-conf"],
+        ["04 · CAUSE + FIX", "Actionable root cause pushed to phone", "33 of 67 real incidents diagnosed with high confidence (e.g. Paperless ALLOWED_HOSTS); human applies fix.", "33 / 67 hi-conf"],
       ],
     },
     de: {
@@ -104,7 +104,7 @@ const DATA: Record<string, Record<string, ProjCopy>> = {
         ["01 · ALARM-TRIGGER", "Ausfall erkannt + 2-Minuten-Flapping-Schutz", "Uptime Kuma meldet Fehler und prüft nach 2 Minuten erneut innerhalb des monatlichen KI-Budgets.", "23 Checks"],
         ["02 · RO-COLLECTOR", "Feste Lesebefehl-Whitelist + Redaction", "Sammelt Systemstatus inkl. Host-Mounts und schwärzt Geheimnisse vor der Übergabe.", "Nur Lesen"],
         ["03 · ISOLIERTES LLM", "Unprivilegierte Diagnose ohne Tools", "Analysiert auf Fehler gefilterte Logs komplett ohne Ausführungsrechte; meldet ehrlich Unsicherheit.", "0 Tools · 0 Exec"],
-        ["04 · URSACHE + FIX", "Präzise Diagnose aufs Smartphone", "31 von 54 realen Vorfällen mit hoher Sicherheit gelöst; der Mensch setzt den Fix kontrolliert um.", "31 / 54 gelöst"],
+        ["04 · URSACHE + FIX", "Präzise Diagnose aufs Smartphone", "33 von 67 realen Vorfällen mit hoher Sicherheit gelöst; der Mensch setzt den Fix kontrolliert um.", "33 / 67 gelöst"],
       ],
     },
     ar: {
@@ -115,7 +115,7 @@ const DATA: Record<string, Record<string, ProjCopy>> = {
         ["01 · رصد العطل", "اكتشاف التوقف + حماية دقيقتين من التذبذب", "يرصد Uptime Kuma العطل ويعيد الفحص بعد دقيقتين ضمن سقف الميزانية الشهرية.", "23 فحصاً"],
         ["02 · جامع قراءة فقط", "قائمة فحوص ثابتة وإخفاء للأسرار", "ينفذ فحوص قراءة فقط (بما فيها أقراص المضيف) ويحذف أي بيانات سرية قبل المغادرة.", "قراءة فقط"],
         ["03 · نموذج معزول", "تشخيص بلا صلاحيات وبلا أي أدوات", "يحلل سجلات الأخطاء المصفّاة دون أي قدرة تنفيذية، ويصرح بوضوح عند نقص الأدلة.", "0 أدوات"],
-        ["04 · السبب والحل", "رسالة تشخيص جاهزة للتطبيق اليدوي", "31 من 54 حادثة حقيقية شُخّصت بثقة عالية، ويطبّق الإنسان الإصلاح بأمان.", "31 / 54 بثقة عالية"],
+        ["04 · السبب والحل", "رسالة تشخيص جاهزة للتطبيق اليدوي", "33 من 67 حادثة حقيقية شُخّصت بثقة عالية، ويطبّق الإنسان الإصلاح بأمان.", "33 / 67 بثقة عالية"],
       ],
     },
   },

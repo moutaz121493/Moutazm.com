@@ -24,8 +24,8 @@
     "Recall@5 and MRR of this site's hybrid RAG pipeline on 18 test questions (keyword-only: 0.78 / 0.74)"
    ],
    [
-    "54 / 0",
-    "diagnosis reports from about 14 real incidents in 40 days, written by my home LLM agent, with 0 commands run by the AI"
+    "67 / 0",
+    "diagnosis reports from about 16 real incidents in 42 days, written by my home LLM agent, with 0 commands run by the AI"
    ],
    [
     "2022 – present",
@@ -172,7 +172,7 @@
    "bullets": [
     [
      "Zero execution authority",
-     "In 54 diagnosis reports over 40 days (about 14 real incidents), the AI ran 0 server commands: every fix stays in human hands."
+     "In 67 diagnosis reports over 42 days (about 16 real incidents), the AI ran 0 server commands: every fix stays in human hands."
     ],
     [
      "Automatic secret scrubbing",

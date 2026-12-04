@@ -120,9 +120,9 @@ export default {
         "ar": "ماجستير تقانات الويب"
       },
       "when": {
-        "en": "Expected Jul/Aug 2027",
-        "de": "voraussichtlich Jul./Aug. 2027",
-        "ar": "التخرج المتوقع تموز/آب 2027"
+        "en": "Expected Jul 2027",
+        "de": "voraussichtlich Juli 2027",
+        "ar": "التخرج المتوقع تموز 2027"
       },
       "note": {
         "en": "Thesis: RAG-based document Q&A, cross-lingual (Arabic/German), hybrid retrieval and evaluation.",

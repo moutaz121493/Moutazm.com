@@ -2,9 +2,9 @@
 // Interactive Incident Replay Player (00:00 -> 00:06), Pre-LLM Secret Redaction Airlock,
 // and user-ref-03.jpg Interactive Security Boundary Visualizer ("AI can diagnose. AI cannot execute.").
 // Grounded strictly in verified diag-agent production evidence:
-//   - 54 real incident reports over 40 days (~14 distinct issues)
-//   - 31 / 54 high-confidence diagnoses (including the 20 Nov 2026 Paperless ALLOWED_HOSTS HTTP 400 outage)
-//   - 15 / 54 honest "unclear" outputs when logs lack causal proof (refuses to guess)
+//   - 67 real incident reports over 42 days (~16 distinct issues)
+//   - 33 / 67 high-confidence diagnoses (including the 20 Nov 2026 Paperless ALLOWED_HOSTS HTTP 400 outage)
+//   - 15 / 67 honest "unclear" outputs when logs lack causal proof (refuses to guess)
 //   - 0 commands executed by the AI model; deterministic pre-LLM secret/token redaction
 import AmberContainmentScene from "./AmberContainmentScene.astro";
 const { lang = "en" } = Astro.props;
@@ -60,7 +60,7 @@ const T = {
         verdict: "✓ ALLOWED",
         ok: true,
         target: "JSON Diagnosis Report",
-        proof: "Read-only structured JSON diagnosis delivered to human operator (31/54 high-confidence, 15/54 honest unclear).",
+        proof: "Read-only structured JSON diagnosis delivered to human operator (33/67 high-confidence, 15/67 honest unclear).",
       },
     ],
     cases: [
@@ -80,12 +80,12 @@ const T = {
           "HINT: Add 'paperless.home' to PAPERLESS_ALLOWED_HOSTS or PAPERLESS_URL.",
         ],
         cause: "Django rejected requests with HTTP 400 (DisallowedHost) after the internal hostname changed to 'paperless.home' without updating PAPERLESS_ALLOWED_HOSTS.",
-        conf: "High (31 / 54 cohort)",
+        conf: "High (33 / 67 cohort)",
         fix: "Owner added the internal hostname to PAPERLESS_ALLOWED_HOSTS in compose env and reloaded the container -> monitor green in < 60 s.",
       },
       {
         id: "unclear",
-        tab: "02 · Low-Evidence Case (15/54 Honest Unclear)",
+        tab: "02 · Low-Evidence Case (15/67 Honest Unclear)",
         badge: "HONEST UNCLEAR · NO GUESSING",
         tone: "warn",
         trigger: "Uptime Kuma: Upstream HTTPS timeout (transient 502) → re-checked at +120 s",
@@ -97,7 +97,7 @@ const T = {
           "WRN Edge stream EOF; reconnecting to FRA06...",
         ],
         cause: "Unclear from local logs: all host mounts, RAM, and containers are healthy; edge tunnel reconnected to FRA06 without a local crash signature.",
-        conf: "Low — explicitly marked 'unclear' (15 / 54 reports)",
+        conf: "Low — explicitly marked 'unclear' (15 / 67 reports)",
         fix: "No action required; prompt contract forbids inventing root causes when local logs show no fault.",
       },
     ],
@@ -152,7 +152,7 @@ const T = {
         verdict: "✓ ERLAUBT",
         ok: true,
         target: "JSON-Diagnosebericht",
-        proof: "Schreibgeschützter JSON-Befund an den Betreiber (31/54 hoch-konfident, 15/54 ehrlich unklar).",
+        proof: "Schreibgeschützter JSON-Befund an den Betreiber (33/67 hoch-konfident, 15/67 ehrlich unklar).",
       },
     ],
     cases: [
@@ -172,12 +172,12 @@ const T = {
           "HINT: Add 'paperless.home' to PAPERLESS_ALLOWED_HOSTS or PAPERLESS_URL.",
         ],
         cause: "Django lehnte Anfragen mit HTTP 400 (DisallowedHost) ab, nachdem der interne Hostname auf 'paperless.home' geändert wurde, ohne PAPERLESS_ALLOWED_HOSTS anzupassen.",
-        conf: "Hoch (31 / 54 Berichte)",
+        conf: "Hoch (33 / 67 Berichte)",
         fix: "Hostname manuell in PAPERLESS_ALLOWED_HOSTS ergänzt und Container neu geladen -> Check nach < 60 s wieder grün.",
       },
       {
         id: "unclear",
-        tab: "02 · Wenig Evidenz (15/54 ehrlich „unklar“)",
+        tab: "02 · Wenig Evidenz (15/67 ehrlich „unklar“)",
         badge: "EHRLICH UNKLAR · KEIN RATEN",
         tone: "warn",
         trigger: "Uptime Kuma: Kurzzeitiges Upstream-Timeout (502) → Nachprüfung nach +120 s",
@@ -189,7 +189,7 @@ const T = {
           "WRN Edge stream EOF; reconnecting to FRA06...",
         ],
         cause: "Unklar anhand lokaler Logs: Mounts, RAM und Container sind gesund; Tunnel hat sich neu mit FRA06 verbunden ohne lokalen Absturz.",
-        conf: "Niedrig — explizit als „unklar“ markiert (15 / 54 Berichte)",
+        conf: "Niedrig — explizit als „unklar“ markiert (15 / 67 Berichte)",
         fix: "Kein Eingriff nötig; das System erfindet keine Ursachen, wenn die Belege nicht ausreichen.",
       },
     ],
@@ -244,7 +244,7 @@ const T = {
         verdict: "✓ مسموح",
         ok: true,
         target: "تقرير تشخيص JSON",
-        proof: "إخراج تقرير JSON للقراءة فقط للمشغّل البشري (31/54 بثقة عالية، و15/54 «غير واضح» بصدق).",
+        proof: "إخراج تقرير JSON للقراءة فقط للمشغّل البشري (33/67 بثقة عالية، و15/67 «غير واضح» بصدق).",
       },
     ],
     cases: [
@@ -264,12 +264,12 @@ const T = {
           "HINT: Add 'paperless.home' to PAPERLESS_ALLOWED_HOSTS or PAPERLESS_URL.",
         ],
         cause: "رفض Django الطلبات برمز HTTP 400 ‏(DisallowedHost) بعد تغيّر الاسم الداخلي إلى 'paperless.home' دون تحديث متغير PAPERLESS_ALLOWED_HOSTS.",
-        conf: "عالية (31 من 54 تقريراً)",
+        conf: "عالية (33 من 67 تقريراً)",
         fix: "أضاف المالك النطاق الداخلي يدوياً إلى PAPERLESS_ALLOWED_HOSTS وأعاد تشغيل الحاوية فعادت الخدمة خلال أقل من دقيقة.",
       },
       {
         id: "unclear",
-        tab: "02 · حالة نقص الأدلة (15/54 «غير واضح» بصدق)",
+        tab: "02 · حالة نقص الأدلة (15/67 «غير واضح» بصدق)",
         badge: "غير واضح بصدق · بلا تخمين",
         tone: "warn",
         trigger: "Uptime Kuma: انتهاء مهلة عابر (502) ← إعادة الفحص بعد 120 ثانية",
@@ -281,7 +281,7 @@ const T = {
           "WRN Edge stream EOF; reconnecting to FRA06...",
         ],
         cause: "غير واضح من السجلات المحلية: الأقراص والذاكرة والحاويات سليمة، وأعاد النفق الاتصال دون خطأ برمجي محلي.",
-        conf: "منخفضة — صُنّف صراحةً «غير واضح» (15 من 54 تقريراً)",
+        conf: "منخفضة — صُنّف صراحةً «غير واضح» (15 من 67 تقريراً)",
         fix: "لا يلزم تدخل؛ عقد التوجيه يمنع اختلاق أسباب عند غياب الدليل القطعي.",
       },
     ],
@@ -299,7 +299,7 @@ const T = {
 >
   <figcaption class="di-cap">
     <span class="mono">{T.fig}</span>
-    <span class="datum-tag"><b>0 EXEC</b><span>54 REPORTS · 31 HI-CONF</span></span>
+    <span class="datum-tag"><b>0 EXEC</b><span>67 REPORTS · 33 HI-CONF</span></span>
   </figcaption>
 
   <!-- PART A: Timed Incident Replay Transport Bar (00:00 -> 00:06) -->

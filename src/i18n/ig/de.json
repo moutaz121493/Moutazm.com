@@ -24,8 +24,8 @@
     "Recall@5 und MRR der hybriden RAG-Pipeline dieser Website bei 18 Testfragen (nur Stichwortsuche: 0,78 / 0,74)"
    ],
    [
-    "54 / 0",
-    "Diagnoseberichte aus rund 14 realen Vorfällen in 40 Tagen, verfasst von meinem LLM-Agenten zu Hause – mit 0 von der KI ausgeführten Befehlen"
+    "67 / 0",
+    "Diagnoseberichte aus rund 16 realen Vorfällen in 42 Tagen, verfasst von meinem LLM-Agenten zu Hause – mit 0 von der KI ausgeführten Befehlen"
    ],
    [
     "2022 – heute",
@@ -172,7 +172,7 @@
    "bullets": [
     [
      "Keine Ausführungsberechtigung",
-     "In 54 Diagnoseberichten über 40 Tage (rund 14 reale Vorfälle) hat die KI 0 Server-Befehle ausgeführt: Jede Fehlerbehebung bleibt in menschlicher Hand."
+     "In 67 Diagnoseberichten über 42 Tage (rund 16 reale Vorfälle) hat die KI 0 Server-Befehle ausgeführt: Jede Fehlerbehebung bleibt in menschlicher Hand."
     ],
     [
      "Automatische Bereinigung sensibler Daten",

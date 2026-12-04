@@ -44,19 +44,19 @@ const KPIS = {
   en: [
     ["0.95 Recall@5", "Cross-lingual RAG (AR/DE/EN)"],
     ["12 / 12 Blocked", "Pre-LLM injection guardrails"],
-    ["54 Diagnoses", "Live server AI triage (0 exec)"],
+    ["67 Diagnoses", "Live server AI triage (0 exec)"],
     ["ISO 16845-1", "Accredited lab testing (2022–)"],
   ],
   de: [
     ["0,95 Recall@5", "Sprachübergreifendes RAG"],
     ["12 / 12 Gestoppt", "Prompt-Injection-Guardrails"],
-    ["54 Diagnosen", "Reale KI-Diagnose (0 Exec)"],
+    ["67 Diagnosen", "Reale KI-Diagnose (0 Exec)"],
     ["ISO 16845-1", "Akkreditiertes Prüflabor (2022–)"],
   ],
   ar: [
     ["0.95 Recall@5", "بحث RAG هجين عابر للغات"],
     ["حجب 12 / 12", "حماية مسبقة من حقن الأوامر"],
-    ["54 تشخيصاً", "تشخيص آلي للأعطال (0 تنفيذ)"],
+    ["67 تشخيصاً", "تشخيص آلي للأعطال (0 تنفيذ)"],
     ["ISO 16845-1", "اختبارات مختبر معتمد منذ 2022"],
   ],
 };
@@ -67,7 +67,7 @@ const PDF_SLUGS = ["home-rag", "diag-agent", "paperless-ai", "guarded-agent-temp
 const METRIC_SHORT = {
   en: {
     "home-rag": "0.95 Recall@5 · 0.91 MRR",
-    "diag-agent": "31/54 hi-conf · 0 exec",
+    "diag-agent": "33/67 hi-conf · 0 exec",
     "paperless-ai": "JSON schema · atomic cap",
     "guarded-agent-template": "12/12 CI evals · HITL",
     "moutaz-home": "99.99% 30d uptime",
@@ -75,7 +75,7 @@ const METRIC_SHORT = {
   },
   de: {
     "home-rag": "0,95 Recall@5 · 0,91 MRR",
-    "diag-agent": "31/54 gelöst · 0 Exec",
+    "diag-agent": "33/67 gelöst · 0 Exec",
     "paperless-ai": "JSON-Schema · Kostenlimit",
     "guarded-agent-template": "12/12 CI-Evals · HITL",
     "moutaz-home": "99,99 % Verfügbarkeit",
@@ -83,7 +83,7 @@ const METRIC_SHORT = {
   },
   ar: {
     "home-rag": "0.95 Recall@5 · 0.91 MRR",
-    "diag-agent": "31/54 بثقة عالية · 0 تنفيذ",
+    "diag-agent": "33/67 بثقة عالية · 0 تنفيذ",
     "paperless-ai": "JSON صارم · سقف ذري",
     "guarded-agent-template": "12/12 تقييم CI · HITL",
     "moutaz-home": "99.99% نسبة التشغيل",
