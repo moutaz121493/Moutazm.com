@@ -206,7 +206,7 @@ export const projects = [
   {
     slug: "home-rag",
     status: "progress",
-    repo: null,
+    repo: "https://github.com/moutaz121493/arabic-rag-ingest",
     tags: ["RAG", "Hybrid retrieval", "Multilingual embeddings", "Evaluation", "Master's thesis"],
     flow: ["Question (AR / DE / EN)", "Router: docs or numbers", "Keyword + vector search → fusion", "Answer with citations", "Evaluation set"],
     en: {
@@ -214,6 +214,7 @@ export const projects = [
       tagline: "Ask questions in Arabic about German documents and get answers with sources, measured, not guessed.",
       problem: "Reading a document is easy for today's models. Choosing the right document is the hard part: across languages, as the archive grows, and for questions that need a sum rather than a paragraph.",
       decisions: [
+        "Clean text before any vector: an Arabic ingestion layer finds reversed lam-alef pairs, shaped letter forms and reversed digit runs, repairs what it can and sends broken PDFs to OCR instead of indexing garbage. Open source as arabic-rag-ingest (82 tests).",
         "Hybrid retrieval: keyword search (exact invoice numbers, names) plus multilingual vectors (Arabic question → German letter), merged with reciprocal rank fusion.",
         "Embeddings run locally on small hardware, so documents never leave the house; only the selected passages go to the answering model.",
         "Numeric questions go to predefined, parameterised queries. The model never writes free SQL.",
@@ -227,6 +228,7 @@ export const projects = [
       tagline: "Fragen auf Arabisch über deutsche Dokumente stellen und Antworten mit Quellen bekommen – gemessen, nicht geraten.",
       problem: "Ein Dokument zu lesen ist für heutige Modelle leicht. Schwer ist es, das richtige Dokument zu finden: sprachübergreifend, bei wachsendem Archiv und für Fragen, die eine Summe statt eines Absatzes brauchen.",
       decisions: [
+        "Sauberer Text vor jedem Vektor: Eine arabische Ingestion-Schicht erkennt vertauschte Lam-Alif-Paare, Präsentationsformen und umgedrehte Ziffernfolgen, repariert, was möglich ist, und schickt defekte PDFs zur OCR, statt Unsinn zu indexieren. Open Source als arabic-rag-ingest (82 Tests).",
         "Hybride Suche: Stichwortsuche (exakte Rechnungsnummern, Namen) plus mehrsprachige Vektoren (arabische Frage → deutscher Brief), zusammengeführt mit Reciprocal Rank Fusion.",
         "Embeddings laufen lokal auf kleiner Hardware, Dokumente verlassen das Haus nicht; nur die ausgewählten Passagen gehen an das Antwortmodell.",
         "Zahlenfragen laufen über vordefinierte, parametrisierte Abfragen. Das Modell schreibt nie freies SQL.",
@@ -240,6 +242,7 @@ export const projects = [
       tagline: "اسأل بالعربي عن مستندات ألمانية واحصل على أجوبة مع مصادرها، مقيسة لا مخمّنة.",
       problem: "قراءة المستند سهلة على النماذج اليوم. الصعب هو اختيار المستند الصحيح: عبر اللغات، ومع نمو الأرشيف، ولأسئلة تحتاج مجموعاً لا فقرة.",
       decisions: [
+        "نص نظيف قبل أي متجه: طبقة استيعاب عربية تكتشف أزواج اللام ألف المعكوسة وأشكال الحروف المتصلة والأرقام المقلوبة، وتصلح ما يمكن إصلاحه، وترسل ملفات PDF التالفة إلى OCR بدل فهرسة نص فاسد. مفتوحة المصدر باسم ⁦arabic-rag-ingest⁩ ‏(82 اختباراً).",
         "بحث هجين: بحث بالكلمات (أرقام فواتير، أسماء) مع متجهات متعددة اللغات (سؤال عربي ← رسالة ألمانية)، مدموجة بـ reciprocal rank fusion.",
         "الـ embeddings تعمل محلياً على عتاد صغير، فلا تغادر المستندات البيت؛ فقط المقاطع المختارة تذهب لنموذج الإجابة.",
         "الأسئلة الرقمية تذهب لاستعلامات جاهزة بمعاملات. النموذج لا يكتب SQL حرّاً أبداً.",
