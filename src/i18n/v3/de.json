@@ -145,7 +145,24 @@
         "Konformitätstests bedeuten, Fehler gezielt zu injizieren. Nach demselben Prinzip prüfe ich meine KI-Systeme auf Prompt Injection.",
         "Injection-Versuche enden am Guard, noch vor dem ersten Modellaufruf"
       ]
-    ]
+    ],
+    "learn": {
+      "h": "Mein Weg in die KI: lernen, bauen, messen.",
+      "steps": [
+        [
+          "Lernen",
+          "Ein Kursmodul oder ein Paper: der IBM-AI-Engineering-Weg, danach Google Cloud ML Engineer, dazu Fachliteratur für die Masterarbeit zu sprachübergreifendem RAG."
+        ],
+        [
+          "Bauen",
+          "Dieselbe Idee, real umgesetzt auf meinem Raspberry Pi oder auf dieser Website, nie als Notebook liegen gelassen."
+        ],
+        [
+          "Messen",
+          "Es zählt erst nach einer Evaluierung. Das hybride RAG dieser Website: Recall@5 {r}, gegenüber {kw} nur mit Stichwortsuche."
+        ]
+      ]
+    }
   },
   "exp": {
     "sn": "Berufserfahrung",

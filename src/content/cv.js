@@ -421,9 +421,9 @@ export default {
         "ar": "أتعلّم"
       },
       "v": {
-        "en": "Structured AI-engineering path: IBM AI Engineering certificate, then Google Cloud ML Engineer.",
-        "de": "Strukturierter AI-Engineering-Weg: IBM-AI-Engineering-Zertifikat, danach Google Cloud ML Engineer.",
-        "ar": "مسار منظّم في هندسة الذكاء الاصطناعي: شهادة IBM AI Engineering ثم Google Cloud ML Engineer."
+        "en": "Learn, build, measure: each concept from the IBM AI Engineering path (then Google Cloud ML Engineer) is built for real on my Pi or this site, and only counts once an eval proves it.",
+        "de": "Lernen, bauen, messen: Jedes Konzept aus dem IBM-AI-Engineering-Weg (danach Google Cloud ML Engineer) setze ich real auf meinem Pi oder dieser Website um; es zählt erst, wenn eine Evaluierung es belegt.",
+        "ar": "أتعلّم، ثم أبني، ثم أقيس: كل مفهوم من مسار IBM AI Engineering (ثم Google Cloud ML Engineer) أطبّقه فعلياً على جهاز Pi أو هذا الموقع، ولا يُحتسب إلا بعد أن يثبته تقييم."
       }
     },
     {

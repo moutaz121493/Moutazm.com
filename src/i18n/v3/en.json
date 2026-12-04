@@ -145,7 +145,24 @@
         "Conformance testing means injecting the fault on purpose. I treat prompt injection against my AI the same way.",
         "Injection attempts stop at the guard, before any model call"
       ]
-    ]
+    ],
+    "learn": {
+      "h": "How I'm moving into AI: learn, build, measure.",
+      "steps": [
+        [
+          "Learn",
+          "A course module or a paper: the IBM AI Engineering path, then Google Cloud ML Engineer, plus thesis reading on cross-lingual RAG."
+        ],
+        [
+          "Build",
+          "The same idea, built for real on my Raspberry Pi or on this site, never left as a notebook."
+        ],
+        [
+          "Measure",
+          "It only counts after an eval. The hybrid RAG on this site: Recall@5 {r}, against {kw} with keyword search only."
+        ]
+      ]
+    }
   },
   "exp": {
     "sn": "Professional experience",
